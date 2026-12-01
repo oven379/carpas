@@ -146,6 +146,7 @@ export default function GarageSettingsPage() {
             <legend className="srOnly">Данные профиля</legend>
             <MediaBannerAvatarBlock
               variant="garage"
+              showAvatarLabel={false}
               showBannerColumn={false}
               showPhotoUploadHints={false}
               avatarEmptyHint="Загрузить фото"
@@ -164,8 +165,8 @@ export default function GarageSettingsPage() {
                   autoComplete="name"
                 />
               </Field>
-              <Field label="Электронная почта" hint="Почту здесь изменить нельзя." insetLabel>
-                <Input className="input" type="email" value={ownerEmail} readOnly autoComplete="email" />
+              <Field label="Электронная почта" insetLabel>
+                <Input className="input garageSettings__email" type="email" value={ownerEmail} disabled autoComplete="email" />
               </Field>
               <Field label="Телефон" insetLabel>
                 <PhoneRuInput
@@ -221,22 +222,24 @@ export default function GarageSettingsPage() {
       <Card className="pad garageSettings__card">
         <div className="garageSettings__accountRow">
           <h2 className="h2 garageSettings__sectionTitle">Аккаунт</h2>
-          <button type="button" className="btn" data-variant="outline" onClick={logout}>
-            Выйти
-          </button>
+          <div className="garageSettings__accountActions">
+            <button type="button" className="btn" data-variant="outline" onClick={logout}>
+              Выйти
+            </button>
+            <button
+              type="button"
+              className="btn garageSettings__deleteAccount"
+              data-variant="danger"
+              disabled={deleteBusy}
+              aria-busy={deleteBusy || undefined}
+              onClick={() => void deleteAccount()}
+            >
+              {deleteBusy ? 'Удаление…' : 'Удалить аккаунт'}
+            </button>
+          </div>
         </div>
-        <div className="garageSettings__accountRow garageSettings__dangerZone">
-          <p className="muted small">Удаление аккаунта приведёт к потере профиля и личного гаража.</p>
-          <button
-            type="button"
-            className="btn"
-            data-variant="danger"
-            disabled={deleteBusy}
-            aria-busy={deleteBusy || undefined}
-            onClick={() => void deleteAccount()}
-          >
-            {deleteBusy ? 'Удаление…' : 'Удалить аккаунт'}
-          </button>
+        <div className="garageSettings__dangerZone">
+          <p className="muted small" style={{ margin: 0 }}>Удаление аккаунта приведёт к потере профиля и личного гаража.</p>
         </div>
       </Card>
     </div>

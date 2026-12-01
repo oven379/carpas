@@ -392,3 +392,19 @@
 .carLight__historyList > li + li {
   border-top: 1px solid var(--border-default);
 }
+
+.carLight__historyList .garageDash__visitLink {
+  border-radius: var(--radius-md);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.carLight__historyList .garageDash__visitLink:hover,
+.carLight__historyList .garageDash__visitLink:focus-visible {
+  background: var(--bg-elevated);
+  color: var(--accent);
+}
+
+.carLight__historyList .garageDash__visitLink:hover .garageDash__visitTitle,
+.carLight__historyList .garageDash__visitLink:focus-visible .garageDash__visitTitle {
+  color: var(--accent);
+}

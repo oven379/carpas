@@ -57,6 +57,7 @@ export default function MediaBannerAvatarBlock({
   title = '',
   bannerLabel = 'Баннер',
   avatarLabel = 'Аватар',
+  showAvatarLabel = true,
   bannerUrl = '',
   avatarUrl = '',
   onBannerUrl,
@@ -124,10 +125,12 @@ export default function MediaBannerAvatarBlock({
 
       <div className="garageSettings__mediaCols">
         <div className="garageSettings__mediaCol garageSettings__mediaCol--avatar">
-          <div className="garageSettings__mediaLabelRow">
-            <span className="garageSettings__mediaSublabel">{avatarLabel}</span>
-            {avatarHintSlot}
-          </div>
+          {showAvatarLabel || avatarHintSlot ? (
+            <div className="garageSettings__mediaLabelRow">
+              {showAvatarLabel ? <span className="garageSettings__mediaSublabel">{avatarLabel}</span> : null}
+              {avatarHintSlot}
+            </div>
+          ) : null}
           <div className="garageSettings__thumbWrap">
             <input ref={avatarRef} type="file" accept="image/*" hidden onChange={onAvatarFile} />
             <button
