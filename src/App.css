@@ -2698,6 +2698,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 }
 
 .visitFormReadonlyNotice {
+  margin-bottom: 16px;
   padding: 10px 12px;
   border-radius: 12px;
   background: color-mix(in oklab, var(--bg) 94%, var(--code-bg) 6%);

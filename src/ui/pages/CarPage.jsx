@@ -361,12 +361,6 @@ export default function CarPage() {
       <>Пока нет записей в истории — после первого визита здесь появятся дата и место обслуживания.</>
     )
 
-  const lastVisitPhotosMetaOwnerEmbed = lastHistoryEvent ? (
-    <span>{lastVisitPlaceLabel}</span>
-  ) : (
-    <>Пока нет записей в истории — после первого визита здесь появятся дата и место обслуживания.</>
-  )
-
   const lastVisitPhotoItems = visitGalleryDisplay.map((url, index) => ({
     url,
     title: `Фото последнего визита ${index + 1}`,
@@ -395,7 +389,6 @@ export default function CarPage() {
   const lastVisitPhotosEmbedOwner = (
     <div className="carPage__lastVisitPhotosEmbed topBorder">
       <div className="cardTitle carPage__lastVisitPhotosTitle">Фото последнего визита</div>
-      <div className="carPage__lastVisitPhotosMeta muted small">{lastVisitPhotosMetaOwnerEmbed}</div>
       {lastVisitPhotosGalleryBlock}
     </div>
   )
@@ -652,9 +645,6 @@ export default function CarPage() {
                                       Пока нет сохранённых визитов. Добавьте запись в разделе «История авто».
                                     </p>
                                   )}
-                                  <p className="muted small" style={{ margin: 0 }}>
-                                    После привязки к партнёру записи «от сервиса» появятся в этой истории.
-                                  </p>
                                 </div>
                               ) : ownerServiceSummary.ownerLink === 'approved' || ownerServiceSummary.ownerLink === 'implicit' ? (
                                 <div className="row gap wrap carPage__ownerServiceSection" style={{ alignItems: 'flex-start' }}>
