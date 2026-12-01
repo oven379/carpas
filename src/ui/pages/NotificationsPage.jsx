@@ -254,7 +254,7 @@ export default function NotificationsPage() {
           disabled={!unread || loading}
           onClick={markAll}
         >
-          <CheckCheck size={22} aria-hidden="true" />
+          <CheckCheck size={24} aria-hidden="true" />
         </Button>
       </div>
 
