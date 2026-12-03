@@ -1646,11 +1646,17 @@ button.nav__notifyLink {
   margin-bottom: 16px;
 }
 
-.notificationsPage__markAll {
+.notificationsPage .btn.notificationsPage__markAll {
   width: 44px;
   min-height: 44px;
   padding: 0;
   margin-inline-start: auto;
+}
+
+.notificationsPage__markAll > svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
 }
 
 .notificationsList {
@@ -2698,6 +2704,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 }
 
 .visitFormReadonlyNotice {
+  margin-bottom: 16px;
   padding: 10px 12px;
   border-radius: 12px;
   background: color-mix(in oklab, var(--bg) 94%, var(--code-bg) 6%);
@@ -5016,6 +5023,12 @@ a.btn.btn--asDisabled {
   font-size: 0;
 }
 
+.garageSettings__email:disabled {
+  color: var(--text-secondary);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .garageSettings__fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5055,12 +5068,18 @@ a.btn.btn--asDisabled {
 }
 
 .garageSettings__password summary {
-  display: list-item;
+  display: flex;
+  align-items: center;
+  list-style: none;
   align-content: center;
   min-height: 44px;
   width: fit-content;
   cursor: pointer;
   color: var(--accent);
+}
+
+.garageSettings__password summary::-webkit-details-marker {
+  display: none;
 }
 
 .garageSettings__password .authChangePasswordSection {
@@ -5087,6 +5106,22 @@ a.btn.btn--asDisabled {
 
 .garageSettings__accountRow > :is(h2, p) {
   margin: 0;
+}
+
+.garageSettings__accountActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+
+.garageSettings__deleteAccount[data-variant='danger'] {
+  background: color-mix(in oklab, var(--danger) 9%, var(--bg-surface));
+}
+
+.garageSettings__deleteAccount[data-variant='danger']:not(:disabled):hover {
+  background: color-mix(in oklab, var(--danger) 15%, var(--bg-surface));
 }
 
 .garageSettings__dangerZone {

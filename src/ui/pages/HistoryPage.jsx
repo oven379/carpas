@@ -7,7 +7,6 @@ import {
   BackNav,
   Button,
   Card,
-  DropdownCaretIcon,
   Input,
   PageLoadSpinner,
   Textarea,
@@ -242,10 +241,6 @@ function EditingVisitPhoto({ doc, editAllowed, canDeleteDoc, onDeleted, onDelete
   )
 }
 
-function visitCardKey(e) {
-  return String(e?.id ?? '')
-}
-
 function clampVisitNoteInput(raw) {
   return String(raw ?? '').slice(0, VISIT_NOTE_MAX_LEN)
 }
@@ -397,35 +392,6 @@ export default function HistoryPage() {
   const serviceEvents = useMemo(() => events.filter((e) => e.source === 'service'), [events])
   const ownerEvents = useMemo(() => events.filter((e) => e.source === 'owner'), [events])
   const [tab, setTab] = useState('all') // all|service|owner
-  /** id → явно развёрнута (true) / свёрнута (false); если нет ключа — дефолт: свёрнуто, кроме черновика визита в кабинете детейлинга */
-  const [visitCardExpandMap, setVisitCardExpandMap] = useState(() => ({}))
-
-  const visitCardIsExpanded = useCallback(
-    (e) => {
-      const k = visitCardKey(e)
-      if (!k) return Boolean(e?.isDraft && mode === 'detailing')
-      const v = visitCardExpandMap[k]
-      if (v === true) return true
-      if (v === false) return false
-      return Boolean(e?.isDraft && mode === 'detailing')
-    },
-    [visitCardExpandMap, mode],
-  )
-
-  const toggleVisitCardExpand = useCallback((e) => {
-    const k = visitCardKey(e)
-    if (!k) return
-    setVisitCardExpandMap((prev) => {
-      const cur =
-        prev[k] === true ? true : prev[k] === false ? false : Boolean(e?.isDraft && mode === 'detailing')
-      return { ...prev, [k]: !cur }
-    })
-  }, [mode])
-
-  useEffect(() => {
-    setVisitCardExpandMap({})
-  }, [id])
-
   useEffect(() => {
     visitDeepLinkDoneRef.current = ''
   }, [id, visitFocusId])
@@ -445,10 +411,6 @@ export default function HistoryPage() {
         return next
       }, { replace: true })
     }
-    setVisitCardExpandMap((prev) => ({
-      ...prev,
-      [visitCardKey(evt)]: true,
-    }))
     const scrollT = window.setTimeout(() => {
       document.getElementById(`history-visit-${visitFocusId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 120)
@@ -1198,7 +1160,6 @@ export default function HistoryPage() {
           const detBrandTarget = showDetFooter ? detailingBrandHref(detForBadge) : null
           const cardInnerLink = Boolean(showDetFooter && detBrandTarget)
           const visitReadonlyCard = Boolean(canOpen(e) && !canEditAny(e))
-          const visitExpanded = visitCardIsExpanded(e)
           const canBookServiceVisit = mode === 'owner' && e.source === 'service' && !e.isDraft && e.detailingId
           return (
           <Card
@@ -1208,16 +1169,10 @@ export default function HistoryPage() {
             className={`card pad eventCard--collapsible${canOpen(e) ? ' eventCard--clickable' : ''}${e.isDraft ? ' eventCard--draftVisit' : ''}${showDetFooter ? ' eventCard--detFooter' : ''}`}
             role={canOpen(e) && !cardInnerLink ? 'region' : undefined}
             tabIndex={canOpen(e) ? 0 : undefined}
-            onClick={(ev) => {
-              const el = ev.target
-              if (el && typeof el.closest === 'function' && el.closest('[data-visit-expand-toggle]')) return
-              openVisitEdit(e)
-            }}
+            onClick={() => openVisitEdit(e)}
             onKeyDown={(ev) => {
               if (!canOpen(e)) return
               if (ev.key !== 'Enter' && ev.key !== ' ') return
-              const el = ev.target
-              if (el && typeof el.closest === 'function' && el.closest('[data-visit-expand-toggle]')) return
               ev.preventDefault()
               ev.stopPropagation()
               openVisitEdit(e)
@@ -1226,7 +1181,7 @@ export default function HistoryPage() {
             title={canOpen(e) ? (canEditAny(e) ? 'Нажмите, чтобы отредактировать' : 'Нажмите, чтобы посмотреть') : undefined}
           >
             <div
-              className={`row spread gap eventRow${showServiceCornerAvatar && visitExpanded ? ' eventRow--withServiceAvatar' : ''}`}
+              className={`row spread gap eventRow${showServiceCornerAvatar ? ' eventRow--withServiceAvatar' : ''}`}
             >
               <div className="eventMain">
                 <div className="eventCard__head">
@@ -1241,31 +1196,6 @@ export default function HistoryPage() {
                       <span className="eventMeta__km">{fmtKm(e.mileageKm)}</span>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    data-visit-expand-toggle
-                    className="dropdownCaretBtn eventCard__expandBtn"
-                    aria-expanded={visitExpanded}
-                    aria-label={visitExpanded ? 'Свернуть карточку визита' : 'Развернуть карточку визита'}
-                    title={visitExpanded ? 'Свернуть' : 'Развернуть'}
-                    onClick={(ev) => {
-                      ev.preventDefault()
-                      ev.stopPropagation()
-                      toggleVisitCardExpand(e)
-                    }}
-                    onPointerDown={(ev) => {
-                      ev.stopPropagation()
-                    }}
-                    onKeyDown={(ev) => {
-                      ev.stopPropagation()
-                      if (ev.key === 'Enter' || ev.key === ' ') {
-                        ev.preventDefault()
-                        toggleVisitCardExpand(e)
-                      }
-                    }}
-                  >
-                    <DropdownCaretIcon open={visitExpanded} />
-                  </button>
                 </div>
                 {mode === 'detailing' && e.isDraft ? (
                   <div className="historyDraftCardBar row gap wrap" onClick={(ev) => ev.stopPropagation()}>
@@ -1285,7 +1215,7 @@ export default function HistoryPage() {
                     </button>
                   </div>
                 ) : null}
-                {visitExpanded && (() => {
+                {(() => {
                   const created = e.createdAt ? new Date(e.createdAt).getTime() : 0
                   const updated = e.updatedAt ? new Date(e.updatedAt).getTime() : 0
                   if (!updated || Math.abs(updated - created) < 60_000) return null
@@ -1295,18 +1225,18 @@ export default function HistoryPage() {
                     </div>
                   )
                 })()}
-                {visitExpanded && visitReadonlyCard ? (
+                {visitReadonlyCard ? (
                   <div className="visitCardReadonlyRow">
                     <span className="pill visitCardReadonlyPill" data-tone="neutral">
                       Только просмотр
                     </span>
                   </div>
                 ) : null}
-                {visitExpanded && e.isDraft && mode === 'detailing' ? (
+                {e.isDraft && mode === 'detailing' ? (
                   <div className="muted small visitCardServiceNote" style={{ marginTop: 6 }}>
                     Черновик визита · нажмите «Сохранить» в форме, чтобы запись стала частью истории
                   </div>
-                ) : visitExpanded && e.source === 'service' && mode !== 'owner' ? (
+                ) : e.source === 'service' && mode !== 'owner' ? (
                   <div className="muted small visitCardServiceNote" style={{ marginTop: 6 }}>
                     {visitReadonlyCard ? (
                       <>Запись сохранена · день визита прошёл, правки недоступны</>
@@ -1315,17 +1245,17 @@ export default function HistoryPage() {
                     )}
                   </div>
                 ) : null}
-                {visitExpanded && Array.isArray(e.maintenanceServices) && e.maintenanceServices.length ? (
+                {Array.isArray(e.maintenanceServices) && e.maintenanceServices.length ? (
                   <div className="rowItem__sub">
                     <span className="eventLabel">ТО:</span> {e.maintenanceServices.join(', ')}
                   </div>
                 ) : null}
-                {visitExpanded && washList.length ? (
+                {washList.length ? (
                   <div className="rowItem__sub">
                     <span className="eventLabel">Уход:</span> {washList.join(', ')}
                   </div>
                 ) : null}
-                {visitExpanded && detList.length ? (
+                {detList.length ? (
                   <div className="rowItem__sub">
                     <span className="eventLabel">Детейлинг:</span> {detList.join(', ')}
                   </div>
@@ -1338,7 +1268,6 @@ export default function HistoryPage() {
                       ? Boolean(e.isDraft && canEdit(e))
                       : canEditAny(e)
                   if (!photos.length) {
-                    if (!visitExpanded) return null
                     return (
                       <div className="historyCardPhotosEmpty" style={{ marginTop: 10 }}>
                         <div className="muted small">Нет добавленных фотографий.</div>
@@ -1357,7 +1286,7 @@ export default function HistoryPage() {
                       </div>
                     )
                   }
-                  const displayPhotos = visitExpanded ? photos.slice(0, 6) : photos.slice(0, 2)
+                  const displayPhotos = photos.slice(0, 6)
                   const galleryItems = docsToPhotoItems(photos)
                   return (
                     <div className="visitPhotoCards" style={{ marginTop: 10 }}>
@@ -1384,13 +1313,13 @@ export default function HistoryPage() {
                     </div>
                   )
                 })()}
-                {visitExpanded && String(e.note || '').trim() ? (
+                {String(e.note || '').trim() ? (
                   <div className="note">
                     <span className="eventLabel">{e.source === 'service' ? 'Рекомендации мастера:' : 'Комментарий:'}</span>{' '}
                     {e.note}
                   </div>
                 ) : null}
-                {visitExpanded && mode === 'detailing' && e.source === 'service' ? (
+                {mode === 'detailing' && e.source === 'service' ? (
                   <div className="historyCrmPrivate">
                     {e.nextContactAt ? (
                       <div>
@@ -1404,7 +1333,7 @@ export default function HistoryPage() {
                     ) : null}
                   </div>
                 ) : null}
-                {visitExpanded && workOrderEnabled && e.source === 'service' && !e.isDraft ? (
+                {workOrderEnabled && e.source === 'service' && !e.isDraft ? (
                   <div
                     className="historyVisitPdfBtn"
                     onClick={(ev) => ev.stopPropagation()}
@@ -1429,7 +1358,7 @@ export default function HistoryPage() {
                   </div>
                 ) : null}
               </div>
-              {showServiceCornerAvatar && visitExpanded ? (
+              {showServiceCornerAvatar ? (
                 <div
                   className="eventCardServiceAvatar"
                   title={serviceDetLabel}
