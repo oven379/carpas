@@ -48,7 +48,7 @@ import { formatHttpErrorMessage } from '../../api/http.js'
 import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
 import { useAsyncActionLock } from '../useAsyncActionLock.js'
 import { getPathAfterCarRemovedFromScope } from '../navAfterCarRemoved.js'
-import { resolveMinMileageKmForVisitForm } from '../../lib/carMileage.js'
+import { resolveEffectiveMileageKm, resolveMinMileageKmForVisitForm } from '../../lib/carMileage.js'
 
 function emptyDraft() {
   return {
@@ -126,8 +126,14 @@ export default function CarEditPage({ mode }) {
     setCarReady(false)
     ;(async () => {
       try {
-        const cr = await r.getCar(id)
-        if (!cancelled) setCar(cr)
+        const [cr, events] = await Promise.all([
+          r.getCar(id), r.listEvents(id, who === 'owner' ? { scope: 'owner' } : {}),
+        ])
+        if (!cancelled) {
+          const finalized = Array.isArray(events) ? events : []
+          setCarEditEvents(finalized)
+          setCar(cr ? { ...cr, mileageKm: resolveEffectiveMileageKm(cr, finalized) } : null)
+        }
       } catch {
         if (!cancelled) setCar(null)
       } finally {
@@ -139,26 +145,8 @@ export default function CarEditPage({ mode }) {
     }
     // Намеренно без r._version: иначе после сохранения лишний getCar до навигации.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- см. выше
-  }, [mode, id])
+  }, [mode, id, who])
 
-  useEffect(() => {
-    let cancelled = false
-    if (mode !== 'edit' || !id) {
-      setCarEditEvents([])
-      return undefined
-    }
-    ;(async () => {
-      try {
-        const ev = await r.listEvents(id, who === 'owner' ? { scope: 'owner' } : {})
-        if (!cancelled) setCarEditEvents(Array.isArray(ev) ? ev : [])
-      } catch {
-        if (!cancelled) setCarEditEvents([])
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [mode, id, r, r._version, who])
 
   const minMileageKm =
     mode === 'edit' && car ? resolveMinMileageKmForVisitForm(car, carEditEvents, null) : 0

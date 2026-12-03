@@ -52,7 +52,7 @@ class CarMaintenanceController extends Controller
             $data = $request->validate([
                 'completedAt' => ['sometimes', 'required', 'date', 'before_or_equal:now'],
                 'completedMileageKm' => ['sometimes', 'required', 'integer', 'min:0', 'max:'.$currentMileage],
-                'intervalMonths' => ['sometimes', $category === 'oil' && ! $complete ? 'required' : 'prohibited', 'integer', 'min:1', 'max:36'],
+                'intervalMonths' => ['prohibited'],
                 'intervalKm' => ['sometimes', $category === 'oil' ? 'required' : 'prohibited', 'integer', 'min:100', 'max:100000'],
                 'intervalDays' => ['prohibited'],
                 'reminderPercent' => ['sometimes', 'required', 'integer', 'min:1', 'max:100'],
@@ -71,11 +71,11 @@ class CarMaintenanceController extends Controller
             $maintenance->fill([
                 'completed_at' => isset($data['completedAt']) ? Carbon::parse($data['completedAt'])->utc() : ($complete ? now() : $maintenance->completed_at),
                 'completed_mileage_km' => $data['completedMileageKm'] ?? ($complete ? $currentMileage : $maintenance->completed_mileage_km),
-                'interval_months' => $data['intervalMonths'] ?? $maintenance->interval_months,
+                'interval_months' => $category === 'oil' ? null : $maintenance->interval_months,
                 'interval_km' => $data['intervalKm'] ?? $maintenance->interval_km,
                 'reminder_percent' => $data['reminderPercent'] ?? $maintenance->reminder_percent,
             ]);
-            if ($complete || $maintenance->isDirty(['completed_at', 'completed_mileage_km'])) {
+            if ($complete || (! $maintenance->last_event_id && isset($data['completedAt'])) || $maintenance->isDirty(['completed_at', 'completed_mileage_km'])) {
                 $service->recordHistory($car, $maintenance, $previousAt, $complete);
             }
             if ($complete || $maintenance->isDirty(['completed_at', 'completed_mileage_km', 'interval_months', 'interval_km'])) {

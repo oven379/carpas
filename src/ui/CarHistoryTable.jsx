@@ -21,7 +21,7 @@ export function CarHistoryTable({ events, carId, fromParam }) {
     <>
       <table className="carHistoryTable" aria-label="История визитов автомобиля">
         <thead>
-          <tr><th scope="col">Дата</th><th scope="col">Визит</th><th scope="col">Стоимость услуг</th><th scope="col"><span className="srOnly">Действия</span></th></tr>
+          <tr><th scope="col">Дата</th><th scope="col">Визит</th><th scope="col" className="carHistoryTable__costHeading">Стоимость услуг</th><th scope="col"><span className="srOnly">Действия</span></th></tr>
         </thead>
         <tbody>
           {visible.map((event) => (

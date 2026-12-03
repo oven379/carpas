@@ -15,7 +15,7 @@ class CarMaintenanceService
 
     public function mileage(Car $car): int
     {
-        return max((int) $car->mileage_km, CarMileageSync::maxMileageAmongFinalizedEvents((int) $car->id));
+        return CarMileageSync::effectiveMileage($car);
     }
 
     /** Caller holds the car row lock, shared with updates and completion. */
@@ -28,7 +28,7 @@ class CarMaintenanceService
                 [
                     'completed_at' => now(),
                     'completed_mileage_km' => $mileage,
-                    'interval_months' => $category === 'oil' ? 6 : ($category === 'inspection' ? 3 : null),
+                    'interval_months' => $category === 'inspection' ? 3 : null,
                     'interval_days' => $category === 'wash' ? 14 : null,
                     'interval_km' => $category === 'oil' ? 7500 : null,
                     'cycle_id' => (string) Str::uuid(),
@@ -39,19 +39,37 @@ class CarMaintenanceService
 
     public function resource(CarMaintenance $maintenance, int $mileage): array
     {
+        if (! $maintenance->last_event_id) {
+            return [
+                'key' => $maintenance->category,
+                'completedAt' => null,
+                'completedMileageKm' => null,
+                'intervalMonths' => $maintenance->category === 'oil' ? null : $maintenance->interval_months,
+                'intervalDays' => $maintenance->interval_days,
+                'intervalKm' => $maintenance->interval_km,
+                'remainingPercent' => null,
+                'status' => 'empty',
+                'dueAt' => null,
+                'remainingKm' => null,
+                'reminderPercent' => $maintenance->reminder_percent ?? 20,
+                'reminderAt' => null,
+                'reminderDue' => false,
+                'cycleId' => $maintenance->cycle_id,
+            ];
+        }
         $start = $maintenance->completed_at->copy();
-        $due = $maintenance->interval_months
+        $due = $maintenance->category === 'oil' ? null : ($maintenance->interval_months
             ? $start->copy()->addMonthsNoOverflow($maintenance->interval_months)
-            : $start->copy()->addDays($maintenance->interval_days);
-        $duration = max(1, $due->timestamp - $start->timestamp);
-        $timeLeft = ($due->timestamp - now()->timestamp) / $duration;
+            : $start->copy()->addDays($maintenance->interval_days));
+        $duration = $due ? max(1, $due->timestamp - $start->timestamp) : 1;
+        $timeLeft = $due ? ($due->timestamp - now()->timestamp) / $duration : 1;
         $remainingKm = $maintenance->interval_km === null ? null : max(
             0, $maintenance->interval_km - max(0, $mileage - $maintenance->completed_mileage_km),
         );
         $fraction = $remainingKm === null ? $timeLeft : min($timeLeft, $remainingKm / $maintenance->interval_km);
         $fraction = max(0, min(1, $fraction));
         $percent = round($fraction * 100, 1);
-        $status = $percent <= 10 ? 'red' : ($percent <= 30 ? 'yellow' : 'green');
+        $status = $percent >= 100 ? 'green' : ($percent >= 15 ? 'yellow' : 'red');
 
         $reminderPercent = $maintenance->reminder_percent ?? 20;
 
@@ -59,15 +77,15 @@ class CarMaintenanceService
             'key' => $maintenance->category,
             'completedAt' => $start->toISOString(),
             'completedMileageKm' => $maintenance->completed_mileage_km,
-            'intervalMonths' => $maintenance->interval_months,
+            'intervalMonths' => $maintenance->category === 'oil' ? null : $maintenance->interval_months,
             'intervalDays' => $maintenance->interval_days,
             'intervalKm' => $maintenance->interval_km,
             'remainingPercent' => $percent,
             'status' => $status,
-            'dueAt' => $due->toISOString(),
+            'dueAt' => $due?->toISOString(),
             'remainingKm' => $remainingKm,
             'reminderPercent' => $reminderPercent,
-            'reminderAt' => $start->copy()->addSeconds((int) floor($duration * (1 - $reminderPercent / 100)))->toISOString(),
+            'reminderAt' => $due ? $start->copy()->addSeconds((int) floor($duration * (1 - $reminderPercent / 100)))->toISOString() : null,
             'reminderDue' => $percent <= $reminderPercent,
             'cycleId' => $maintenance->cycle_id,
         ];

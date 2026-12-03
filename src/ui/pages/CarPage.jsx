@@ -1,8 +1,9 @@
+import { CarDocumentCards } from '../CarDocumentCards.jsx'
 import { CarHistoryTable } from '../CarHistoryTable.jsx'
 import { CarMaintenance } from '../CarMaintenance.jsx'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CarFront, Copy, FileText, Gauge } from 'lucide-react'
+import { CarFront, Copy, Gauge, Share } from 'lucide-react'
 import { SectionTabs } from '../SectionTabs.jsx'
 import { useRepo } from '../useRepo.js'
 import { BackNav, Card, DropdownCaretIcon, PageLoadSpinner, Pill } from '../components.jsx'
@@ -20,7 +21,7 @@ import { PhotoLightbox } from '../PhotoLightbox.jsx'
 import { docsToPhotoItems } from '../../lib/photoGallery.js'
 import { resolvePublicMediaUrl, resolvedBackgroundImageUrl } from '../../lib/mediaUrl.js'
 import DefaultAvatar from '../DefaultAvatar.jsx'
-import { carDocFileBadgeLabel, carDocHasImageThumbnail } from '../../lib/carDocDisplay.js'
+import { carDocHasImageThumbnail } from '../../lib/carDocDisplay.js'
 import { VISIT_COMMENT_EMPTY_HINT } from '../../lib/visitCommentCopy.js'
 import {
   initialLastVisitExpanded,
@@ -101,7 +102,7 @@ export default function CarPage() {
   const [sp] = useSearchParams()
   const r = useRepo()
   const [ownerDataExpanded, setOwnerDataExpanded] = useState(true)
-  const [activeTab, setActiveTab] = useState('visits')
+  const [activeTab, setActiveTab] = useState('history')
   const tabsId = useId()
   const [photoLb, setPhotoLb] = useState(null)
   const { detailingId, detailing, owner, mode, loading } = useDetailing()
@@ -147,7 +148,7 @@ export default function CarPage() {
         setCar(cr)
         const dRaw = Array.isArray(d) ? d : []
         setAllCarDocs(dRaw)
-        setDocs(dRaw.filter((x) => !x.eventId).slice(0, 6))
+        setDocs(dRaw.filter((x) => !x.eventId))
         setAllEvents(Array.isArray(ev) ? ev.map(normalizeCarEventServices) : [])
         if (hasOwnerSession() && ownerEmailResolved) {
           setOwnerClaims(Array.isArray(claimsRaw) ? claimsRaw : [])
@@ -325,11 +326,11 @@ export default function CarPage() {
 
   const newVisitPath = buildCarSubRoutePath(id, 'history', fromParam, { new: '1' })
   const tabs = [
-    { key: 'visits', label: 'Визиты' },
     { key: 'history', label: 'История' },
     { key: 'docs', label: 'Документы' },
+    { key: 'wishlist', label: 'Вишлист' },
   ]
-  const selectedTab = activeTab
+  const selectedTab = tabs.some((tab) => tab.key === activeTab) ? activeTab : 'history'
   const historyEvents = [...finalizedEvents]
     .filter((event) => event.id != null)
     .sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0))
@@ -427,6 +428,15 @@ export default function CarPage() {
                   {mode === 'owner' ? 'Запись в бортжурнал' : 'Новый визит'}
                 </Link>
               ) : null}
+              <button type="button" className="btn carPage__shareBtn" data-variant="ghost" aria-label="Поделиться ссылкой на автомобиль" title="Поделиться" onClick={async () => {
+                const url = new URL(`/car/${encodeURIComponent(id)}`, window.location.origin).href
+                try {
+                  await navigator.clipboard.writeText(url)
+                  showToast('Ссылка на автомобиль скопирована', 'success')
+                } catch {
+                  window.prompt('Скопируйте ссылку на автомобиль', url)
+                }
+              }}><Share size={20} aria-hidden="true" /></button>
             </div>
           </div>
         </div>
@@ -773,65 +783,28 @@ export default function CarPage() {
                       <CarHistoryTable key={id} events={historyEvents} carId={id} fromParam={fromParam} />
                     </Card>
                   </>
+                ) : key === 'wishlist' ? (
+                  <Card className="card pad">
+                    <h2 className="h2 carPage__sectionTitle">Вишлист</h2>
+                    <div className="muted carLight__empty">Пока нет пожеланий по автомобилю.</div>
+                  </Card>
                 ) : (
                   <>
                       <Card className="card pad">
                         <div className="row spread gap carPage__sectionRow carPage__sectionRow--center">
-                          <h2 className="h2 carPage__sectionTitle carPage__sectionTitle--solo"><span className="carLight__sectionIcon"><FileText size={20} aria-hidden="true" /></span> Документы:</h2>
-                          {mode === 'owner' ? <Link
-                            className="btn carPage__sectionAction"
+                          <h2 className="h2 carPage__sectionTitle carPage__sectionTitle--solo">Документы:</h2>
+                          {mode === 'owner' && docs.length > 0 ? <Link
+                            className="btn carDocuments__add"
                             data-variant="ghost"
                             to={buildCarSubRoutePath(id, 'docs', fromParam)}
                           >
                             Добавить документ
                           </Link> : null}
                         </div>
-                        {docs.length ? (
-                          <div className="thumbs">
-                            {docs.map((d) => {
-                              const src = resolvePublicMediaUrl(d.url)
-                              if (carDocHasImageThumbnail(d)) {
-                                const gi = docGalleryItems.findIndex((g) => g.id === d.id)
-                                return gi >= 0 ? (
-                                  <button
-                                    key={d.id}
-                                    type="button"
-                                    className="thumb thumb--lb photoFrame"
-                                    style={photoBgStyle(src)}
-                                    aria-label={d.title ? `Открыть: ${d.title}` : 'Открыть'}
-                                    onClick={() =>
-                                      setPhotoLb({
-                                        items: docGalleryItems.map((x) => ({ url: x.url, title: x.title })),
-                                        startIndex: gi,
-                                      })
-                                    }
-                                  >
-                                    <img alt={d.title} src={src} />
-                                  </button>
-                                ) : (
-                                  <a key={d.id} className="thumb photoFrame" style={photoBgStyle(src)} href={src} target="_blank" rel="noreferrer">
-                                    <img alt={d.title} src={src} />
-                                  </a>
-                                )
-                              }
-                              return (
-                                <a
-                                  key={d.id}
-                                  className="thumb thumb--docFile"
-                                  href={src}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  title={d.title || 'Документ'}
-                                  aria-label={d.title ? `Открыть документ: ${d.title}` : 'Открыть документ'}
-                                >
-                                  <span className="thumb__docBadge">{carDocFileBadgeLabel(d)}</span>
-                                </a>
-                              )
-                            })}
-                          </div>
-                        ) : (
-                          <div className="muted carLight__empty">Пока нет документов.</div>
-                        )}
+                        <CarDocumentCards docs={docs} addDocumentUrl={mode === 'owner' ? buildCarSubRoutePath(id, 'docs', fromParam) : undefined} onOpenImage={(doc) => {
+                          const index = docGalleryItems.findIndex((item) => item.id === doc.id)
+                          if (index >= 0) setPhotoLb({ items: docGalleryItems, startIndex: index })
+                        }} />
                       </Card>
                   </>
                 )}

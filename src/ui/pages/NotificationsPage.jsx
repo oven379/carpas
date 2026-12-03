@@ -335,19 +335,6 @@ export default function NotificationsPage() {
                     Позвонить
                   </a>
                 ) : null}
-                {unreadItem ? (
-                  <button
-                    type="button"
-                    className="btn notificationsItem__readBtn"
-                    data-variant="outline"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      void markRead(n.id)
-                    }}
-                  >
-                    Отметить прочитанным
-                  </button>
-                ) : null}
               </Card>
             )
           })}

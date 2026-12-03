@@ -731,7 +731,7 @@ export function TopNav() {
                       title="Центр активности"
                     >
                       <BellIcon />
-                      {partnerActivityCount ? <span className="nav__notifyBadge">{partnerActivityCount}</span> : null}
+                      {partnerActivityCount ? <span className="nav__notifyBadge">{partnerActivityCount > 99 ? '99+' : partnerActivityCount}</span> : null}
                     </button>
                     <div className="nav__toolsWrap" ref={partnerToolsWrapRef}>
                       <button
@@ -779,7 +779,7 @@ export function TopNav() {
                         >
                           <BellIcon />
                           {notificationsUnread ? (
-                            <span className="nav__notifyBadge" aria-hidden="true">{notificationsUnread}</span>
+                            <span className="nav__notifyBadge" aria-hidden="true">{notificationsUnread > 99 ? '99+' : notificationsUnread}</span>
                           ) : null}
                         </NavLink>
                         <button

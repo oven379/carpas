@@ -1,16 +1,26 @@
+import { maintenanceDisplayPercent, maintenanceDisplayStatus } from '../lib/maintenanceProgress.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Field, Input } from './components.jsx'
 import { useRepo } from './useRepo.js'
 import { useVisibleAutoRefresh } from './useVisibleAutoRefresh.js'
 import { formatHttpErrorMessage } from '../api/http.js'
-import { fmtDate, fmtInt } from '../lib/format.js'
+import { fmtInt } from '../lib/format.js'
 
 const LABELS = { oil: 'Замена масла / ТО', inspection: 'Тех. осмотр', wash: 'Мойка / Детейлинг' }
 const INTERVALS = { inspection: 'Раз в 3 месяца', wash: 'Раз в 14 дней' }
 
 function intervalLabel(item) {
   if (item?.key !== 'oil') return INTERVALS[item?.key] || ''
-  return `${fmtInt(item.intervalKm ?? 7500)} км или ${item.intervalMonths ?? 6} мес.`
+  return `Каждые ${fmtInt(item.intervalKm ?? 7500)} км`
+}
+
+function remainingLabel(item) {
+  const days = Math.max(0, Math.ceil((Date.parse(item.dueAt) - Date.now()) / 86400000))
+  if (item.key === 'oil' && item.remainingKm != null) {
+    const km = Math.max(0, item.remainingKm)
+    return `До замены: ${fmtInt(km)} км`
+  }
+  return days > 0 ? `Осталось ${fmtInt(days)} дн.` : 'Срок обслуживания наступил'
 }
 
 function localDate(value) {
@@ -61,12 +71,13 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
   }, [load])
   useVisibleAutoRefresh(load, { intervalMs: 60_000 })
 
-  const currentMileage = data?.currentMileageKm ?? mileageKm
+  const currentMileage = Math.max(Number(data?.currentMileageKm) || 0, Number(mileageKm) || 0)
   const selectedKey = selected?.key
+  const items = (data?.items || []).map((item) => ({ ...item, displayPercent: maintenanceDisplayPercent(item) }))
   const open = (item) => {
     setSelected(item)
-    setDate(localDate(item.completedAt))
-    setMileage(String(item.completedMileageKm ?? currentMileage))
+    setDate(item.completedAt ? localDate(item.completedAt) : '')
+    setMileage(item.completedMileageKm != null ? String(item.completedMileageKm) : item.key === 'oil' ? '' : String(currentMileage))
     setSaveError('')
     setOilIntervalThousands(String((item.intervalKm ?? 7500) / 1000))
     dialog.current?.showModal()
@@ -81,8 +92,8 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
     }
     setSaving(true)
     try {
-      let completedDate = new Date(selected.completedAt)
-      if (date !== localDate(selected.completedAt)) {
+      let completedDate = selected.completedAt ? new Date(selected.completedAt) : new Date(NaN)
+      if (!selected.completedAt || date !== localDate(selected.completedAt)) {
         completedDate = date === localDate(new Date()) ? new Date() : new Date(`${date}T12:00:00Z`)
       }
       const completedMileageKm = Number(mileage)
@@ -114,20 +125,27 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
         </div>
       ) : !data ? <p className="muted small" role="status">Загрузка обслуживания…</p> : (
         <div className="carMaintenance__grid">
-          {data.items.map((item) => (
+          {items.map((item) => !item.completedAt ? (
+            <div key={item.key} className="carMaintenance__item carMaintenance__item--empty">
+              <span className="carMaintenance__label"><span>{LABELS[item.key]}</span></span>
+              <span className="muted small">Нет данных об обслуживании</span>
+              {data.canEdit ? <button type="button" className="carMaintenance__emptyAction" aria-label={`Указать информацию: ${LABELS[item.key]}`} onClick={() => open(item)}>Указать информацию</button> : <span className="muted small">Информацию указывает владелец</span>}
+            </div>
+          ) : (
             <button
               key={item.key}
               className="carMaintenance__item"
               type="button"
-              data-status={item.status}
-              aria-label={`${LABELS[item.key]} — осталось ${item.remainingPercent}%`}
+              data-status={maintenanceDisplayStatus(item.displayPercent)}
+              aria-label={`${LABELS[item.key]} — осталось ${item.displayPercent}%${item.key === 'oil' ? ' по пробегу' : ''}`}
               aria-haspopup="dialog"
               onClick={() => open(item)}
             >
-              <span className="carMaintenance__label"><span>{LABELS[item.key]}</span><strong>{item.remainingPercent}%</strong></span>
-              <span role="progressbar" aria-label={LABELS[item.key]} aria-valuenow={item.remainingPercent} aria-valuemin={0} aria-valuemax={100} className="carMaintenance__track">
-                <span style={{ width: `${item.remainingPercent}%` }} />
+              <span className="carMaintenance__label"><span>{LABELS[item.key]}</span><strong>{item.displayPercent?.toLocaleString('ru-RU')}%</strong></span>
+              <span role="progressbar" aria-label={LABELS[item.key]} aria-valuenow={item.displayPercent} aria-valuetext={`${item.displayPercent}%${item.key === 'oil' ? ' по пробегу' : ''}`} aria-valuemin={0} aria-valuemax={100} className="carMaintenance__track">
+                <span style={{ width: `${item.displayPercent}%` }} />
               </span>
+              <span className="carMaintenance__remaining">{remainingLabel(item)}</span>
               <span className="carMaintenance__interval">{intervalLabel(item)}</span>
             </button>
           ))}
@@ -140,7 +158,6 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
             <button type="button" className="carMaintenanceDialog__close" aria-label="Закрыть обслуживание" onClick={() => dialog.current.close()}>×</button>
           </div>
           <p className="muted small">{intervalLabel(selected)}.</p>
-          {selected ? <p className="small">Следующий срок — {fmtDate(selected.dueAt)}{selected.remainingKm != null ? ` или через ${fmtInt(Math.max(0, selected.remainingKm))} км` : ''}.</p> : null}
           {data?.canEdit ? (
             <>
               <Field label="Дата последнего обслуживания">
@@ -152,7 +169,7 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
                 </Field>
               ) : null}
               {selectedKey === 'oil' ? (
-                <Field insetLabel label="Интервал замены масла, тыс. км" hint="Например: 5, 7,5 или 10. По времени — не реже раза в 6 месяцев.">
+                <Field insetLabel label="Интервал замены масла, тыс. км" hint="Например: 5, 7,5 или 10.">
                   <Input className="input" type="number" min="1" max="100" step="0.5" value={oilIntervalThousands} onChange={(event) => setOilIntervalThousands(event.target.value)} />
                 </Field>
               ) : null}

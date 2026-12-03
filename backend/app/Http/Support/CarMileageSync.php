@@ -10,19 +10,14 @@ class CarMileageSync
     /** Максимальный пробег среди финальных событий карточки (черновики не учитываются). */
     public static function maxMileageAmongFinalizedEvents(int $carId): int
     {
-        $max = 0;
-        $rows = CarEvent::query()
-            ->where('car_id', $carId)
-            ->where('is_draft', false)
-            ->get(['mileage_km']);
-        foreach ($rows as $r) {
-            $m = (int) ($r->mileage_km ?? 0);
-            if ($m > $max) {
-                $max = $m;
-            }
-        }
+        return max(0, (int) CarEvent::query()->where('car_id', $carId)->where('is_draft', false)->max('mileage_km'));
+    }
 
-        return $max;
+    public static function effectiveMileage(Car $car): int
+    {
+        return max((int) $car->mileage_km, array_key_exists('finalized_mileage_max', $car->getAttributes())
+            ? (int) $car->getAttribute('finalized_mileage_max')
+            : self::maxMileageAmongFinalizedEvents((int) $car->id));
     }
 
     /**
@@ -59,15 +54,11 @@ class CarMileageSync
     }
 
     /**
-     * После удаления визита: уменьшить пробег в карточке, если он опирался на удалённый максимум.
+     * После удаления визита сохраняем достигнутый пробег карточки.
      */
     public static function refreshCarMileageAfterEventDeleted(Car $car): void
     {
-        $peak = self::maxMileageAmongFinalizedEvents((int) $car->id);
-        $current = (int) ($car->mileage_km ?? 0);
-        if ($peak > 0 && $peak < $current) {
-            $car->mileage_km = $peak;
-            $car->save();
-        }
+        // Removing a history entry does not roll back an odometer reading.
+        self::bumpCarMileageFromEvents($car);
     }
 }
