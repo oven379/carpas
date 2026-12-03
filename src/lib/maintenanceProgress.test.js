@@ -13,8 +13,8 @@ test('oil shows remaining kilometres even when calendar time has expired', () =>
 
 test('maintenance colours use full, half-full and low thresholds', () => {
   assert.equal(maintenanceDisplayStatus(100), 'green')
-  assert.equal(maintenanceDisplayStatus(99.9), 'yellow')
-  assert.equal(maintenanceDisplayStatus(50), 'yellow')
+  assert.equal(maintenanceDisplayStatus(99.9), 'green')
+  assert.equal(maintenanceDisplayStatus(50), 'green')
   assert.equal(maintenanceDisplayStatus(49.9), 'yellow')
   assert.equal(maintenanceDisplayStatus(38.4), 'yellow')
   assert.equal(maintenanceDisplayStatus(15), 'yellow')

@@ -4,23 +4,44 @@ import { Button, Field, Input } from './components.jsx'
 import { useRepo } from './useRepo.js'
 import { useVisibleAutoRefresh } from './useVisibleAutoRefresh.js'
 import { formatHttpErrorMessage } from '../api/http.js'
-import { fmtInt } from '../lib/format.js'
+import { fmtDate, fmtInt } from '../lib/format.js'
 
 const LABELS = { oil: 'Замена масла / ТО', inspection: 'Тех. осмотр', wash: 'Мойка / Детейлинг' }
-const INTERVALS = { inspection: 'Раз в 3 месяца', wash: 'Раз в 14 дней' }
+const INTERVALS = { inspection: 'Каждые 3 месяца', wash: 'Каждые 14 дней' }
 
 function intervalLabel(item) {
   if (item?.key !== 'oil') return INTERVALS[item?.key] || ''
   return `Каждые ${fmtInt(item.intervalKm ?? 7500)} км`
 }
 
+// Срок вышел: советуем пройти обслуживание или обновить данные, если оно уже было.
+const DUE_ADVICE = {
+  oil: 'Пришло время заменить масло. Если замена уже позади, можете обновить данные',
+  inspection: 'Пришло время техосмотра. Если он уже позади, можете обновить данные',
+  wash: 'Пришло время для мойки. Если она уже позади, можете обновить данные',
+}
+
+function daysLabel(days) {
+  const mod10 = days % 10
+  const mod100 = days % 100
+  const word = mod10 === 1 && mod100 !== 11 ? 'день' : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 'дня' : 'дней'
+  return `${fmtInt(days)} ${word}`
+}
+
 function remainingLabel(item) {
-  const days = Math.max(0, Math.ceil((Date.parse(item.dueAt) - Date.now()) / 86400000))
   if (item.key === 'oil' && item.remainingKm != null) {
-    const km = Math.max(0, item.remainingKm)
-    return `До замены: ${fmtInt(km)} км`
+    return item.remainingKm > 0 ? `До замены масла — ${fmtInt(item.remainingKm)} км` : DUE_ADVICE.oil
   }
-  return days > 0 ? `Осталось ${fmtInt(days)} дн.` : 'Срок обслуживания наступил'
+  const days = Math.ceil((Date.parse(item.dueAt) - Date.now()) / 86400000)
+  return days > 0 ? `До следующего раза — ${daysLabel(days)}` : DUE_ADVICE[item.key]
+}
+
+function lastServiceLabel(item) {
+  if (!item?.completedAt) return ''
+  const parts = [fmtDate(item.completedAt)]
+  if (item.key === 'oil' && item.completedMileageKm != null) parts.push(`${fmtInt(item.completedMileageKm)} км`)
+  if (item.serviceName) parts.push(item.serviceName)
+  return `Последнее обслуживание: ${parts.join(', ')}.`
 }
 
 function localDate(value) {
@@ -53,7 +74,7 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
       setData(result)
       setError('')
     } catch (failure) {
-      if (mounted.current && request === generation.current) setError(formatHttpErrorMessage(failure, 'Не удалось загрузить обслуживание.'))
+      if (mounted.current && request === generation.current) setError(formatHttpErrorMessage(failure, 'Не получилось загрузить сроки обслуживания.'))
     }
   }, [carId, repo])
 
@@ -71,13 +92,18 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
   }, [load])
   useVisibleAutoRefresh(load, { intervalMs: 60_000 })
 
-  const currentMileage = Math.max(Number(data?.currentMileageKm) || 0, Number(mileageKm) || 0)
+  // Границы пробега проверяет сервер по истории; здесь — его же текущий пробег, а не значение карточки.
+  const currentMileage = Number(data?.currentMileageKm ?? mileageKm) || 0
   const selectedKey = selected?.key
+  // Последнее обслуживание записано визитом сервиса: его не правим, а добавляем более позднее.
+  const addsNewer = Boolean(selected?.completedAt && !selected?.editable)
+  const today = localDate(new Date())
   const items = (data?.items || []).map((item) => ({ ...item, displayPercent: maintenanceDisplayPercent(item) }))
   const open = (item) => {
+    const keepsVisit = Boolean(item.completedAt && item.editable)
     setSelected(item)
-    setDate(item.completedAt ? localDate(item.completedAt) : '')
-    setMileage(item.completedMileageKm != null ? String(item.completedMileageKm) : item.key === 'oil' ? '' : String(currentMileage))
+    setDate(keepsVisit ? localDate(item.completedAt) : '')
+    setMileage(keepsVisit && item.completedMileageKm != null ? String(item.completedMileageKm) : '')
     setSaveError('')
     setOilIntervalThousands(String((item.intervalKm ?? 7500) / 1000))
     dialog.current?.showModal()
@@ -87,22 +113,31 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
     setSaveError('')
     const intervalKm = Math.round(Number(oilIntervalThousands) * 1000)
     if (selectedKey === 'oil' && (!Number.isFinite(intervalKm) || intervalKm < 1000 || intervalKm > 100000)) {
-      setSaveError('Укажите интервал замены от 1 до 100 тыс. км.')
+      setSaveError('Интервал замены — от 1 до 100 тыс. км.')
       return
+    }
+    const body = { cycleId: selected.cycleId, ...(selectedKey === 'oil' ? { intervalKm } : {}) }
+    if (date) {
+      let completedDate = new Date(selected.completedAt)
+      if (!selected.editable || date !== localDate(selected.completedAt)) {
+        completedDate = date === today ? new Date() : new Date(`${date}T12:00:00Z`)
+      }
+      if (!Number.isFinite(+completedDate) || completedDate > new Date()) {
+        setSaveError('Дата обслуживания не может быть в будущем.')
+        return
+      }
+      body.completedAt = completedDate.toISOString()
+      if (selectedKey === 'oil') {
+        const completedMileageKm = Number(mileage)
+        if (!Number.isInteger(completedMileageKm) || completedMileageKm < 0) {
+          setSaveError('Укажите пробег в километрах, без дробной части.')
+          return
+        }
+        body.completedMileageKm = completedMileageKm
+      }
     }
     setSaving(true)
     try {
-      let completedDate = selected.completedAt ? new Date(selected.completedAt) : new Date(NaN)
-      if (!selected.completedAt || date !== localDate(selected.completedAt)) {
-        completedDate = date === localDate(new Date()) ? new Date() : new Date(`${date}T12:00:00Z`)
-      }
-      const completedMileageKm = Number(mileage)
-      if (!Number.isFinite(+completedDate) || completedDate > new Date() || !Number.isInteger(completedMileageKm) || completedMileageKm < 0 || completedMileageKm > currentMileage) {
-        setSaveError('Укажите прошедшую дату и пробег не больше текущего.')
-        return
-      }
-      const completedAt = completedDate.toISOString()
-      const body = { completedAt, completedMileageKm, cycleId: selected.cycleId, ...(selectedKey === 'oil' ? { intervalKm } : {}) }
       await repo.updateCarMaintenance(carId, selectedKey, body)
       if (!mounted.current) return
       await load()
@@ -110,7 +145,25 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
       onSaved?.()
     } catch (failure) {
       if (!mounted.current) return
-      setSaveError(formatHttpErrorMessage(failure, 'Не удалось сохранить обслуживание.'))
+      setSaveError(formatHttpErrorMessage(failure, 'Не получилось сохранить изменения. Попробуйте ещё раз.'))
+    } finally {
+      if (mounted.current) setSaving(false)
+    }
+  }
+
+  const completeToday = async () => {
+    if (saving) return
+    setSaveError('')
+    setSaving(true)
+    try {
+      await repo.completeCarMaintenance(carId, selectedKey, { cycleId: selected.cycleId })
+      if (!mounted.current) return
+      await load()
+      dialog.current?.close()
+      onSaved?.()
+    } catch (failure) {
+      if (!mounted.current) return
+      setSaveError(formatHttpErrorMessage(failure, 'Не получилось отметить обслуживание. Попробуйте ещё раз.'))
     } finally {
       if (mounted.current) setSaving(false)
     }
@@ -121,15 +174,15 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
       {error ? (
         <div className="carMaintenance__error" role="status">
           <span>{error}</span>
-          <button type="button" className="link" onClick={load}>Повторить</button>
+          <button type="button" className="link" onClick={load}>Попробовать снова</button>
         </div>
-      ) : !data ? <p className="muted small" role="status">Загрузка обслуживания…</p> : (
+      ) : !data ? <p className="muted small" role="status">Загружаем сроки обслуживания…</p> : (
         <div className="carMaintenance__grid">
           {items.map((item) => !item.completedAt ? (
             <div key={item.key} className="carMaintenance__item carMaintenance__item--empty">
               <span className="carMaintenance__label"><span>{LABELS[item.key]}</span></span>
-              <span className="muted small">Нет данных об обслуживании</span>
-              {data.canEdit ? <button type="button" className="carMaintenance__emptyAction" aria-label={`Указать информацию: ${LABELS[item.key]}`} onClick={() => open(item)}>Указать информацию</button> : <span className="muted small">Информацию указывает владелец</span>}
+              <span className="muted small">Данных пока нет</span>
+              {data.canEdit ? <button type="button" className="carMaintenance__emptyAction" aria-label={`Добавить данные: ${LABELS[item.key]}`} onClick={() => open(item)}>Добавить данные</button> : <span className="muted small">Данные добавляет владелец автомобиля</span>}
             </div>
           ) : (
             <button
@@ -158,14 +211,26 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
             <button type="button" className="carMaintenanceDialog__close" aria-label="Закрыть обслуживание" onClick={() => dialog.current.close()}>×</button>
           </div>
           <p className="muted small">{intervalLabel(selected)}.</p>
+          {selected?.completedAt ? <p className="small">{lastServiceLabel(selected)}</p> : null}
           {data?.canEdit ? (
             <>
-              <Field label="Дата последнего обслуживания">
-                <Input type="date" className="input" value={date} max={localDate(new Date())} onChange={(event) => setDate(event.target.value)} />
+              <div className="carMaintenanceDialog__quick">
+                <Button className="btn" variant="ghost" disabled={saving} onClick={completeToday}>Выполнено сегодня</Button>
+                <span className="muted small">Мы добавим в историю визит от сегодняшнего дня с пробегом {fmtInt(currentMileage)} км.</span>
+              </div>
+              {addsNewer ? <p className="muted small">Обслуживание было позже? Укажите дату, и мы добавим визит в историю. Визит сервиса можно изменить в истории автомобиля.</p> : null}
+              <Field label={addsNewer ? 'Дата нового обслуживания' : 'Дата последнего обслуживания'}>
+                <Input type="date" className="input" value={date} min={addsNewer ? localDate(selected.completedAt) : undefined} max={today} onChange={(event) => setDate(event.target.value)} />
               </Field>
-              {selectedKey === 'oil' ? (
-                <Field insetLabel label="Пробег при замене масла, км">
-                  <Input className="input" type="number" min="0" max={currentMileage} value={mileage} onChange={(event) => setMileage(event.target.value)} />
+              {selectedKey === 'oil' && date ? (
+                <Field
+                  insetLabel
+                  label="Пробег при замене масла, км"
+                  hint={date === today
+                    ? `По истории сейчас ${fmtInt(currentMileage)} км. Если на одометре больше, укажите актуальное значение, и мы обновим пробег автомобиля.`
+                    : `Пробег на выбранную дату — не больше текущего (${fmtInt(currentMileage)} км).`}
+                >
+                  <Input className="input" type="number" min="0" max={date === today ? undefined : currentMileage} value={mileage} onChange={(event) => setMileage(event.target.value)} />
                 </Field>
               ) : null}
               {selectedKey === 'oil' ? (
@@ -176,10 +241,10 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
               {saveError ? <p className="field__error" role="alert">{saveError}</p> : null}
               <div className="formActions">
                 <Button className="btn" variant="ghost" disabled={saving} onClick={() => dialog.current?.close()}>Отмена</Button>
-                <Button className="btn" disabled={saving || !date || (selectedKey === 'oil' && (mileage === '' || oilIntervalThousands === ''))} onClick={save}>Сохранить</Button>
+                <Button className="btn" disabled={saving || (!date && !addsNewer) || (selectedKey === 'oil' && ((date && mileage === '') || oilIntervalThousands === ''))} onClick={save}>Сохранить</Button>
               </div>
             </>
-          ) : <p className="muted small">Настройки обслуживания меняет владелец автомобиля.</p>}
+          ) : <p className="muted small">Изменять данные обслуживания может владелец автомобиля.</p>}
         </div>
       </dialog>
     </div>

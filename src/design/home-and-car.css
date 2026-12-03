@@ -519,6 +519,7 @@
 .carMaintenanceDialog__body { position: relative; display: grid; gap: 16px; padding: 24px; }
 .carMaintenanceDialog__body :is(h2, p) { margin: 0; }
 .carMaintenanceDialog__body > .row { padding-right: 28px; }
+.carMaintenanceDialog__quick { display: grid; justify-items: start; gap: 6px; padding-bottom: 16px; border-bottom: 1px solid var(--border-subtle); }
 .carMaintenanceDialog__close { position: absolute; top: 6px; right: 6px; background: transparent; color: inherit; border: 0; min-width: 44px; min-height: 44px; font-size: 26px; cursor: pointer; }
 
 @media (max-width: 767px) {

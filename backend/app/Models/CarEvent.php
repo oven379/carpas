@@ -37,6 +37,7 @@ class CarEvent extends Model
         'internal_note',
         'next_contact_at',
         'care_tips',
+        'maintenance_category',
     ];
 
     protected $casts = [

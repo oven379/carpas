@@ -7,7 +7,6 @@ use App\Models\Car;
 use App\Models\CarEvent;
 use App\Models\DevicePushToken;
 use App\Models\Owner;
-use App\Models\CarMaintenance;
 use App\Services\FcmV1Client;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -29,11 +28,11 @@ class CarMaintenanceApiTest extends FeatureTestCase
 
     private function fillMaintenance(string $url): void
     {
-        $items = $this->getJson($url)->assertOk()->json()['items'];
-        foreach ($items as $item) {
+        $data = $this->getJson($url)->assertOk()->json();
+        foreach ($data['items'] as $item) {
             $this->patchJson($url.'/'.$item['key'], [
                 'cycleId' => $item['cycleId'], 'completedAt' => now()->toISOString(),
-            ])->assertOk();
+            ] + ($item['key'] === 'oil' ? ['completedMileageKm' => $data['currentMileageKm']] : []))->assertOk();
         }
     }
 
@@ -114,8 +113,7 @@ class CarMaintenanceApiTest extends FeatureTestCase
         $car = Car::query()->create(['owner_id' => $owner->id, 'mileage_km' => 10000]);
         Sanctum::actingAs($owner);
         $url = '/api/owners/cars/'.$car->id.'/maintenance';
-        $this->fillMaintenance($url);
-        $initial = $this->getJson($url)->assertOk()->json()['items'][0];
+        $initial = $this->patchJson($url.'/oil', ['completedAt' => now()->toISOString(), 'completedMileageKm' => 10000])->assertOk()->json()['items'][0];
         $updated = $this->patchJson($url.'/oil', [
             'cycleId' => $initial['cycleId'], 'intervalKm' => 5000, 'completedMileageKm' => 9000,
         ])->assertOk()->assertJsonPath('items.0.intervalKm', 5000)
@@ -144,7 +142,8 @@ class CarMaintenanceApiTest extends FeatureTestCase
                 'completedAt' => '2026-03-08T12:00:00Z', 'completedMileageKm' => 9000,
             ])->assertOk()->json()['items'];
             $current = collect($updated)->firstWhere('key', $item['key']);
-            $eventId = CarMaintenance::query()->where('car_id', $car->id)->where('category', $item['key'])->value('last_event_id');
+            $eventId = $current['eventId'];
+            $this->assertTrue($current['editable']);
             $this->assertDatabaseHas('car_events', ['id' => $eventId, 'car_id' => $car->id, 'owner_id' => $owner->id, 'source' => 'owner', 'mileage_km' => 9000]);
             $count = CarEvent::query()->count();
             $this->patchJson($url.'/'.$item['key'], [
@@ -175,33 +174,78 @@ class CarMaintenanceApiTest extends FeatureTestCase
         $url = '/api/owners/cars/'.$car->id.'/maintenance';
         $this->fillMaintenance($url);
         $this->getJson($url)->assertOk();
-        CarEvent::query()->create(['car_id' => $car->id, 'source' => 'owner', 'mileage_km' => 16000, 'is_draft' => false]);
-        CarEvent::query()->create(['car_id' => $car->id, 'source' => 'service', 'mileage_km' => 16750, 'is_draft' => false]);
+        CarEvent::query()->create(['car_id' => $car->id, 'source' => 'owner', 'mileage_km' => 16000, 'is_draft' => false, 'at' => '2026-02-20 12:00:00']);
+        CarEvent::query()->create(['car_id' => $car->id, 'source' => 'service', 'mileage_km' => 16750, 'is_draft' => false, 'at' => '2026-02-25 12:00:00']);
         CarEvent::query()->create(['car_id' => $car->id, 'source' => 'service', 'mileage_km' => 100000, 'is_draft' => true]);
         $this->getJson($url)->assertJsonPath('currentMileageKm', 16750)->assertJsonPath('items.0.remainingPercent', 10)
             ->assertJsonPath('items.0.status', 'red');
         $this->patchJson($url.'/oil', ['completedAt' => '2025-03-01T12:00:00Z', 'completedMileageKm' => 16750])
+            ->assertUnprocessable()->assertJsonValidationErrors('completedMileageKm');
+        $this->patchJson($url.'/oil', ['completedAt' => now()->toISOString(), 'completedMileageKm' => 16750])
             ->assertOk()->assertJsonPath('items.0.remainingPercent', 100);
     }
 
-    public function test_old_oil_default_is_corrected_once_without_resetting_service_history(): void
+    public function test_partner_visits_count_as_service_and_cannot_be_overwritten_with_older_data(): void
+    {
+        Carbon::setTestNow('2026-03-01 12:00:00');
+        $owner = $this->owner();
+        $car = Car::query()->create(['owner_id' => $owner->id, 'mileage_km' => 20000]);
+        Sanctum::actingAs($owner);
+        $url = '/api/owners/cars/'.$car->id.'/maintenance';
+        CarEvent::query()->create(['car_id' => $car->id, 'source' => 'service', 'service_partner_name' => 'Сервис Плюс', 'is_draft' => true,
+            'at' => '2026-02-28 12:00:00', 'mileage_km' => 19900, 'maintenance_services' => ['Замена масла ДВС']]);
+        $this->getJson($url)->assertJsonPath('items.0.status', 'empty');
+        CarEvent::query()->create(['car_id' => $car->id, 'source' => 'service', 'service_partner_name' => 'Сервис Плюс', 'is_draft' => false,
+            'at' => '2026-02-20 12:00:00', 'mileage_km' => 18500, 'maintenance_services' => ['Замена масла ДВС', 'Замена масляного фильтра']]);
+        CarEvent::query()->create(['car_id' => $car->id, 'source' => 'service', 'is_draft' => false,
+            'at' => '2026-02-25 12:00:00', 'mileage_km' => 19000, 'services' => ['Химчистка салона']]);
+        $data = $this->getJson($url)->assertOk()
+            ->assertJsonPath('items.0.completedMileageKm', 18500)->assertJsonPath('items.0.remainingKm', 6000)
+            ->assertJsonPath('items.0.remainingPercent', 80)->assertJsonPath('items.0.status', 'green')
+            ->assertJsonPath('items.0.editable', false)->assertJsonPath('items.0.serviceName', 'Сервис Плюс')
+            ->assertJsonPath('items.1.status', 'empty')
+            ->assertJsonPath('items.2.completedAt', '2026-02-25T12:00:00.000000Z')->json();
+        $this->assertDatabaseCount('car_maintenance', 0);
+        $this->patchJson($url.'/oil', ['completedMileageKm' => 18000])->assertUnprocessable()->assertJsonValidationErrors('completedMileageKm');
+        $this->patchJson($url.'/oil', ['completedAt' => '2026-02-10T12:00:00Z', 'completedMileageKm' => 18000])
+            ->assertUnprocessable()->assertJsonValidationErrors('completedAt');
+        $this->patchJson($url.'/oil', ['cycleId' => $data['items'][0]['cycleId'], 'completedAt' => '2026-02-27T12:00:00Z', 'completedMileageKm' => 19500])
+            ->assertOk()->assertJsonPath('items.0.remainingKm', 7000)->assertJsonPath('items.0.editable', true);
+        $this->assertDatabaseCount('car_events', 4);
+    }
+
+    public function test_deleting_a_service_visit_rolls_the_tile_back_to_the_previous_one(): void
     {
         Carbon::setTestNow('2026-03-01 12:00:00');
         $owner = $this->owner();
         $car = Car::query()->create(['owner_id' => $owner->id, 'mileage_km' => 10000]);
         Sanctum::actingAs($owner);
         $url = '/api/owners/cars/'.$car->id.'/maintenance';
-        $this->fillMaintenance($url);
-        $this->getJson($url)->assertOk();
-        $oil = CarMaintenance::query()->where('car_id', $car->id)->where('category', 'oil')->firstOrFail();
-        $oil->update(['interval_months' => 12]);
-        $baseline = $oil->fresh()->only(['completed_at', 'completed_mileage_km', 'cycle_id']);
-        $migration = require database_path('migrations/2026_12_02_120100_correct_default_oil_interval.php');
-        $migration->up();
-        $this->assertSame(6, $oil->fresh()->interval_months);
-        $this->assertEquals($baseline, $oil->fresh()->only(['completed_at', 'completed_mileage_km', 'cycle_id']));
-        $this->patchJson($url.'/oil', ['intervalMonths' => 12])->assertUnprocessable();
-        $this->getJson($url)->assertOk()->assertJsonPath('items.0.intervalMonths', null);
+        $this->patchJson($url.'/wash', ['completedAt' => '2026-02-20T12:00:00Z'])->assertOk();
+        $latest = $this->patchJson($url.'/wash', ['completedAt' => '2026-02-27T12:00:00Z'])->assertOk()->json('items.2');
+        $this->deleteJson('/api/owners/cars/'.$car->id.'/events/'.$latest['eventId'])->assertSuccessful();
+        $previous = $this->getJson($url)->assertJsonPath('items.2.completedAt', '2026-02-20T12:00:00.000000Z')->json('items.2');
+        $this->deleteJson('/api/owners/cars/'.$car->id.'/events/'.$previous['eventId'])->assertSuccessful();
+        $this->getJson($url)->assertJsonPath('items.2.status', 'empty');
+    }
+
+    public function test_mileage_follows_history_and_a_service_today_may_exceed_the_odometer(): void
+    {
+        Carbon::setTestNow('2026-03-01 12:00:00');
+        $owner = $this->owner();
+        $car = Car::query()->create(['owner_id' => $owner->id, 'mileage_km' => 10000]);
+        Sanctum::actingAs($owner);
+        $url = '/api/owners/cars/'.$car->id.'/maintenance';
+        CarEvent::query()->create(['car_id' => $car->id, 'source' => 'owner', 'is_draft' => false, 'at' => '2026-01-01 12:00:00', 'mileage_km' => 8000]);
+        $this->patchJson($url.'/oil', ['completedAt' => '2025-12-01T12:00:00Z', 'completedMileageKm' => 8500])
+            ->assertUnprocessable()->assertJsonValidationErrors('completedMileageKm');
+        $this->patchJson($url.'/oil', ['completedAt' => '2026-02-01T12:00:00Z', 'completedMileageKm' => 7000])
+            ->assertUnprocessable()->assertJsonValidationErrors('completedMileageKm');
+        $this->patchJson($url.'/oil', ['completedAt' => '2026-02-01T12:00:00Z', 'completedMileageKm' => 10001])
+            ->assertUnprocessable()->assertJsonValidationErrors('completedMileageKm');
+        $this->patchJson($url.'/oil', ['completedAt' => now()->toISOString(), 'completedMileageKm' => 10400])
+            ->assertOk()->assertJsonPath('currentMileageKm', 10400)->assertJsonPath('items.0.remainingPercent', 100);
+        $this->assertSame(10400, $car->fresh()->mileage_km);
     }
 
     public function test_owner_scoping_validation_and_read_only_partner_access(): void
@@ -284,5 +328,38 @@ class CarMaintenanceApiTest extends FeatureTestCase
         $this->artisan('notifications:send-car-maintenance')->assertSuccessful();
         $this->assertDatabaseCount('app_notifications', 1);
         $this->assertDatabaseCount('car_maintenance_reminders', 2);
+    }
+
+    public function test_push_is_attempted_once_and_never_sent_late(): void
+    {
+        Carbon::setTestNow('2026-03-01 12:00:00');
+        $owner = $this->owner();
+        $car = Car::query()->create(['owner_id' => $owner->id]);
+        Sanctum::actingAs($owner);
+        $url = '/api/owners/cars/'.$car->id.'/maintenance';
+        $this->patchJson($url.'/wash', ['completedAt' => now()->toISOString()])->assertOk();
+        $this->mock(FcmV1Client::class, function ($mock) {
+            $mock->shouldReceive('canSendAny')->andReturn(true);
+            $mock->shouldNotReceive('sendToTokens');
+        });
+        Carbon::setTestNow('2026-03-13 12:00:00');
+        $this->artisan('notifications:send-car-maintenance')->assertSuccessful();
+        $this->assertDatabaseMissing('car_maintenance_reminders', ['push_attempted_at' => null]);
+        DevicePushToken::query()->create(['owner_id' => $owner->id, 'token' => 'ExpoPushToken[late]', 'platform' => 'expo']);
+        $this->artisan('notifications:send-car-maintenance')->assertSuccessful();
+
+        $this->patchJson($url.'/inspection', ['completedAt' => '2025-12-20T12:00:00Z'])->assertOk();
+        \Illuminate\Support\Facades\DB::table('car_maintenance_reminders')->delete();
+        $this->app->forgetInstance(FcmV1Client::class);
+        $this->mock(FcmV1Client::class, fn ($mock) => $mock->shouldReceive('canSendAny')->andReturn(false));
+        $this->artisan('notifications:send-car-maintenance')->assertSuccessful();
+        $this->assertDatabaseHas('car_maintenance_reminders', ['push_attempted_at' => null]);
+        Carbon::setTestNow('2026-03-15 12:00:00');
+        $this->mock(FcmV1Client::class, function ($mock) {
+            $mock->shouldReceive('canSendAny')->andReturn(true);
+            $mock->shouldNotReceive('sendToTokens');
+        });
+        $this->artisan('notifications:send-car-maintenance')->assertSuccessful();
+        $this->assertDatabaseMissing('car_maintenance_reminders', ['push_attempted_at' => null]);
     }
 }

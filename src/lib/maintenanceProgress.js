@@ -9,6 +9,6 @@ export function maintenanceDisplayPercent(item) {
 
 export function maintenanceDisplayStatus(percent) {
   if (percent == null) return 'empty'
-  if (percent >= 100) return 'green'
+  if (percent >= 50) return 'green'
   return percent >= 15 ? 'yellow' : 'red'
 }
