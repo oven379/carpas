@@ -162,7 +162,7 @@ export default function CarPage() {
             <span> / </span>
             <span>Карточка авто</span>
           </div>
-          <div className="row gap wrap carPage__titleRow" style={{ alignItems: 'center' }}>
+          <div className="row gap wrap carPage__titleRow">
             <BackNav to={listReturn} title={backTitle} />
             <div className="carPage__titleNameRow">
               <h1 className="h1" style={{ margin: 0 }}>
