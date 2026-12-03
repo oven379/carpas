@@ -42,6 +42,8 @@ class DetailingCrmController extends Controller
             ])
             ->orderByDesc('updated_at')
             ->get();
+        $cars->loadMax(['events as finalized_mileage_max' => fn ($q) => $q->where('is_draft', false)], 'mileage_km');
+
         $ids = $cars->modelKeys();
 
         $lastEvents = CarEvent::query()

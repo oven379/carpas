@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Support\CarMileageSync;
+
 use App\Http\Controllers\Controller;
 use App\Http\Support\ApiResources;
 use App\Http\Support\MediaStorage;
@@ -93,6 +95,8 @@ class PublicShowcaseController extends Controller
             ->limit(400)
             ->get();
 
+        $cars->loadMax(['events as finalized_mileage_max' => fn ($q) => $q->where('is_draft', false)], 'mileage_km');
+
         $out = [];
         foreach ($cars as $car) {
             if (count($out) >= $limit) {
@@ -107,7 +111,7 @@ class PublicShowcaseController extends Controller
                 'make' => $car->make ?? '',
                 'model' => $car->model ?? '',
                 'year' => $car->year,
-                'mileageKm' => (int) ($car->mileage_km ?? 0),
+                'mileageKm' => CarMileageSync::effectiveMileage($car),
                 'photo' => $photo,
                 'detailingId' => (string) ($car->detailing_id ?? ''),
                 'detailingName' => $car->detailing?->name ?? '',

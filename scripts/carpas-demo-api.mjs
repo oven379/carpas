@@ -138,7 +138,7 @@ export function createDemoApi() {
   const notifications = []
   const reminderCycles = new Set()
   const maintenanceResponse = (target, canEdit) => {
-    if (!maintenance.has(target.id)) maintenance.set(target.id, initialMaintenance(target.mileageKm || 0))
+    if (!maintenance.has(target.id)) maintenance.set(target.id, initialMaintenance(target.mileageKm || 0).map(item => ({ ...item, hasData: false })))
     const items = maintenance.get(target.id).map((item) => maintenanceProgress(item, target.mileageKm || 0))
     if (canEdit) {
       for (const item of items) {
@@ -214,9 +214,10 @@ export function createDemoApi() {
           return sendJson(response, 422, { message: 'Проверьте дату и пробег обслуживания.' })
         }
         if (!complete && input.cycleId !== item.cycleId) return sendJson(response, 409, { message: 'Данные обслуживания обновились. Откройте шкалу заново.' })
-        if (item.cycleId === input.cycleId && (complete || +at !== +new Date(item.completedAt) || mileage !== item.completedMileageKm || intervalKm !== item.intervalKm)) {
-          const serviceChanged = complete || +at !== +new Date(item.completedAt) || mileage !== item.completedMileageKm
+        if (item.cycleId === input.cycleId && (complete || (item.hasData === false && input.completedAt) || +at !== +new Date(item.completedAt) || mileage !== item.completedMileageKm || intervalKm !== item.intervalKm)) {
+          const serviceChanged = complete || (item.hasData === false && input.completedAt) || +at !== +new Date(item.completedAt) || mileage !== item.completedMileageKm
           if (serviceChanged) {
+            item.hasData = true
             const previousDay = item.completedAt.slice(0, 10)
             const event = !complete && at.toISOString().slice(0, 10) <= previousDay
               ? ownerEvents.find((row) => row.id === item.lastEventId) : null

@@ -187,7 +187,7 @@ class ApiResources
             'make' => $c->make ?? '',
             'model' => $c->model ?? '',
             'year' => $c->year,
-            'mileageKm' => (int) ($c->mileage_km ?? 0),
+            'mileageKm' => CarMileageSync::effectiveMileage($c),
             'priceRub' => (int) ($c->price_rub ?? 0),
             'color' => $c->color ?? '',
             'city' => $c->city ?? '',

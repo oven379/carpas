@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Support\CarMileageSync;
+
 use App\Http\Controllers\Controller;
 use App\Models\AdminActionLog;
 use App\Models\AppNotification;
@@ -183,7 +185,7 @@ class AdminOperationsController extends Controller
                 'year' => $row->car?->year,
                 'plate' => trim((string) ($row->car?->plate ?? '').' '.(string) ($row->car?->plate_region ?? '')),
                 'vin' => $row->car?->vin,
-                'mileageKm' => $row->car?->mileage_km,
+                'mileageKm' => $row->car ? CarMileageSync::effectiveMileage($row->car) : null,
             ],
             'createdAt' => optional($row->created_at)->toISOString(),
             'updatedAt' => optional($row->updated_at)->toISOString(),

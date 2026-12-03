@@ -22,6 +22,9 @@ test('API saves threshold without resetting baseline or repeating reminders', as
   try {
     const login = await fetch(`${origin}/owners/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'owner@demo.car', password: '1111' }) }).then(r => r.json())
     const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${login.token}` }
+    const setupUrl = `${origin}/owners/cars/demo/maintenance`
+    const pending = await fetch(setupUrl, { headers }).then(r => r.json())
+    for (const item of pending.items) await fetch(`${setupUrl}/${item.key}`, { method: 'PATCH', headers, body: JSON.stringify({ cycleId: item.cycleId, completedAt: new Date().toISOString(), completedMileageKm: 48620 }) })
     const url = `${origin}/owners/cars/demo/maintenance`
     const read = () => fetch(url, { headers }).then(r => r.json())
     const initial = (await read()).items[0]
@@ -56,6 +59,9 @@ test('oil interval persists, recalculates remaining mileage and survives complet
   try {
     const login = await fetch(`${origin}/owners/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'owner@demo.car', password: '1111' }) }).then(r => r.json())
     const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${login.token}` }
+    const setupUrl = `${origin}/owners/cars/demo/maintenance`
+    const pending = await fetch(setupUrl, { headers }).then(r => r.json())
+    for (const item of pending.items) await fetch(`${setupUrl}/${item.key}`, { method: 'PATCH', headers, body: JSON.stringify({ cycleId: item.cycleId, completedAt: new Date().toISOString(), completedMileageKm: 48620 }) })
     const url = `${origin}/owners/cars/demo/maintenance`
     const read = () => fetch(url, { headers }).then(r => r.json())
     let item = (await read()).items[0]
@@ -68,7 +74,7 @@ test('oil interval persists, recalculates remaining mileage and survives complet
       assert.equal(item.remainingPercent, remainingPercent)
       assert.equal(item.remainingKm, remainingKm)
       assert.equal(item.completedAt, completedAt)
-      assert.equal(item.intervalMonths, 6)
+      assert.equal(item.intervalMonths, null)
     }
     for (const intervalKm of [0, -5000, 100001, 5000.5]) {
       const invalid = await fetch(`${url}/oil`, { method: 'PATCH', headers, body: JSON.stringify({ cycleId: item.cycleId, intervalKm }) })
@@ -92,6 +98,9 @@ test('all maintenance tiles update history, corrections deduplicate and later se
   try {
     const login = await fetch(`${origin}/owners/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'owner@demo.car', password: '1111' }) }).then(r => r.json())
     const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${login.token}` }
+    const setupUrl = `${origin}/owners/cars/demo/maintenance`
+    const pending = await fetch(setupUrl, { headers }).then(r => r.json())
+    for (const item of pending.items) await fetch(`${setupUrl}/${item.key}`, { method: 'PATCH', headers, body: JSON.stringify({ cycleId: item.cycleId, completedAt: new Date().toISOString(), completedMileageKm: 48620 }) })
     const url = `${origin}/owners/cars/demo/maintenance`
     const read = () => fetch(url, { headers }).then(r => r.json())
     const history = () => fetch(`${origin}/owners/cars/demo/events`, { headers }).then(r => r.json())
@@ -118,7 +127,7 @@ test('all maintenance tiles update history, corrections deduplicate and later se
       assert.equal((await history()).find(row => row.id === visit.id).mileageKm, 47500)
     }
     const all = await history()
-    assert.equal(all.length, original.length + 6)
+    assert.equal(all.length, original.length + 3)
     assert.ok(+new Date(all[0].at) >= +new Date(all[1].at))
     const unchanged = await patch((await read()).items[0], { intervalKm: 5000 })
     assert.equal((await history()).length, all.length)
@@ -126,4 +135,45 @@ test('all maintenance tiles update history, corrections deduplicate and later se
   } finally {
     await new Promise(resolve => server.close(resolve))
   }
+})
+
+test('new maintenance is empty until explicitly supplied and does not send reminders', async () => {
+  const server = createDemoApi()
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const origin = `http://127.0.0.1:${server.address().port}/api`
+  try {
+    const login = await fetch(`${origin}/owners/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'owner@demo.car', password: '1111' }) }).then(r => r.json())
+    const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${login.token}` }
+    const url = `${origin}/owners/cars/demo/maintenance`
+    const read = () => fetch(url, { headers }).then(r => r.json())
+    const initial = await read()
+    for (const item of initial.items) {
+      assert.equal(item.completedAt, null)
+      assert.equal(item.remainingPercent, null)
+      assert.equal(item.reminderDue, false)
+    }
+    let oil = initial.items[0]
+    await fetch(`${url}/oil`, { method: 'PATCH', headers, body: JSON.stringify({ cycleId: oil.cycleId, intervalKm: 5000 }) })
+    oil = (await read()).items[0]
+    assert.equal(oil.remainingPercent, null)
+    await fetch(`${url}/oil`, { method: 'PATCH', headers, body: JSON.stringify({ cycleId: oil.cycleId, completedAt: new Date().toISOString(), completedMileageKm: 48620 }) })
+    const saved = await read()
+    assert.equal(saved.items[0].remainingPercent, 100)
+    assert.equal(saved.items[1].remainingPercent, null)
+    const notifications = await fetch(`${origin}/notifications`, { headers }).then(r => r.json())
+    assert.equal(notifications.items.length, 0)
+  } finally { await new Promise(resolve => server.close(resolve)) }
+})
+
+
+test('oil changed before registration uses the supplied odometer and service date', () => {
+  const oil = { ...initialMaintenance(48620, new Date('2026-12-03T12:00:00Z'))[0], completedAt: '2026-11-19T12:00:00Z', completedMileageKm: 45000 }
+  const recent = maintenanceProgress(oil, 48620, new Date('2026-12-03T12:00:00Z'))
+  assert.equal(recent.remainingKm, 3880)
+  assert.equal(recent.remainingPercent, 51.7)
+  const expired = maintenanceProgress({ ...oil, completedAt: '2026-02-19T12:00:00Z' }, 48620, new Date('2026-12-03T12:00:00Z'))
+  assert.equal(expired.remainingKm, 3880)
+  assert.equal(expired.remainingPercent, 51.7)
+  assert.equal(expired.dueAt, null)
+  assert.equal(expired.reminderDue, false)
 })

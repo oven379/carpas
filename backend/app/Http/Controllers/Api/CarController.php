@@ -37,6 +37,8 @@ class CarController extends Controller
             ->orderByDesc('updated_at')
             ->get();
 
+        $cars->loadMax(['events as finalized_mileage_max' => fn ($q) => $q->where('is_draft', false)], 'mileage_km');
+
         return response()->json($cars->map(fn (Car $car) => ApiResources::carForDetailing(
             $car,
             DetailingCarAccess::detailingOwnsCarRow($d, $car) || $car->has_service_history,
