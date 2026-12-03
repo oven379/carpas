@@ -1,6 +1,8 @@
+import { CarHistoryTable } from '../CarHistoryTable.jsx'
+import { CarMaintenance } from '../CarMaintenance.jsx'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CarFront, Copy, FileText, Gauge, History } from 'lucide-react'
+import { CarFront, Copy, FileText, Gauge } from 'lucide-react'
 import { SectionTabs } from '../SectionTabs.jsx'
 import { useRepo } from '../useRepo.js'
 import { BackNav, Card, DropdownCaretIcon, PageLoadSpinner, Pill } from '../components.jsx'
@@ -28,7 +30,6 @@ import {
 import { resolveEffectiveMileageKm } from '../../lib/carMileage.js'
 import { useVisibleAutoRefresh } from '../useVisibleAutoRefresh.js'
 import { photoBgStyle } from '../../lib/photoBg.js'
-import { OwnerShareHistory } from '../OwnerShareHistory.jsx'
 import { showToast } from '../toast.jsx'
 
 function CarPageOwnerLastVisitPreview({ lastEvt, histPath }) {
@@ -326,13 +327,12 @@ export default function CarPage() {
   const tabs = [
     { key: 'visits', label: 'Визиты' },
     { key: 'history', label: 'История' },
+    { key: 'docs', label: 'Документы' },
   ]
-  if (mode === 'owner') tabs.push({ key: 'docs', label: 'Документы' })
-  const selectedTab = activeTab === 'docs' && mode !== 'owner' ? 'visits' : activeTab
-  const recentHistory = [...finalizedEvents]
+  const selectedTab = activeTab
+  const historyEvents = [...finalizedEvents]
     .filter((event) => event.id != null)
     .sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0))
-    .slice(0, 6)
 
   const ownerLastVisitPath = lastHistoryEvent
     ? buildCarSubRoutePath(id, 'history', fromParam, { visit: String(lastHistoryEvent.id) })
@@ -440,25 +440,15 @@ export default function CarPage() {
       </div>
 
       <div className="carLight__overview">
+        <div className="carLight__photoCard">
         <div
           className={`carHero carLight__cover${car.hero ? '' : ' carLight__cover--empty'}`}
           style={car.hero ? { backgroundImage: resolvedBackgroundImageUrl(car.hero) } : undefined}
         >
           {!car.hero ? <CarFront className="carLight__placeholderIcon" size={56} strokeWidth={1.25} aria-hidden="true" /> : null}
-          {mode === 'owner' || mode === 'detailing' ? (
-            <div className="heroActions" aria-label="Действия">
-              <Link
-                className="btn carPage__editBtn"
-                data-variant="ghost"
-                to={buildCarSubRoutePath(id, 'edit', fromParam)}
-                aria-label="Редактировать"
-                title="Редактировать"
-              >
-                Редактировать
-              </Link>
-            </div>
-          ) : null}
         </div>
+        </div>
+        <div className="carLight__infoCard">
         <dl className="carLight__specs">
           <div className="carLight__spec carLight__spec--mileage">
             <dt><Gauge size={17} aria-hidden="true" /> Пробег</dt>
@@ -494,7 +484,21 @@ export default function CarPage() {
             <dd>{fmtPlateFull(car.plate, car.plateRegion) || '—'}</dd>
           </div>
         </dl>
+        {mode === 'owner' || mode === 'detailing' ? (
+          <div className="carLight__infoActions">
+            <Link
+              className="btn carPage__editBtn"
+              data-variant="ghost"
+              to={buildCarSubRoutePath(id, 'edit', fromParam)}
+            >
+              Редактировать
+            </Link>
+          </div>
+        ) : null}
+        </div>
       </div>
+
+      <CarMaintenance key={id} carId={id} mileageKm={displayMileageKm} onSaved={() => setRefreshTick((tick) => tick + 1)} />
 
       {mode === 'detailing' && car ? (
         <Card className="card pad carPage__detailingClientCard" style={{ marginBottom: 16 }}>
@@ -652,9 +656,6 @@ export default function CarPage() {
                                       Пока нет сохранённых визитов. Добавьте запись в разделе «История авто».
                                     </p>
                                   )}
-                                  <p className="muted small" style={{ margin: 0 }}>
-                                    После привязки к партнёру записи «от сервиса» появятся в этой истории.
-                                  </p>
                                 </div>
                               ) : ownerServiceSummary.ownerLink === 'approved' || ownerServiceSummary.ownerLink === 'implicit' ? (
                                 <div className="row gap wrap carPage__ownerServiceSection" style={{ alignItems: 'flex-start' }}>
@@ -774,43 +775,23 @@ export default function CarPage() {
                   <>
                     <Card className="card pad">
                       <div className="row spread gap carPage__sectionRow carPage__sectionRow--center carPage__historyRow">
-                        <h2 className="h2 carPage__sectionTitle carPage__sectionTitle--solo"><span className="carLight__sectionIcon"><History size={20} aria-hidden="true" /></span> История авто</h2>
-                        <Link
-                          className="btn carPage__sectionAction"
-                          data-variant="ghost"
-                          to={buildCarSubRoutePath(id, 'history', fromParam)}
-                        >
-                          Смотреть все
-                        </Link>
+                        <h2 className="h2 carPage__sectionTitle carPage__sectionTitle--solo">История авто</h2>
                       </div>
-                      {recentHistory.length ? (
-                        <ul className="carLight__historyList">
-                          {recentHistory.map((event) => (
-                            <li key={event.id}>
-                              <Link className="garageDash__visitLink" to={buildCarSubRoutePath(id, 'history', fromParam, { visit: String(event.id) })}>
-                                <span className="garageDash__visitTitle">{event.title || 'Визит'}</span>
-                                {event.at ? <span className="garageDash__visitSub muted small">{fmtDate(event.at)}</span> : null}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : <div className="muted carLight__empty">Пока нет записей в истории.</div>}
+                      <CarHistoryTable key={id} events={historyEvents} carId={id} fromParam={fromParam} />
                     </Card>
-                    {mode === 'owner' ? <OwnerShareHistory carId={id} /> : null}
                   </>
                 ) : (
                   <>
-                    {mode === 'owner' ? (
                       <Card className="card pad">
                         <div className="row spread gap carPage__sectionRow carPage__sectionRow--center">
                           <h2 className="h2 carPage__sectionTitle carPage__sectionTitle--solo"><span className="carLight__sectionIcon"><FileText size={20} aria-hidden="true" /></span> Документы:</h2>
-                          <Link
+                          {mode === 'owner' ? <Link
                             className="btn carPage__sectionAction"
                             data-variant="ghost"
                             to={buildCarSubRoutePath(id, 'docs', fromParam)}
                           >
                             Добавить документ
-                          </Link>
+                          </Link> : null}
                         </div>
                         {docs.length ? (
                           <div className="thumbs">
@@ -859,7 +840,6 @@ export default function CarPage() {
                           <div className="muted carLight__empty">Пока нет документов.</div>
                         )}
                       </Card>
-                    ) : null}
                   </>
                 )}
               </div>

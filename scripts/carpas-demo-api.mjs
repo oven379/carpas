@@ -1,3 +1,4 @@
+import { initialMaintenance, maintenanceProgress } from './carpas-demo-maintenance.mjs'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -132,6 +133,28 @@ async function updateProfile(request, response, owner) {
 
 export function createDemoApi() {
   const owner = { ...demoOwner }
+  const maintenance = new Map()
+  const ownerEvents = visits.map((event) => ({ ...event }))
+  const notifications = []
+  const reminderCycles = new Set()
+  const maintenanceResponse = (target, canEdit) => {
+    if (!maintenance.has(target.id)) maintenance.set(target.id, initialMaintenance(target.mileageKm || 0))
+    const items = maintenance.get(target.id).map((item) => maintenanceProgress(item, target.mileageKm || 0))
+    if (canEdit) {
+      for (const item of items) {
+        if (!item.reminderDue || reminderCycles.has(item.cycleId)) continue
+        reminderCycles.add(item.cycleId)
+        const labels = { oil: 'замену масла / ТО', inspection: 'тех. осмотр', wash: 'мойку / детейлинг' }
+        notifications.push({
+          id: randomUUID(), kind: 'service_reminder', title: 'Пора записаться на ' + labels[item.key],
+          body: [target.make, target.model].filter(Boolean).join(' ') + ': осталось ' + item.remainingPercent + '%.',
+          createdAt: new Date().toISOString(), readAt: null,
+          data: { carId: target.id, serviceKey: item.key },
+        })
+      }
+    }
+    return { carId: target.id, canEdit, currentMileageKm: target.mileageKm || 0, items }
+  }
   const cabinetCars = new Map()
   const pendingClaims = new Map()
   const networkCar = {
@@ -166,6 +189,78 @@ export function createDemoApi() {
       '/api/detailings/crm/clients',
     ].includes(pathname)
     const role = tokens.get(request.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1])
+    const maintenanceRoute = /^\/api\/(owners\/)?cars\/([^/]+)\/maintenance(?:\/(oil|inspection|wash)(\/complete)?)?$/.exec(pathname)
+    if (maintenanceRoute) {
+      if (!role) return sendJson(response, 401, { message: 'Unauthenticated.' })
+      const [, ownerPrefix, id, key, complete] = maintenanceRoute
+      const target = ownerPrefix ? (role === 'owner' && id === ownerCar.id ? ownerCar : null) : (role === 'detailing' ? cabinetCars.get(id) : null)
+      if (!target) return sendJson(response, 404, { message: 'Автомобиль не найден.' })
+      if (request.method === 'GET' && !key) return sendJson(response, 200, maintenanceResponse(target, Boolean(ownerPrefix)))
+      if ((request.method === 'POST' && complete || request.method === 'PATCH' && !complete) && key && ownerPrefix) {
+        maintenanceResponse(target, false)
+        const input = await json(request).catch(() => null)
+        const item = maintenance.get(id).find((row) => row.key === key)
+        const at = new Date(input?.completedAt ?? (complete ? Date.now() : item.completedAt))
+        const mileage = input?.completedMileageKm ?? (complete ? target.mileageKm : item.completedMileageKm)
+        const intervalKm = input?.intervalKm ?? item.intervalKm
+        if (input?.intervalKm !== undefined && (key !== 'oil' || !Number.isInteger(intervalKm) || intervalKm < 100 || intervalKm > 100000)) {
+          return sendJson(response, 422, { message: 'Укажите интервал замены масла от 100 до 100 000 км.' })
+        }
+        const reminderPercent = input?.reminderPercent ?? item.reminderPercent ?? 20
+        if (!Number.isInteger(reminderPercent) || reminderPercent < 1 || reminderPercent > 100) {
+          return sendJson(response, 422, { message: 'Укажите остаток шкалы от 1 до 100%.' })
+        }
+        if (!input?.cycleId || !Number.isFinite(+at) || at > new Date() || !Number.isInteger(mileage) || mileage < 0 || mileage > target.mileageKm) {
+          return sendJson(response, 422, { message: 'Проверьте дату и пробег обслуживания.' })
+        }
+        if (!complete && input.cycleId !== item.cycleId) return sendJson(response, 409, { message: 'Данные обслуживания обновились. Откройте шкалу заново.' })
+        if (item.cycleId === input.cycleId && (complete || +at !== +new Date(item.completedAt) || mileage !== item.completedMileageKm || intervalKm !== item.intervalKm)) {
+          const serviceChanged = complete || +at !== +new Date(item.completedAt) || mileage !== item.completedMileageKm
+          if (serviceChanged) {
+            const previousDay = item.completedAt.slice(0, 10)
+            const event = !complete && at.toISOString().slice(0, 10) <= previousDay
+              ? ownerEvents.find((row) => row.id === item.lastEventId) : null
+            if (event) {
+              Object.assign(event, { at: at.toISOString(), mileageKm: mileage })
+            } else {
+              const labels = { oil: 'Замена масла / ТО', inspection: 'Тех. осмотр', wash: 'Мойка / Детейлинг' }
+              const visit = { id: randomUUID(), carId: id, source: 'owner', isDraft: false, type: 'visit', title: labels[key], at: at.toISOString(), mileageKm: mileage, services: [], maintenanceServices: [] }
+              ownerEvents.push(visit)
+              item.lastEventId = visit.id
+            }
+          }
+          item.reminderPercent = reminderPercent
+          Object.assign(item, { completedAt: at.toISOString(), completedMileageKm: mileage, intervalKm, cycleId: randomUUID() })
+        }
+        if (input.cycleId === item.cycleId || !complete) item.reminderPercent = reminderPercent
+        return sendJson(response, 200, maintenanceResponse(target, true))
+      }
+      return sendJson(response, 405, { message: 'Method Not Allowed' })
+    }
+    if (pathname === `${carPath}/events` && request.method === 'GET') {
+      if (!role) return sendJson(response, 401, { message: 'Unauthenticated.' })
+      if (role !== 'owner') return sendJson(response, 403, { message: 'Forbidden' })
+      return sendJson(response, 200, [...ownerEvents].sort((a, b) => +new Date(b.at) - +new Date(a.at)))
+    }
+    const notificationRead = /^\/api\/notifications\/([^/]+)\/read$/.exec(pathname)
+    if (role === 'owner' && request.method === 'PATCH' && notificationRead) {
+      const notification = notifications.find((item) => item.id === notificationRead[1])
+      if (!notification) return sendJson(response, 404, { message: 'Уведомление не найдено.' })
+      notification.readAt ||= new Date().toISOString()
+      return sendJson(response, 200, { ok: true })
+    }
+    if (role && pathname === '/api/notifications') {
+      if (role === 'owner') maintenanceResponse(ownerCar, true)
+      return sendJson(response, 200, { items: role === 'owner' ? notifications : [], unread_count: role === 'owner' ? notifications.filter((item) => !item.readAt).length : 0 })
+    }
+    if (role && pathname === '/api/notifications/unread-count') {
+      if (role === 'owner') maintenanceResponse(ownerCar, true)
+      return sendJson(response, 200, { unread_count: role === 'owner' ? notifications.filter((item) => !item.readAt).length : 0 })
+    }
+    if (role && request.method === 'PATCH' && pathname === '/api/notifications/read-all') {
+      if (role === 'owner') notifications.forEach((item) => { item.readAt ||= new Date().toISOString() })
+      return sendJson(response, 200, { ok: true })
+    }
     if (vinAction || partnerCar) {
       if (!role) return sendJson(response, 401, { message: 'Unauthenticated.' })
       if (role !== 'detailing') return sendJson(response, 403, { message: 'Forbidden' })

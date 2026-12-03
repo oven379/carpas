@@ -898,13 +898,13 @@ button[data-variant='outline']:not(:disabled):hover {
 
 .btn[data-variant='danger'],
 button[data-variant='danger'] {
-  background: var(--bg-surface);
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
 .btn[data-variant='danger']:not(:disabled):hover,
 button[data-variant='danger']:not(:disabled):hover {
-  background: var(--danger-soft);
+  background: color-mix(in oklab, var(--danger) 10%, var(--danger-soft));
 }
 
 .btn:focus-visible,
@@ -6475,8 +6475,8 @@ a.detBadge.detBadge--btn:active {
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--bg) 85%, var(--code-bg));
-  color: var(--accent);
+  background: var(--danger-soft);
+  color: var(--danger);
   font: 18px/1 var(--sans);
   display: inline-grid;
   place-items: center;
@@ -6493,7 +6493,7 @@ a.detBadge.detBadge--btn:active {
 .thumbX:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow);
-  filter: brightness(1.06);
+  background: color-mix(in oklab, var(--danger) 10%, var(--danger-soft));
 }
 
 .thumbX__icon {
@@ -10370,4 +10370,22 @@ a.detCrmProfile__phone:hover {
   height: 18px;
   accent-color: var(--accent);
   cursor: pointer;
+}
+
+:is(.garageDash__visitLink, .notificationsItem[role='button'], .detCrmRow, .navProfileDialog__item, .partnerToolsMenu__item) {
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.garageDash__visitLink {
+  border-radius: var(--radius-md);
+}
+
+:is(.garageDash__visitLink, .notificationsItem[role='button'], .detCrmRow:not(.is-selected), .navProfileDialog__item, .partnerToolsMenu__item):is(:hover, :focus-visible) {
+  background: var(--bg-row-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.garageDash__visitLink, .notificationsItem[role='button'], .detCrmRow, .navProfileDialog__item, .partnerToolsMenu__item) {
+    transition: none;
+  }
 }

@@ -1384,14 +1384,10 @@ export default function HistoryPage() {
                     </div>
                   )
                 })()}
-                {visitExpanded ? (
+                {visitExpanded && String(e.note || '').trim() ? (
                   <div className="note">
                     <span className="eventLabel">{e.source === 'service' ? 'Рекомендации мастера:' : 'Комментарий:'}</span>{' '}
-                    {String(e.note || '').trim() ? (
-                      e.note
-                    ) : (
-                      <span className="muted">{VISIT_COMMENT_EMPTY_HINT}</span>
-                    )}
+                    {e.note}
                   </div>
                 ) : null}
                 {visitExpanded && mode === 'detailing' && e.source === 'service' ? (

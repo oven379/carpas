@@ -41,7 +41,7 @@
 
 .carLight .carPage__titleNameRow .h1 {
   color: var(--text-primary);
-  font-size: clamp(1.75rem, 4.6vw, 3.7rem);
+  font-size: clamp(1.625rem, 4vw, 3.2rem);
   letter-spacing: -.058em;
   line-height: 1.12;
   white-space: normal;
@@ -67,10 +67,7 @@
   display: grid;
   grid-template-columns: minmax(0, 2.6fr) minmax(216px, 1fr);
   align-items: stretch;
-  overflow: hidden;
-  background: var(--bg-surface);
-  border-radius: var(--radius-display);
-  box-shadow: var(--shadow);
+  gap: 16px;
   margin-bottom: 20px;
 }
 
@@ -82,7 +79,9 @@
   min-height: clamp(250px, 31vw, 386px);
   margin: 0;
   border: 0;
-  border-radius: 0;
+  overflow: hidden;
+  border-radius: var(--radius-display);
+  box-shadow: var(--shadow);
   background-color: var(--bg-elevated);
   background-position: center 61%;
 }
@@ -103,32 +102,41 @@
   border-radius: var(--radius-lg);
 }
 
-.carLight .heroActions {
-  top: 14px;
-  right: 14px;
-}
-
-.carLight .heroActions .carPage__editBtn {
-  width: auto;
-  height: auto;
-  gap: 8px;
-  padding: 0 12px;
-  color: var(--text-primary);
+.carLight__infoCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(14px, 2.2vw, 30px);
   background: var(--bg-surface);
-  box-shadow: 0 3px 10px #31261b14;
+  border-radius: var(--radius-display);
 }
 
-.carLight .heroActions .carPage__editBtn:hover {
+.carLight__infoActions {
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.carLight__infoCard .carPage__editBtn {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  box-shadow: none;
+}
+
+.carLight__infoCard .carPage__editBtn:hover {
   color: var(--accent);
   background: var(--accent-dim);
 }
 
 .carLight__specs {
-  align-self: stretch;
+  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(14px, 2.2vw, 30px);
+  padding: 0;
   margin: 0;
   min-width: 0;
 }
@@ -254,11 +262,13 @@
 .carLight .carPage__ownerLastVisitHit {
   margin-inline: 0;
   padding: 13px;
-  background: var(--bg-base);
+  background: transparent;
 }
 
-.carLight .carPage__ownerLastVisitHit:hover {
-  background: var(--accent-dim);
+.carLight .carPage__ownerLastVisitHit:hover,
+.carLight .carPage__ownerLastVisitHit:focus-visible {
+  background: var(--bg-row-hover);
+  color: var(--accent);
 }
 
 .carLight :is(.carPage__ownerLastVisitHit, .carPage__ownerServiceStack, .carPage__detailingOwnerProfileBody, .kv__v) {
@@ -302,6 +312,10 @@
 
   .carLight__overview {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carLight .carLight__cover,
+  .carLight__infoCard {
     border-radius: var(--radius-lg);
   }
 
@@ -310,11 +324,12 @@
     aspect-ratio: 1.68;
   }
 
+  .carLight__infoCard { padding: 13px 8px; }
+
   .carLight__specs {
     display: grid;
     grid-template-columns: minmax(0, 1.12fr) minmax(0, .68fr) minmax(0, 1fr);
     align-items: start;
-    padding: 13px 8px;
   }
 
   .carLight__spec {
@@ -346,9 +361,7 @@
     letter-spacing: -.04em;
   }
 
-  .carLight .heroActions .carPage__editBtn {
-    min-height: 44px;
-  }
+  .carLight__infoActions { padding-inline: 9px; }
 }
 
 @media (max-width: 390px) {
@@ -392,3 +405,163 @@
 .carLight__historyList > li + li {
   border-top: 1px solid var(--border-default);
 }
+
+.carLight__historyList .garageDash__visitLink {
+  border-radius: var(--radius-md);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.carLight__historyList .garageDash__visitLink:hover,
+.carLight__historyList .garageDash__visitLink:focus-visible {
+  background: var(--bg-row-hover);
+  color: var(--accent);
+}
+
+.carLight__historyList .garageDash__visitLink:hover .garageDash__visitTitle,
+.carLight__historyList .garageDash__visitLink:focus-visible .garageDash__visitTitle {
+  color: var(--accent);
+}
+
+.carLight__photoCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-display);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow);
+}
+
+.carLight__photoCard .carLight__cover {
+  flex: 1;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.carMaintenance {
+  margin-bottom: 20px;
+  min-width: 0;
+}
+
+.carMaintenance__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.carMaintenance__item {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  --maintenance-color: #27834f;
+}
+
+.carMaintenance__item:hover {
+  background: var(--bg-elevated);
+}
+
+.carMaintenance__item[data-status='yellow'] { --maintenance-color: #b47c16; }
+.carMaintenance__item[data-status='red'] { --maintenance-color: var(--danger); }
+
+.carMaintenance__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.carMaintenance__label > span { font-weight: 600; }
+.carMaintenance__label strong { color: var(--maintenance-color); }
+
+.carMaintenance__track {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border-subtle);
+}
+
+.carMaintenance__track > span {
+  display: block;
+  height: 100%;
+  background: var(--maintenance-color);
+}
+
+.carMaintenance__interval { font-size: 12px; color: var(--text-secondary); }
+.carMaintenance__error { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+
+.carMaintenanceDialog {
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-float);
+}
+
+.carMaintenanceDialog::backdrop { background: var(--dialog-scrim); }
+.carMaintenanceDialog__body { position: relative; display: grid; gap: 16px; padding: 24px; }
+.carMaintenanceDialog__body :is(h2, p) { margin: 0; }
+.carMaintenanceDialog__body > .row { padding-right: 28px; }
+.carMaintenanceDialog__close { position: absolute; top: 6px; right: 6px; background: transparent; color: inherit; border: 0; min-width: 44px; min-height: 44px; font-size: 26px; cursor: pointer; }
+
+@media (max-width: 767px) {
+  .carMaintenance__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .carMaintenance__grid { gap: 10px; }
+  .carMaintenance__item { gap: 8px; padding: 14px; }
+  .carMaintenance__label { flex-wrap: wrap; gap: 2px 6px; }
+  .carLight__photoCard .carLight__cover { aspect-ratio: 1.35; }
+}
+
+
+.carHistoryTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  text-align: left;
+}
+.carHistoryTable th {
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.carHistoryTable td { padding: 16px 12px; border-top: 1px solid var(--border-subtle); }
+.carHistoryTable tbody tr:hover { background: var(--bg-row-hover); }
+.carHistoryTable__title { overflow-wrap: anywhere; }
+.carHistoryTable__date, .carHistoryTable__cost { white-space: nowrap; }
+.carHistoryTable__date { font-size: 13px; }
+.carHistoryTable__action { text-align: right; }
+.carHistoryTable__action .btn { min-height: 40px; padding: 8px 12px; }
+.carHistoryTable__pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+.carHistoryTable__pagination .btn { min-height: 40px; padding: 8px 12px; }
+@media (max-width: 640px) {
+  .carHistoryTable, .carHistoryTable tbody { display: block; }
+  .carHistoryTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .carHistoryTable tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 16px 8px; border-top: 1px solid var(--border-subtle); }
+  .carHistoryTable td { padding: 0; border: 0; }
+  .carHistoryTable__title { grid-column: 1 / -1; }
+  .carHistoryTable__date { grid-column: 1 / -1; color: var(--text-muted); }
+  .carHistoryTable__cost { grid-column: 1; align-self: center; }
+  .carHistoryTable__cost::before { content: attr(data-label) ': '; color: var(--text-muted); font-size: 12px; }
+  .carHistoryTable__action { grid-column: 2; grid-row: 3; align-self: center; }
+}
+
+.carHistoryTable__pagination .carHistoryTable__pageArrow { width: 40px; padding: 8px; }

@@ -111,7 +111,7 @@ export default function PartsItemsEditor({ items = [], onChange, disabled }) {
               <button
                 type="button"
                 className="btn partsItemsEditor__col partsItemsEditor__col--del"
-                data-variant="ghost"
+                data-variant="danger"
                 onClick={() => remove(it.id)}
                 aria-label={`Удалить запчасть ${idx + 1}`}
                 title="Удалить"

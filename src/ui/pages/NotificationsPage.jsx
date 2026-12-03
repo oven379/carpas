@@ -203,6 +203,11 @@ export default function NotificationsPage() {
       }
       return
     }
+    if (n?.kind === 'service_reminder' && hasOwnerSession()) {
+      const carId = String(n?.data?.carId || '').trim()
+      if (carId) nav(`/car/${encodeURIComponent(carId)}?from=%2Fgarage`)
+      return
+    }
     if (n?.kind === 'owner_booking_request_sent' && hasOwnerSession()) {
       const carId = String(n?.data?.carId || '').trim()
       const eventId = String(n?.data?.eventId || '').trim()

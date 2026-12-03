@@ -902,7 +902,7 @@ function PanelPush() {
                       <button
                         type="button"
                         className="btn"
-                        data-variant="outline"
+                        data-variant="danger"
                         onClick={() =>
                           void (async () => {
                             setStatsErr('')

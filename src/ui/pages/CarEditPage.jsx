@@ -31,7 +31,6 @@ import {
   normVin,
   parsePlateFull,
   PHOTO_UPLOAD_EMPTY_THUMB_HINT,
-  PHOTO_UPLOAD_HINTS_PARAGRAPH,
 } from '../../lib/format.js'
 import carBrands from '@al-bani/car-brands/assets/brands.json'
 import { createBlurFixRuFreeText } from '../../lib/fixQwertyLayoutToRussian.js'
@@ -656,9 +655,7 @@ export default function CarEditPage({ mode }) {
             {isDetailingCreate ? <h2 className="h2 carEditSectionTitle">Проверка VIN</h2> : null}
             <Field
               label="VIN" insetLabel
-              hint={mode === 'create'
-                ? 'Введите VIN из 17 букв и цифр.'
-                : '17 букв и цифр. Если VIN неизвестен, оставьте поле пустым.'}
+              hint={mode === 'create' ? 'Введите VIN из 17 букв и цифр.' : undefined}
             >
               <Input
                 id="car-edit-vin-input"
@@ -854,7 +851,6 @@ export default function CarEditPage({ mode }) {
                   <div className="field serviceHint__fieldWrap" id="car-edit-mileage-hint">
                     <Field
                       label="Пробег (км)" insetLabel
-                      hint={mode === 'edit' && minMileageKm ? `Минимум ${fmtInt(minMileageKm)} км` : undefined}
                     >
                       <Input
                         className="input"
@@ -1023,7 +1019,6 @@ export default function CarEditPage({ mode }) {
                     />
                   ) : null}
                 </div>
-                <p className="muted small carEditCoverBlock__photoHints">{PHOTO_UPLOAD_HINTS_PARAGRAPH}</p>
               </div>
             ) : null}
 

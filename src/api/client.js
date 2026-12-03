@@ -313,6 +313,26 @@ export function createApiClient() {
       return await req(`cars/${id}`, { token: dTok() })
     },
 
+    async getCarMaintenance(carId) {
+      const id = encodeURIComponent(String(carId))
+      if (oTok()) return await req(`owners/cars/${id}/maintenance`, { token: oTok() })
+      return await req(`cars/${id}/maintenance`, { token: dTok() })
+    },
+
+    async updateCarMaintenance(carId, key, patch) {
+      const id = encodeURIComponent(String(carId))
+      return await req(`owners/cars/${id}/maintenance/${encodeURIComponent(key)}`, {
+        method: 'PATCH', body: patch, token: oTok(),
+      })
+    },
+
+    async completeCarMaintenance(carId, key, body) {
+      const id = encodeURIComponent(String(carId))
+      return await req(`owners/cars/${id}/maintenance/${encodeURIComponent(key)}/complete`, {
+        method: 'POST', body, token: oTok(),
+      })
+    },
+
     async createCar(_scope, input) {
       flushCoalescedRequests()
       if (oTok()) return await req('owners/cars', { method: 'POST', body: input, token: oTok() })

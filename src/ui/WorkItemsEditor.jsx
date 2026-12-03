@@ -81,7 +81,7 @@ export default function WorkItemsEditor({ items = [], onChange, disabled }) {
               <button
                 type="button"
                 className="btn workItemsEditor__col workItemsEditor__col--del"
-                data-variant="ghost"
+                data-variant="danger"
                 onClick={() => remove(it.id)}
                 aria-label={`Удалить работу ${idx + 1}`}
                 title="Удалить"

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CarClaimController;
 use App\Http\Controllers\Api\CarController;
+use App\Http\Controllers\Api\CarMaintenanceController;
 use App\Http\Controllers\Api\CarDocController;
 use App\Http\Controllers\Api\CarEventController;
 use App\Http\Controllers\Api\CarSearchController;
@@ -112,6 +113,10 @@ Route::middleware(['auth:sanctum', 'ensure.owner'])->group(function () {
     Route::get('/owners/cars', [OwnerCarController::class, 'index']);
     Route::post('/owners/cars', [OwnerCarController::class, 'store']);
 
+    Route::get('/owners/cars/{carId}/maintenance', [CarMaintenanceController::class, 'show']);
+    Route::patch('/owners/cars/{carId}/maintenance/{category}', [CarMaintenanceController::class, 'update']);
+    Route::post('/owners/cars/{carId}/maintenance/{category}/complete', [CarMaintenanceController::class, 'complete']);
+
     Route::get('/owners/cars/{carId}/events', [OwnerCarEventController::class, 'index']);
     Route::post('/owners/cars/{carId}/events', [OwnerCarEventController::class, 'store']);
     Route::patch('/owners/cars/{carId}/events/{id}', [OwnerCarEventController::class, 'update']);
@@ -158,6 +163,8 @@ Route::middleware(['auth:sanctum', 'ensure.detailing'])->group(function () {
     Route::get('/cars/{id}', [CarController::class, 'show']);
     Route::patch('/cars/{id}', [CarController::class, 'update']);
     Route::delete('/cars/{id}', [CarController::class, 'destroy']);
+
+    Route::get('/cars/{carId}/maintenance', [CarMaintenanceController::class, 'show']);
 
     Route::get('/cars/{carId}/events', [CarEventController::class, 'index']);
     Route::post('/cars/{carId}/events', [CarEventController::class, 'store']);

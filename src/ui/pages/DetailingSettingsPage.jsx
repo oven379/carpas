@@ -480,7 +480,7 @@ export default function DetailingSettingsPage() {
                   <button
                     type="button"
                     className="btn detCustomCat__removeBtn"
-                    data-variant="ghost"
+                    data-variant="danger"
                     onClick={() => removeCustomCategory(cat._id)}
                   >
                     Удалить
