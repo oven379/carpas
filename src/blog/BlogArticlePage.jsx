@@ -89,7 +89,7 @@ export default function BlogArticlePage() {
                 <>
                   <h2 className="blogCta__title">Заведите электронную сервисную книжку</h2>
                   <p className="blogCta__sub">
-                    Начните с одного автомобиля бесплатно. Сохраняйте визиты, фото и документы в телефоне.
+                    Начните бесплатно: добавьте свои автомобили и сохраняйте визиты, фото и документы в телефоне.
                   </p>
                   <div className="blogCta__row">
                     <Link

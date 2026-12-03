@@ -186,7 +186,7 @@ class CrossAccountAccessTest extends FeatureTestCase
         foreach ([
             ['get', '/api/cars'], ['get', '/api/owners/cars'], ['get', '/api/me'], ['get', '/api/owners/me'],
             ['get', '/api/notifications'], ['get', '/api/detailings/crm/clients'], ['get', '/api/admin/support/overview'],
-            ['get', '/api/admin/support/registry/owners'], ['post', '/api/admin/support/registry/owners/1/car-limit'],
+            ['get', '/api/admin/support/registry/owners'],
         ] as [$method, $url]) {
             $this->assertSame(401, $this->{$method.'Json'}($url)->getStatusCode(), "{$method} {$url} без токена должен давать 401");
         }

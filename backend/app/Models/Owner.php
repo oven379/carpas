@@ -31,11 +31,7 @@ class Owner extends Authenticatable
         'show_phone_public',
         'is_premium',
         'garage_private',
-        'garage_car_limit',
     ];
-
-    /** Максимум авто в гараже, до которого администратор может поднять лимит по заявке. */
-    public const GARAGE_CAR_LIMIT_MAX = 3;
 
     protected $hidden = [
         'password',
@@ -50,26 +46,11 @@ class Owner extends Authenticatable
         'is_premium' => 'boolean',
         'garage_private' => 'boolean',
         'garage_banner_enabled' => 'boolean',
-        'garage_car_limit' => 'integer',
     ];
 
     public function cars(): HasMany
     {
         return $this->hasMany(Car::class, 'owner_id');
-    }
-
-    /**
-     * Можно ли добавить ещё одно авто в гараж (создание карточки или привязка по VIN).
-     * Premium — без ограничений; иначе число авто должно быть меньше личного лимита (по умолчанию 1).
-     */
-    public function canAddCarToGarage(): bool
-    {
-        if ($this->is_premium) {
-            return true;
-        }
-        $limit = max(1, (int) ($this->garage_car_limit ?: 1));
-
-        return $this->cars()->count() < $limit;
     }
 
     public function supportTickets(): HasMany

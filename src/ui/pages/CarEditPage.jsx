@@ -15,7 +15,6 @@ import {
   PageLoadSpinner,
   PhoneRuInput,
 } from '../components.jsx'
-import { SupportButton } from '../support/SupportHub.jsx'
 import { useDetailing } from '../useDetailing.js'
 import { compressImageFile } from '../../lib/imageCompression.js'
 import {
@@ -41,8 +40,6 @@ import {
   getCustomModelsByMake,
 } from '../../lib/customDicts.js'
 import { buildCarFromQuery, ownerGarageListCrumbLabel, resolveCarListReturnPath } from '../carNav.js'
-import { ownerGarageLimits } from '../../lib/garageLimits.js'
-import { PREMIUM_GARAGE_MODAL_OPTIONS } from '../../lib/supportTicketPresets.js'
 import MediaBannerAvatarBlock, { MediaThumbRemoveButton } from '../MediaBannerAvatarBlock.jsx'
 import { formatHttpErrorMessage } from '../../api/http.js'
 import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
@@ -182,8 +179,6 @@ export default function CarEditPage({ mode }) {
   const [draft, setDraft] = useState(() => emptyDraft())
   const [carLegalConsent, setCarLegalConsent] = useState(false)
   const [saveBusy, setSaveBusy] = useState(false)
-  /** null — ещё не загрузили список; лимиты для режима создания у владельца */
-  const [ownerCreateLimits, setOwnerCreateLimits] = useState(null)
   const saveInFlightRef = useRef(false)
   const loadedKeyRef = useRef('')
   const heroCoverFileRef = useRef(null)
@@ -302,36 +297,6 @@ export default function CarEditPage({ mode }) {
   }, [draft.make, brandIdByMake])
 
   useEffect(() => {
-    if (mode !== 'create' || who !== 'owner' || !owner?.email) {
-      setOwnerCreateLimits(null)
-      return undefined
-    }
-    let cancelled = false
-    setOwnerCreateLimits(null)
-    ;(async () => {
-      try {
-        const cl = await r.listCars({ ownerEmail: owner.email })
-        if (!cancelled)
-          setOwnerCreateLimits(
-            ownerGarageLimits(Array.isArray(cl) ? cl : [], {
-              isPremium: Boolean(owner?.isPremium),
-              carLimit: owner?.garageCarLimit,
-            }),
-          )
-      } catch {
-        if (!cancelled) {
-          setOwnerCreateLimits(
-            ownerGarageLimits([], { isPremium: Boolean(owner?.isPremium), carLimit: owner?.garageCarLimit }),
-          )
-        }
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [mode, who, owner?.email, owner?.isPremium, owner?.garageCarLimit, r, r._version])
-
-  useEffect(() => {
     if (mode === 'create' && who === 'owner') {
       setOwnerAddVinPhase('vin')
       setOwnerOrphanModalOpen(false)
@@ -405,53 +370,6 @@ export default function CarEditPage({ mode }) {
       return <Navigate to={who === 'detailing' ? '/detailing' : '/cars'} replace />
     }
   }
-  if (mode === 'create' && who === 'owner' && owner?.email) {
-    if (ownerCreateLimits === null) {
-      return (
-        <div className="container muted pageLoadSpinner--centerBlock" style={{ padding: '24px 0' }}>
-          <PageLoadSpinner />
-        </div>
-      )
-    }
-    if (!ownerCreateLimits.canAddManual) {
-      const fromParamEarly = sp.get('from') || ''
-      const listReturnEarly = resolveCarListReturnPath('owner', fromParamEarly)
-      const limitDetail = `В вашем гараже автомобилей: ${ownerCreateLimits.totalCount}, лимит — ${ownerCreateLimits.carLimit}.`
-      return (
-        <div className="container">
-          <div className="row spread gap" style={{ marginBottom: 12 }}>
-            <div>
-              <div className="breadcrumbs">
-                <Link to={listReturnEarly}>{ownerGarageListCrumbLabel(listReturnEarly)}</Link>
-                <span> / </span>
-                <span>Новый автомобиль</span>
-              </div>
-              <div className="row gap wrap" style={{ alignItems: 'center', marginTop: 8 }}>
-                <BackNav to={listReturnEarly} title={listReturnEarly.startsWith('/garage') ? 'В гараж' : 'К автомобилям'} />
-                <h1 className="h1" style={{ margin: 0 }}>
-                  Лимит гаража
-                </h1>
-              </div>
-            </div>
-          </div>
-          <Card className="card pad">
-            <p className="muted small" style={{ margin: '0 0 12px', lineHeight: 1.55, maxWidth: '64ch' }}>
-              {limitDetail} Чтобы добавить ещё одно авто, отправьте запрос в поддержку — мы свяжемся с вами и увеличим лимит.
-            </p>
-            <div className="row gap wrap" style={{ alignItems: 'center' }}>
-              <SupportButton className="btn" data-variant="primary" openOptions={PREMIUM_GARAGE_MODAL_OPTIONS}>
-                Увеличить лимит
-              </SupportButton>
-              <Link className="btn" data-variant="ghost" to={listReturnEarly}>
-                Назад к списку
-              </Link>
-            </div>
-          </Card>
-        </div>
-      )
-    }
-  }
-
   const fromParam = sp.get('from') || ''
   const listReturn = resolveCarListReturnPath(who, fromParam)
   const carCardHref = mode === 'edit' && id ? `/car/${id}${buildCarFromQuery(fromParam)}` : listReturn

@@ -1709,6 +1709,7 @@ button.nav__notifyLink {
   margin: 8px 0 0;
   color: var(--text);
   line-height: 1.55;
+  white-space: pre-line;
 }
 
 .notificationsItem__clientLine {
@@ -4893,16 +4894,6 @@ a.btn.garageCarTile__addVisit[data-variant='outline']:hover {
 }
 
 /* Карточка-профиль гаража: «Гараж», мета; аватар и подсказка справа */
-
-/* Неактивные «кнопки»-заглушки (лимиты гаража) */
-.btn.btn--asDisabled,
-a.btn.btn--asDisabled {
-  opacity: 0.48;
-  pointer-events: none;
-  cursor: not-allowed;
-  filter: grayscale(0.2);
-  box-shadow: none;
-}
 
 /* Полная ширина карточки: история визитов и хвост (контакты) — не узкая колонка слева от аватара */
 

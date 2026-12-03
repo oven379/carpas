@@ -61,7 +61,7 @@ class SecurityHardeningTest extends FeatureTestCase
         $this->assertTrue(Gate::allows('viewTelescope'), 'локально панель должна открываться, когда она включена');
     }
 
-    public function test_owner_cannot_grant_themselves_premium_or_raise_the_car_limit(): void
+    public function test_owner_cannot_grant_themselves_premium_or_change_email(): void
     {
         $owner = Owner::query()->create(['email' => 'o-'.uniqid().'@example.test', 'password' => Hash::make('secret')]);
         Sanctum::actingAs($owner);
@@ -69,15 +69,12 @@ class SecurityHardeningTest extends FeatureTestCase
         $this->patchJson('/api/owners/me', [
             'isPremium' => true,
             'is_premium' => true,
-            'garageCarLimit' => 3,
-            'garage_car_limit' => 3,
             'email' => 'hijack@example.test',
             'name' => 'Новое имя',
         ])->assertOk();
 
         $fresh = $owner->fresh();
         $this->assertFalse((bool) $fresh->is_premium, 'владелец выдал себе Premium');
-        $this->assertSame(1, (int) $fresh->garage_car_limit, 'владелец поднял себе лимит');
         $this->assertStringNotContainsString('hijack', (string) $fresh->email, 'владелец сменил почту через PATCH /owners/me');
         $this->assertSame('Новое имя', $fresh->name, 'обычные поля должны обновляться');
     }

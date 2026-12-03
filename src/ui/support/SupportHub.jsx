@@ -10,7 +10,6 @@ import { showToast } from '../toast.jsx'
 import { SupportContext } from './supportContext.js'
 import { supportPageTitle } from './supportPageTitle.js'
 import { useSupport } from './useSupport.js'
-import { PREMIUM_GARAGE_REQUEST_PREFIX, PREMIUM_GARAGE_INTRO_TEXT } from '../../lib/supportTicketPresets.js'
 
 async function buildSupportContext(r, { pathname, mode, detailingId, detailing, carId }) {
   const page_title = supportPageTitle(pathname)
@@ -226,14 +225,6 @@ export function SupportProvider({ children }) {
     }
   }
 
-  const onPremiumConnectClick = async () => {
-    setFormError('')
-    setFormOk(false)
-    const trimmed = String(body || '').trim()
-    const text = trimmed.length >= 3 ? trimmed : String(PREMIUM_GARAGE_REQUEST_PREFIX).trim()
-    await runSubmitTicket(text)
-  }
-
   const value = useMemo(
     () => ({
       openModal,
@@ -266,21 +257,15 @@ export function SupportProvider({ children }) {
           >
             <div className="supportModal__head row spread gap wrap">
               <h2 id="support-modal-title" className="h2 supportModal__title">
-                {modalOpts.premiumGarageFlow ? 'Лимит автомобилей в гараже' : 'Поддержка КарПас'}
+                Поддержка КарПас
               </h2>
               <button type="button" className="btn" data-variant="ghost" onClick={closeModal} aria-label="Закрыть">
                 ×
               </button>
             </div>
             <p className="muted small supportModal__lead">
-              {modalOpts.premiumGarageFlow ? (
-                <>{PREMIUM_GARAGE_INTRO_TEXT}</>
-              ) : (
-                <>
-                  Опишите проблему, вопрос или идею. Мы ответим на указанный e-mail (для гостей) или покажем ответ здесь, если вы
-                  вошли в аккаунт.
-                </>
-              )}
+              Опишите проблему, вопрос или идею. Мы ответим на указанный e-mail (для гостей) или покажем ответ здесь, если вы
+              вошли в аккаунт.
             </p>
 
             {showReplyCard ? (
@@ -314,26 +299,7 @@ export function SupportProvider({ children }) {
               </div>
             ) : null}
 
-            {modalOpts.premiumGarageFlow && !formOk ? (
-              <div className="supportModal__premiumCta topBorder" style={{ paddingTop: 12, marginBottom: 12 }}>
-                <Button
-                  type="button"
-                  variant="primary"
-                  disabled={submitting}
-                  aria-busy={submitting || undefined}
-                  onClick={() => void onPremiumConnectClick()}
-                >
-                  {submitting ? 'Отправка…' : 'Увеличить лимит'}
-                </Button>
-                {formError ? (
-                  <p className="supportModal__err small" role="alert" style={{ marginTop: 10 }}>
-                    {formError}
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-
-            {!modalOpts.premiumGarageFlow && !formOk ? (
+            {!formOk ? (
             <form className="supportModal__form" onSubmit={(e) => void onSubmit(e)}>
               {!hasOwnerSession() && !hasDetailingSession() ? (
                 <Field label="Ваш e-mail" hint="чтобы ответить на обращение">
