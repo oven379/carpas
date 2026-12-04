@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react'
 import { invalidateRepo, useRepo } from './useRepo.js'
 import { useAsyncActionLock } from './useAsyncActionLock.js'
 import { showToast } from './toast.jsx'
+import { AppDialog } from './AppDialog.jsx'
 import { absoluteUrl } from '../lib/siteOrigin.js'
 import { shareEligibilityHint } from '../lib/shareEligibility.js'
 
@@ -75,36 +76,30 @@ export function OwnerShareButton({ carId }) {
       <button type="button" className="btn carPage__shareBtn" data-variant="ghost" aria-label="Поделиться историей автомобиля" aria-haspopup="dialog" title="Поделиться" onClick={open}>
         <Share size={20} aria-hidden="true" />
       </button>
-      <dialog className="carMaintenanceDialog" ref={dialog} aria-labelledby={`share-title-${carId}`}>
-        <div className="carMaintenanceDialog__body">
-          <div className="row spread gap">
-            <h2 className="h2" id={`share-title-${carId}`}>Поделиться историей</h2>
-            <button type="button" className="carMaintenanceDialog__close" aria-label="Закрыть" onClick={() => dialog.current?.close()}>×</button>
+      <AppDialog ref={dialog} title="Поделиться историей">
+        {loading ? <p className="muted small" role="status">Проверяем доступность ссылки…</p> : error ? (
+          <div className="row gap wrap" role="status">
+            <span className="muted small">Не получилось загрузить данные.</span>
+            <button type="button" className="link" onClick={load}>Попробовать снова</button>
           </div>
-          {loading ? <p className="muted small" role="status">Проверяем доступность ссылки…</p> : error ? (
-            <div className="row gap wrap" role="status">
-              <span className="muted small">Не получилось загрузить данные.</span>
-              <button type="button" className="link" onClick={load}>Попробовать снова</button>
+        ) : eligibility?.eligible ? (
+          <>
+            <p className="muted small">
+              Ссылка откроет историю автомобиля любому, у кого она есть, например покупателю: даты, пробег, работы и фото.
+              VIN, госномер и контакты остаются скрытыми. Отключить ссылку можно в любой момент.
+            </p>
+            {share ? <p className="muted small mono" style={{ wordBreak: 'break-all' }}>{url}</p> : null}
+            <div className="formActions">
+              {share ? <button type="button" className="btn" data-variant="ghost" disabled={lock.pending} onClick={onRevoke}>Отключить ссылку</button> : null}
+              <button type="button" className="btn" data-variant="primary" disabled={lock.pending} onClick={onShare}>
+                {share ? 'Скопировать ссылку' : 'Создать и скопировать ссылку'}
+              </button>
             </div>
-          ) : eligibility?.eligible ? (
-            <>
-              <p className="muted small">
-                Ссылка откроет историю автомобиля любому, у кого она есть, например покупателю: даты, пробег, работы и фото.
-                VIN, госномер и контакты остаются скрытыми. Отключить ссылку можно в любой момент.
-              </p>
-              {share ? <p className="muted small mono" style={{ wordBreak: 'break-all' }}>{url}</p> : null}
-              <div className="formActions">
-                {share ? <button type="button" className="btn" data-variant="ghost" disabled={lock.pending} onClick={onRevoke}>Отключить ссылку</button> : null}
-                <button type="button" className="btn" data-variant="primary" disabled={lock.pending} onClick={onShare}>
-                  {share ? 'Скопировать ссылку' : 'Создать и скопировать ссылку'}
-                </button>
-              </div>
-            </>
-          ) : eligibility ? (
-            <p className="muted small">{shareEligibilityHint(eligibility)}</p>
-          ) : null}
-        </div>
-      </dialog>
+          </>
+        ) : eligibility ? (
+          <p className="muted small">{shareEligibilityHint(eligibility)}</p>
+        ) : null}
+      </AppDialog>
     </>
   )
 }

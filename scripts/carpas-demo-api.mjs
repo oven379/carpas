@@ -151,7 +151,7 @@ export function createDemoApi() {
           id: randomUUID(), kind: 'service_reminder', title: 'Пора записаться на ' + labels[item.key],
           body: [target.make, target.model].filter(Boolean).join(' ') + ': осталось ' + item.remainingPercent + '%.',
           createdAt: new Date().toISOString(), readAt: null,
-          data: { carId: target.id, serviceKey: item.key, remainingPercent: item.remainingPercent },
+          data: { carId: target.id, category: item.key, cycleId: item.cycleId, requestType: 'car_maintenance', remainingPercent: item.remainingPercent },
         })
       }
     }
@@ -239,7 +239,9 @@ export function createDemoApi() {
         if (!Number.isInteger(reminderPercent) || reminderPercent < 1 || reminderPercent > 100) {
           return sendJson(response, 422, { message: 'Укажите остаток шкалы от 1 до 100%.' })
         }
-        if (!input?.cycleId || !Number.isFinite(+at) || at > new Date() || !Number.isInteger(mileage) || mileage < 0 || mileage > target.mileageKm) {
+        const isRecent = +at > Date.now() - 86400000
+        const maxMileage = isRecent ? 100000000 : target.mileageKm
+        if (!input?.cycleId || !Number.isFinite(+at) || at > new Date() || !Number.isInteger(mileage) || mileage < 0 || mileage > maxMileage) {
           return sendJson(response, 422, { message: 'Проверьте дату и пробег обслуживания.' })
         }
         if (!complete && input.cycleId !== item.cycleId) return sendJson(response, 409, { message: 'Данные обслуживания обновились. Откройте шкалу заново.' })
@@ -247,6 +249,7 @@ export function createDemoApi() {
           const serviceChanged = complete || (item.hasData === false && input.completedAt) || +at !== +new Date(item.completedAt) || mileage !== item.completedMileageKm
           if (serviceChanged) {
             item.hasData = true
+            target.mileageKm = Math.max(target.mileageKm, mileage)
             const previousDay = item.completedAt.slice(0, 10)
             const event = !complete && at.toISOString().slice(0, 10) <= previousDay
               ? ownerEvents.find((row) => row.id === item.lastEventId) : null
