@@ -561,7 +561,7 @@ export default function CarEditPage({ mode }) {
             {isDetailingCreate ? <h2 className="h2 carEditSectionTitle">Проверка VIN</h2> : null}
             <Field
               label="VIN" insetLabel
-              hint={mode === 'create' ? 'Введите VIN из 17 букв и цифр.' : undefined}
+              hint={isDetailingCreate ? 'Введите VIN из 17 букв и цифр.' : undefined}
             >
               <Input
                 id="car-edit-vin-input"
