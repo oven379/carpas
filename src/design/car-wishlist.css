@@ -1,0 +1,195 @@
+.carWishlist {
+  display: grid;
+  gap: 16px;
+}
+
+.carWishlist__map {
+  display: grid;
+  grid-template: "scheme" auto / minmax(0, 1fr);
+  justify-items: center;
+  padding: 16px;
+  background: var(--bg-base);
+  border-radius: 16px;
+}
+
+.carWishlist__scheme {
+  display: block;
+  grid-area: scheme;
+  width: min(100%, 506px);
+  height: auto;
+  margin-block: 32px;
+  isolation: isolate;
+  background: var(--bg-base);
+}
+
+.carWishlist__drawing {
+  mix-blend-mode: multiply;
+}
+
+.carWishlist__highlight {
+  fill: #f0c296;
+  stroke: #a36331;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.carWishlist__zone {
+  grid-area: scheme;
+  align-self: end;
+  z-index: 1;
+  pointer-events: none;
+  block-size: 1.5em;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.carWishlist__add {
+  grid-area: scheme;
+  place-self: end;
+  z-index: 1;
+}
+
+@media (max-width: 1199px) {
+  .carWishlist__scheme {
+    margin-block: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  .carWishlist__add[data-variant] {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .carWishlist__addLabel {
+    display: none;
+  }
+}
+
+.carWishlist__form,
+.carWishlist__field {
+  display: grid;
+  gap: 8px;
+}
+
+.carWishlist__form {
+  gap: 14px;
+}
+
+.carWishlist__field {
+  font-size: .875rem;
+  min-width: 0;
+}
+
+.carWishlist__field .input {
+  width: 100%;
+}
+
+.carWishlist__field textarea {
+  resize: vertical;
+}
+
+.carWishlist__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.carWishlist__row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  padding: 4px;
+  border-radius: 12px;
+}
+
+@media (hover: hover) {
+  .carWishlist__row:hover {
+    background: var(--bg-base);
+  }
+}
+
+.carWishlist__plan {
+  padding: 8px;
+  min-height: 44px;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.carWishlist__completion {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.carWishlist__completion input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.carWishlist__completion span {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  width: 21px;
+  height: 21px;
+  border: 1.5px solid var(--accent-solid);
+  border-radius: 50%;
+  color: transparent;
+}
+
+.carWishlist__completion input:checked + span {
+  background: var(--accent-solid);
+  color: white;
+}
+
+.carWishlist__completion input:focus-visible + span {
+  outline: 2px solid currentColor;
+  outline-color: var(--accent-solid);
+  outline-offset: 3px;
+}
+
+.carWishlist__feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.carWishlist__error {
+  color: var(--danger);
+  margin: 0;
+}
+
+.carWishlist__undo {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-solid);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.carWishlist__undo:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.carWishlist__undo:disabled {
+  opacity: .6;
+  cursor: default;
+}

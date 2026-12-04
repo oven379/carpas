@@ -133,6 +133,8 @@ async function updateProfile(request, response, owner) {
 
 export function createDemoApi() {
   const owner = { ...demoOwner }
+  const wishlist = new Map()
+  const wishlistZones = new Set(['engine', 'front', 'rear', 'left', 'right', 'roof', 'cabin', 'wheels', 'whole', 'other'])
   const maintenance = new Map()
   const ownerEvents = visits.map((event) => ({ ...event }))
   const notifications = []
@@ -149,7 +151,7 @@ export function createDemoApi() {
           id: randomUUID(), kind: 'service_reminder', title: 'Пора записаться на ' + labels[item.key],
           body: [target.make, target.model].filter(Boolean).join(' ') + ': осталось ' + item.remainingPercent + '%.',
           createdAt: new Date().toISOString(), readAt: null,
-          data: { carId: target.id, serviceKey: item.key },
+          data: { carId: target.id, serviceKey: item.key, remainingPercent: item.remainingPercent },
         })
       }
     }
@@ -189,6 +191,33 @@ export function createDemoApi() {
       '/api/detailings/crm/clients',
     ].includes(pathname)
     const role = tokens.get(request.headers.authorization?.match(/^Bearer (\S+)$/i)?.[1])
+    const wishlistRoute = /^\/api\/owners\/cars\/([^/]+)\/wishlist(?:\/([^/]+))?$/.exec(pathname)
+    if (wishlistRoute) {
+      const [, carId, id] = wishlistRoute
+      if (!role) return sendJson(response, 401, { message: 'Unauthenticated.' })
+      if (role !== 'owner' || carId !== ownerCar.id) return sendJson(response, 404, { message: 'Автомобиль не найден.' })
+      if (request.method === 'GET' && !id) {
+        return sendJson(response, 200, { items: [...wishlist.values()].reverse() })
+      }
+      if (request.method === 'POST' && !id) {
+        const input = await json(request).catch(() => null)
+        const title = typeof input?.title === 'string' ? input.title.trim() : ''
+        if (!title || [...title].length > 120 || !wishlistZones.has(input.zone) ||
+            (input.note != null && (typeof input.note !== 'string' || [...input.note.trim()].length > 500))) {
+          return sendJson(response, 422, { message: 'Проверьте название, зону и комментарий.' })
+        }
+        const item = { id: randomUUID(), title, zone: input.zone, note: input.note?.trim() || null, completed: false }
+        wishlist.set(item.id, item)
+        return sendJson(response, 201, item)
+      }
+      if (request.method === 'PATCH' && id) {
+        const input = await json(request).catch(() => null)
+        if (input?.completed !== true) return sendJson(response, 422, { message: 'Укажите статус плана.' })
+        wishlist.delete(id)
+        return sendJson(response, 200, { ok: true })
+      }
+      return sendJson(response, 405, { message: 'Method Not Allowed' })
+    }
     const maintenanceRoute = /^\/api\/(owners\/)?cars\/([^/]+)\/maintenance(?:\/(oil|inspection|wash)(\/complete)?)?$/.exec(pathname)
     if (maintenanceRoute) {
       if (!role) return sendJson(response, 401, { message: 'Unauthenticated.' })

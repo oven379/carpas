@@ -1,4 +1,5 @@
 .app {
+  --cabinet-nav-top: calc(12px + env(safe-area-inset-top, 0px));
   min-height: 100svh;
   min-height: 100dvh;
   display: flex;
@@ -7,21 +8,18 @@
   padding-right: env(safe-area-inset-right, 0px);
 }
 
-.nav {
+.nav.container {
   position: sticky;
-  top: 0;
+  top: var(--cabinet-nav-top);
   z-index: 5;
-  backdrop-filter: blur(8px);
-  background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
-  border-bottom: 1px solid var(--border);
-  overflow: visible;
+  margin-block-start: var(--cabinet-nav-top);
 }
 
 .nav__inner {
-  width: min(1126px, 100%);
-  margin: 0 auto;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-left, 0px)) 8px
-    max(16px, env(safe-area-inset-right, 0px));
+  padding: 8px 16px;
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -282,11 +280,12 @@ button.nav__action {
 }
 
 .main {
+  --main-top-gap: 24px;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 24px 0 max(44px, env(safe-area-inset-bottom, 0px));
+  padding: var(--main-top-gap) 0 max(44px, env(safe-area-inset-bottom, 0px));
   min-width: 0;
 }
 
@@ -428,11 +427,6 @@ button.nav__action {
 }
 
 .footer {
-  border-top: 1px solid var(--border);
-  padding: 12px max(16px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-bottom, 0px))
-    max(16px, env(safe-area-inset-right, 0px));
-  width: min(1126px, 100%);
-  margin: 0 auto;
   color: var(--text);
   font-size: 14px;
   box-sizing: border-box;
@@ -445,6 +439,8 @@ button.nav__action {
 
 /* Правовые ссылки | Поддержка */
 .footer__bar {
+  border-top: 1px solid var(--border);
+  padding-block: 12px max(12px, env(safe-area-inset-bottom, 0px));
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -521,9 +517,9 @@ button.nav__action {
 }
 
 .container {
-  width: min(1126px, 100%);
+  width: min(1168px, 100%);
   margin: 0 auto;
-  padding: 0 max(16px, env(safe-area-inset-left, 0px)) 0 max(16px, env(safe-area-inset-right, 0px));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
   box-sizing: border-box;
   min-width: 0;
 }
@@ -591,18 +587,16 @@ button.nav__action {
   margin-inline-start: auto;
 }
 
-/* История на карточке авто: заголовок и действие на одной строке. */
 .carPage__historyRow {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   min-height: 44px;
 }
 
-.carPage__historyRow .carPage__sectionTitle--solo {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  padding-right: 8px;
-}
+.carPage__historyRow .carPage__sectionTitle--solo { margin: 0; }
 
 .carPage__historyServiceAvatar {
   width: 44px;
@@ -846,7 +840,7 @@ button[data-variant] {
   cursor: pointer;
   font-size: 13px;
   font-weight: 700;
-  min-height: 44px;
+  min-height: var(--button-height);
   font-family: var(--font-sans);
   line-height: 1.2;
   display: inline-flex;
@@ -872,7 +866,6 @@ button[data-variant='primary'] {
   border-radius: var(--radius-primary-button);
   font-size: 14px;
   font-weight: 590;
-  min-height: 48px;
 }
 
 .btn[data-variant='primary']:not(:disabled):hover,
@@ -1227,7 +1220,7 @@ input.input:-webkit-autofill {
 }
 
 /* После шапки страницы (breadcrumbs + заголовок + подзаголовок) — больше воздуха до первой карточки */
-.container > .row.spread.gap + .card.pad {
+.container:not(.garagePage) > .row.spread.gap + .card.pad {
   margin-top: 28px;
 }
 
@@ -1670,13 +1663,16 @@ button.nav__notifyLink {
   gap: 12px;
 }
 
-.notificationsItem {
+.notificationsItem[data-importance] {
+  --notification-color: #eab51b;
+  --notification-label: #805900;
   padding: 16px;
   cursor: pointer;
 }
 
-.notificationsItem--unread {
-  background: color-mix(in oklab, var(--accent) 7%, var(--code-bg));
+.notificationsItem[data-importance='important'] {
+  --notification-color: var(--status-red-bright);
+  --notification-label: var(--danger);
 }
 
 .notificationsItem__top {
@@ -1693,7 +1689,8 @@ button.nav__notifyLink {
   min-height: 24px;
   padding: 0 9px;
   border-radius: 999px;
-  color: var(--accent);
+  color: var(--notification-label);
+  background: color-mix(in oklab, var(--notification-color) 15%, var(--bg-surface));
   font-size: 12px;
   font-weight: 700;
 }
@@ -3517,7 +3514,7 @@ a.requestsCard__ownerAvatar--link:focus-visible {
 
 /* Прокрутка к форме нового визита: заголовок не уезжает под липкую шапку */
 .historyPage__formScrollTarget {
-  scroll-margin-top: calc(56px + 12px + env(safe-area-inset-top, 0px));
+  scroll-margin-top: calc(var(--cabinet-nav-top) + 72px);
 }
 
 /* При открытой форме: форма нового визита сверху, список истории ниже; прокрутка к заголовку — HistoryPage useLayoutEffect */
@@ -3533,7 +3530,7 @@ a.requestsCard__ownerAvatar--link:focus-visible {
 
 .historyPage__listCol {
   min-width: 0;
-  scroll-margin-top: calc(56px + 12px + env(safe-area-inset-top, 0px));
+  scroll-margin-top: calc(var(--cabinet-nav-top) + 72px);
 }
 
 .historyPage__formCol {
@@ -4264,6 +4261,11 @@ a.backNav {
 
 /* Герой гаража: тот же угол, что и у детейлинга (логотип внизу справа на баннере) */
 
+.garagePage {
+  display: grid;
+  gap: var(--main-top-gap);
+}
+
 /* Гараж владельца: заголовок страницы + имя поменьше */
 .garagePage__ownerName {
   margin: 8px 0 0;
@@ -4360,7 +4362,7 @@ a.backNav {
 
 /* Гараж с пользовательским баннером: широкая обложка, затем отступ и блок профиля как на макете */
 
-/* Гараж владельца: шапка (владелец слева, сервис справа), вкладки, сетка авто */
+/* Гараж владельца: шапка и сетка авто */
 .garageDash.card {
   display: flex;
   flex-direction: column;
@@ -4410,7 +4412,6 @@ a.backNav {
 
 .garageDash__hero {
   gap: 14px 6px;
-  margin-bottom: 20px;
 }
 
 .garageDash__heroActions {
@@ -4595,13 +4596,6 @@ a.backNav {
   margin: 4px 0 0;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
-}
-
-.garageDash__tabsBar {
-  margin-top: 4px;
-  padding-top: 14px;
-  border-top: 1px solid color-mix(in oklab, var(--border) 55%, transparent);
-  gap: 12px 16px;
 }
 
 .garageDash__tab {
@@ -4831,13 +4825,7 @@ a.btn.garageCarTile__addVisit[data-variant='outline']:hover {
     display: none;
   }
 
-  .garageDash__tabsBar {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .garageDash__tabsBar .garageDash__garageTitle {
+  .garageDash__garageTitle {
     display: none;
   }
 
@@ -5550,7 +5538,6 @@ button.garageSettings__thumb--avatar {
 }
 
 .detailingSettings__actions > .btn {
-  min-height: 48px;
   white-space: normal;
   text-align: center;
 }
@@ -5883,8 +5870,8 @@ button.garageSettings__thumb--avatar {
 
 .authSplit__formCard {
   position: sticky;
-  /* под липкой шапкой .nav (~56px + отступ) */
-  top: calc(env(safe-area-inset-top, 0px) + 58px);
+  /* Под липкой шапкой. */
+  top: calc(var(--cabinet-nav-top) + 60px);
 }
 
 .authSplit__formCol .authFormGrid--owner,
@@ -7220,11 +7207,6 @@ a.thumbCard__fileDoc {
   margin-top: 12px;
 }
 
-.authFormActions .btn,
-.authFormActions button[data-variant] {
-  min-height: 40px;
-}
-
 .authFormActions > p,
 .authForgotBlock > p {
   text-align: end;
@@ -7674,7 +7656,8 @@ a.btn.carPage__recsAddVisitFull,
 @media (max-width: 768px) {
 
   .main {
-    padding: 16px 0 max(32px, env(safe-area-inset-bottom, 0px));
+    --main-top-gap: 16px;
+    padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
   }
 
   .main--nativeAuth {
@@ -7941,11 +7924,7 @@ a.btn.carPage__recsAddVisitFull,
     justify-content: space-between;
     gap: 10px;
     row-gap: 10px;
-    /* Не терять safe-area: иначе лого упирается в вырез / статус-бар */
-    padding-top: calc(10px + env(safe-area-inset-top, 0px));
-    padding-bottom: 18px;
-    padding-left: max(14px, env(safe-area-inset-left, 0px));
-    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    padding-inline: 12px;
   }
 
   .nav__brand {
@@ -8322,8 +8301,6 @@ a.btn.carPage__recsAddVisitFull,
   .btn,
   button[data-variant] {
     padding: 12px 14px;
-    min-height: 44px;
-    box-sizing: border-box;
   }
 
   .filePick {
@@ -9831,7 +9808,6 @@ a.detCrmProfile__phone:hover {
 /* Основное действие карточки — внизу, на всю ширину. */
 .detCrmProfile__visitBtn.btn {
   width: 100%;
-  min-height: 48px;
   justify-content: center;
   border-radius: var(--radius-primary-button);
 }
@@ -10422,8 +10398,12 @@ a.detCrmProfile__phone:hover {
   border-radius: var(--radius-md);
 }
 
-:is(.garageDash__visitLink, .notificationsItem[role='button'], .detCrmRow:not(.is-selected), .navProfileDialog__item, .partnerToolsMenu__item):is(:hover, :focus-visible) {
+:is(.garageDash__visitLink, .detCrmRow:not(.is-selected), .navProfileDialog__item, .partnerToolsMenu__item):is(:hover, :focus-visible) {
   background: var(--bg-row-hover);
+}
+
+.notificationsItem[role='button']:is(:hover, :focus-visible) {
+  background: var(--bg-elevated);
 }
 
 @media (prefers-reduced-motion: reduce) {

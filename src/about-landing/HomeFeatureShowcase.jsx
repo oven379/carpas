@@ -1,6 +1,6 @@
 import { Bell, CarFront, Database, Wrench } from 'lucide-react'
 import appArtwork from '../assets/home-app-showcase-honda.webp'
-import appArtworkMobile from '../assets/home-app-showcase-honda-mobile.webp'
+import { HomeShowcaseScreens } from './HomeShowcaseScreens.jsx'
 import { AppDownload } from './AppDownload.tsx'
 import '../design/home-app-showcase.css'
 
@@ -29,10 +29,12 @@ export function HomeFeatureShowcase() {
       </div>
 
       <div className="homeShowcase__scene">
-        <picture className="homeShowcase__art">
-          <source media="(max-width: 850px)" srcSet={appArtworkMobile} />
-          <img src={appArtwork} alt="Два телефона с макетами КарПас: карточка Honda Prelude и история обслуживания" width="1672" height="941" loading="lazy" decoding="async" />
-        </picture>
+        <div className="homeShowcase__art" role="img" aria-label="Два телефона с экранами КарПас: карточка Honda Prelude и история визитов">
+          <div className="homeShowcase__artboard">
+            <img src={appArtwork} alt="" width="1672" height="941" loading="lazy" decoding="async" />
+            <HomeShowcaseScreens />
+          </div>
+        </div>
 
         <svg className="homeShowcase__connectors" viewBox="0 0 1672 941" aria-hidden="true">
           <path d="M777 329l24 41q7 12 19 12h36M775 625l19 31q6 10 17 10h37M1499 405l-23 41q-6 10-18 10h-37M1496 646l-16 27q-6 9-18 9h-34" />

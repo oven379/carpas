@@ -1,0 +1,120 @@
+.garageWelcome {
+  --welcome-bg: color-mix(in oklab, var(--bg-elevated) 78%, var(--accent-dim));
+  --welcome-image-width: 44%;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  box-sizing: border-box;
+  min-height: 96px;
+  padding: 16px 24px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--welcome-bg);
+}
+
+.garageWelcome::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: var(--welcome-image-width);
+  background-image:
+    radial-gradient(ellipse 94px 68px at top right, var(--welcome-bg) 16%, transparent),
+    var(--welcome-image);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  mask-image: linear-gradient(to right, transparent, black 62%);
+  content: '';
+}
+
+.garageWelcome__copy {
+  display: grid;
+  gap: 5px;
+  max-width: min(calc(100% - var(--welcome-image-width)), 520px);
+}
+
+.garageWelcome__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.garageWelcome__description {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.btn.garageWelcome__close {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  width: var(--button-height);
+  min-height: var(--button-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  transition: none;
+}
+
+.garageWelcome__close:hover {
+  background: color-mix(in oklab, var(--welcome-bg) 80%, transparent);
+}
+
+.garageWelcome__close:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (max-width: 1199px) {
+  .garageWelcome {
+    --welcome-image-width: 41%;
+  }
+
+  .garageWelcome__title {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .garageWelcome {
+    --welcome-image-width: 42%;
+    padding-inline: 20px;
+  }
+
+  .garageWelcome::before {
+    opacity: .7;
+  }
+}
+
+@media (max-width: 767px) {
+  .garageWelcome {
+    --welcome-image-width: 45%;
+    min-height: 0;
+    padding-inline: 16px;
+  }
+
+  .garageWelcome::before {
+    opacity: .36;
+    background-position: center, 60% center;
+  }
+
+  .garageWelcome__copy {
+    max-width: min(100% - 44px, 520px);
+  }
+
+  .garageWelcome__title {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .garageWelcome::before {
+    content: none;
+  }
+}

@@ -166,7 +166,6 @@ html:has(.landingAuthDialog[open]) {
 .landingAuthDialog__submit.btn {
   justify-self: stretch;
   width: 100%;
-  min-height: 48px;
   justify-content: center;
   gap: 9px;
   border-radius: 14px;

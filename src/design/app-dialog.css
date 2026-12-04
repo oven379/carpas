@@ -1,0 +1,17 @@
+.appDialog {
+  width: min(460px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-float);
+}
+
+.appDialog::backdrop { background: var(--dialog-scrim); }
+.appDialog__body { position: relative; display: grid; gap: 16px; padding: 24px; }
+.appDialog__body :is(h2, p) { margin: 0; }
+.appDialog__title { padding-right: 28px; }
+.appDialog__close { position: absolute; top: 6px; right: 6px; background: transparent; color: inherit; border: 0; min-width: 44px; min-height: 44px; font-size: 26px; cursor: pointer; }

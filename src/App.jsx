@@ -387,7 +387,7 @@ export default function App() {
         )}
       </main>
       {soloChrome ? null : (
-        <footer className="footer">
+        <footer className="container footer">
           <FooterSupport />
         </footer>
       )}

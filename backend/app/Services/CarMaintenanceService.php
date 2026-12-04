@@ -69,7 +69,7 @@ class CarMaintenanceService
         $fraction = $remainingKm === null ? $timeLeft : min($timeLeft, $remainingKm / $maintenance->interval_km);
         $fraction = max(0, min(1, $fraction));
         $percent = round($fraction * 100, 1);
-        $status = $percent >= 100 ? 'green' : ($percent >= 15 ? 'yellow' : 'red');
+        $status = $percent >= 55 ? 'green' : ($percent >= 15 ? 'yellow' : 'red');
 
         $reminderPercent = $maintenance->reminder_percent ?? 20;
 

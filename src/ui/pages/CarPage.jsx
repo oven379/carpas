@@ -1,4 +1,5 @@
 import { CarDocumentCards } from '../CarDocumentCards.jsx'
+import CarWishlist from '../CarWishlist.jsx'
 import { CarHistoryTable } from '../CarHistoryTable.jsx'
 import { CarMaintenance } from '../CarMaintenance.jsx'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
@@ -328,12 +329,10 @@ export default function CarPage() {
   const tabs = [
     { key: 'history', label: 'История' },
     { key: 'docs', label: 'Документы' },
-    { key: 'wishlist', label: 'Вишлист' },
+    ...(mode === 'owner' ? [{ key: 'wishlist', label: 'Вишлист' }] : []),
   ]
   const selectedTab = tabs.some((tab) => tab.key === activeTab) ? activeTab : 'history'
-  const historyEvents = [...finalizedEvents]
-    .filter((event) => event.id != null)
-    .sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0))
+  const historyEvents = finalizedEvents.filter((event) => event.id != null)
 
   const ownerLastVisitPath = lastHistoryEvent
     ? buildCarSubRoutePath(id, 'history', fromParam, { visit: String(lastHistoryEvent.id) })
@@ -777,17 +776,11 @@ export default function CarPage() {
                 ) : key === 'history' ? (
                   <>
                     <Card className="card pad">
-                      <div className="row spread gap carPage__sectionRow carPage__sectionRow--center carPage__historyRow">
-                        <h2 className="h2 carPage__sectionTitle carPage__sectionTitle--solo">История авто</h2>
-                      </div>
                       <CarHistoryTable key={id} events={historyEvents} carId={id} fromParam={fromParam} />
                     </Card>
                   </>
                 ) : key === 'wishlist' ? (
-                  <Card className="card pad">
-                    <h2 className="h2 carPage__sectionTitle">Вишлист</h2>
-                    <div className="muted carLight__empty">Пока нет пожеланий по автомобилю.</div>
-                  </Card>
+                  <CarWishlist key={id} carId={id} />
                 ) : (
                   <>
                       <Card className="card pad">

@@ -705,7 +705,7 @@ export function TopNav() {
   const partnerActivityCount = Math.max(0, Number(pendingClaims || 0) + Number(notificationsUnread || 0))
   const partnerActivityActive = loc.pathname.startsWith('/requests') || loc.pathname.startsWith('/notifications')
   return (
-    <header className="nav">
+    <header className="nav container">
       <div className="nav__inner">
         <NavLink end className="nav__brand" to="/" aria-label="КарПас — главная страница сервиса">
           <span className="navBrandLockup">

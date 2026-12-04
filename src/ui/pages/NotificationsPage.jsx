@@ -6,21 +6,30 @@ import { getApi } from '../../api/index.js'
 import { formatHttpErrorMessage } from '../../api/http.js'
 import { fmtDateTime } from '../../lib/format.js'
 import { isNativeApp } from '../../lib/nativePlatform.js'
+import { maintenanceDisplayStatus } from '../../lib/maintenanceProgress.js'
 import { syncNotificationBadge } from '../../lib/notificationBadge.js'
 import { hasDetailingSession, hasOwnerSession } from '../auth.js'
 import { SectionTabs } from '../SectionTabs.jsx'
 import { BackNav, Button, Card, PageLoadSpinner } from '../components.jsx'
 
-function kindLabel(kind) {
-  if (kind === 'car_ready') return 'Авто'
-  if (kind === 'service_reminder') return 'Напоминание'
-  if (kind === 'crm_next_contact') return 'CRM'
-  if (kind === 'owner_booking_request') return 'Заявка'
-  if (kind === 'owner_booking_request_sent') return 'Запись'
-  if (kind === 'detailing_car_add_request') return 'Заявка'
-  if (kind === 'admin_broadcast') return 'Сервис'
-  if (kind === 'admin_test') return 'Тест'
-  return 'Уведомление'
+function notificationImportance(notification) {
+  switch (notification.kind) {
+    case 'car_ready':
+    case 'owner_booking_request':
+    case 'detailing_car_add_request':
+      return 'important'
+    case 'service_reminder': {
+      // Older reminders only include the remaining percentage in their text.
+      const legacyPercent = notification.body?.match(/осталось\s+(\d+(?:[.,]\d+)?)\s*%/iu)?.[1]
+      const raw = notification.data?.remainingPercent ?? legacyPercent
+      const percent = raw == null || raw === '' ? null : Number(String(raw).replace(',', '.'))
+      return Number.isFinite(percent) && maintenanceDisplayStatus(percent) === 'red'
+        ? 'important'
+        : 'medium'
+    }
+    default:
+      return 'medium'
+  }
 }
 
 function notificationPriority(kind) {
@@ -281,14 +290,15 @@ export default function NotificationsPage() {
 
         <div className="notificationsList">
           {visibleItems.map((n) => {
-            const unreadItem = !n.readAt
+            const importance = notificationImportance(n)
             const metaItems = notificationMetaItems(n)
             const callPhone = notificationCallPhone(n)
             const actionDetails = notificationActionDetails(n)
             return (
               <Card
                 key={n.id}
-                className={`notificationsItem${unreadItem ? ' notificationsItem--unread' : ''}`}
+                className="notificationsItem"
+                data-importance={importance}
                 role="button"
                 tabIndex={0}
                 onClick={() => void openNotification(n)}
@@ -300,7 +310,7 @@ export default function NotificationsPage() {
                 }}
               >
                 <div className="notificationsItem__top">
-                  <span className="notificationsItem__kind">{kindLabel(n.kind)}</span>
+                  <span className="notificationsItem__kind">{importance === 'important' ? 'Важное' : 'Среднее'}</span>
                   <span className="muted small">{fmtDateTime(n.createdAt)}</span>
                 </div>
                 <h2 className="notificationsItem__title">

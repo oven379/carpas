@@ -7,42 +7,13 @@ import { hasOwnerSession } from '../auth.js'
 import { useDetailing } from '../useDetailing.js'
 import { OwnerGarageCarList } from '../OwnerGarageCarList.jsx'
 import OwnerGarageAddCarHint from '../OwnerGarageAddCarHint.jsx'
-import { displayRuPhone, fmtDate, fmtKm } from '../../lib/format.js'
+import GarageWelcomeBanner from '../GarageWelcomeBanner.jsx'
+import { displayRuPhone } from '../../lib/format.js'
 import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
 import DefaultAvatar from '../DefaultAvatar.jsx'
 import { dedupeCarsById, ownerGarageLimits } from '../../lib/garageLimits.js'
 import { PREMIUM_GARAGE_MODAL_OPTIONS } from '../../lib/supportTicketPresets.js'
-import { buildCarSubRoutePath } from '../carNav.js'
-import { normalizeCarEventServices } from '../../lib/serviceCatalogs.js'
 import { useVisibleAutoRefresh } from '../useVisibleAutoRefresh.js'
-
-/** Одна строка визита для вкладки «Мои визиты» на странице гаража. */
-function buildGarageVisitRow(carRow, evtRaw) {
-  if (!carRow || !evtRaw || evtRaw.isDraft) return null
-  const e = normalizeCarEventServices(evtRaw)
-  const carId = carRow.id
-  const carDisplayName = [String(carRow.make || '').trim(), String(carRow.model || '').trim()]
-    .filter(Boolean)
-    .join(' ')
-    .trim()
-  const titleTrim = String(e.title || '').trim()
-  const headlineName =
-    e.source === 'owner'
-      ? titleTrim || 'Визит'
-      : titleTrim || String(e.detailingName || '').trim() || 'Сервис'
-  const sortTs = Date.parse(e.at || '') || 0
-  return {
-    key: `${carId}:${e.id}`,
-    carId,
-    carDisplayName,
-    eventId: e.id,
-    headlineName,
-    at: e.at || '',
-    mileageKm: e.mileageKm,
-    sortTs,
-  }
-}
-
 
 function GarageDashPinIcon() {
   return (
@@ -76,9 +47,7 @@ export default function OwnerGaragePage() {
 
   const [cars, setCars] = useState([])
   const [ownerClaims, setOwnerClaims] = useState([])
-  /** События по авто — одна загрузка на страницу (вкладка визитов и сетка), без второго listEvents */
   const [enrichedRows, setEnrichedRows] = useState(null)
-  const [garageMainTab, setGarageMainTab] = useState('cars')
   const [refreshTick, setRefreshTick] = useState(0)
 
   const ownerEmail = String(owner?.email || '').trim()
@@ -166,20 +135,6 @@ export default function OwnerGaragePage() {
     [ownerClaims],
   )
 
-  const garageVisitsList = useMemo(() => {
-    if (!Array.isArray(enrichedRows) || !enrichedRows.length) return []
-    const out = []
-    for (const { car, evts } of enrichedRows) {
-      for (const evt of evts || []) {
-        const row = buildGarageVisitRow(car, evt)
-        if (row) out.push(row)
-      }
-    }
-    out.sort((a, b) => b.sortTs - a.sortTs)
-    return out
-  }, [enrichedRows])
-
-
   if (mode === 'detailing') return <Navigate to="/detailing" replace />
   if (!hasOwnerSession()) return <Navigate to="/auth/owner" replace />
   if (mode === 'owner' && loading) {
@@ -196,6 +151,7 @@ export default function OwnerGaragePage() {
     carLimit: owner?.garageCarLimit,
   })
   const createFromGarageHref = '/create?from=%2Fgarage'
+  const ownerKey = ownerEmail.toLowerCase()
   const displayName = String(owner?.name || '').trim() || 'Владелец'
   const ownerEmailTrim = String(owner?.email || '').trim()
   const cityLine = String(owner?.garageCity || '').trim()
@@ -207,8 +163,9 @@ export default function OwnerGaragePage() {
       className={`container garagePage${cars.length ? '' : ' garagePage--emptyOnboarding'}`}
       data-carpas-garage-ui={__APP_VERSION__}
     >
+      <GarageWelcomeBanner key={ownerKey} ownerKey={ownerKey} />
       {showSetupBanner ? (
-        <Card className="card pad detPublicSetupBanner" style={{ marginBottom: 12 }}>
+        <Card className="card pad detPublicSetupBanner">
           <div className="row spread gap wrap" style={{ alignItems: 'center' }}>
             <div style={{ minWidth: 0 }}>
               <div className="cardTitle" style={{ margin: 0 }}>
@@ -245,37 +202,8 @@ export default function OwnerGaragePage() {
         </Card>
       ) : null}
       {cars.length > 0 ? (
-        <Card
-          className="card pad garageDash"
-          style={{ marginBottom: 16 }}
-        >
-          <div className="garageDashMobile">
-            <div className="garageDashMobile__top">
-              <div className="garageDashMobile__titleRow">
-                <h1 className="garageDashMobile__title">Гараж</h1>
-              </div>
-              <div className="garageDashMobile__actions">
-                {limits.canAddManual ? (
-                  <Link className="btn garageDashMobile__addBtn" data-variant="primary" to={createFromGarageHref}>
-                    + Добавить авто
-                  </Link>
-                ) : (
-                  <SupportButton
-                    type="button"
-                    className="btn garageDashMobile__addBtn"
-                    data-variant="primary"
-                    title={addCarPremiumBtnLabel}
-                    aria-label={addCarPremiumBtnLabel}
-                    openOptions={PREMIUM_GARAGE_MODAL_OPTIONS}
-                  >
-                    + Добавить авто
-                  </SupportButton>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="garageDash__hero row spread gap wrap align-start">
+        <>
+          <Card className="pad garageDash__hero row wrap">
             <div className="garageDash__owner row gap wrap align-start">
               <Link
                 className="garageDash__avatarLink"
@@ -334,33 +262,39 @@ export default function OwnerGaragePage() {
                 </SupportButton>
               )}
             </div>
-          </div>
+          </Card>
 
-          <div className="garageDash__tabsBar row spread gap wrap align-center">
-            <h1 className="garageDash__garageTitle h2">Гараж</h1>
-            <div className="garageDash__tabs row gap wrap" role="tablist" aria-label="Раздел гаража">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={garageMainTab === 'cars'}
-                className={`garageDash__tab${garageMainTab === 'cars' ? ' garageDash__tab--active' : ''}`}
-                onClick={() => setGarageMainTab('cars')}
-              >
-                Авто ({cars.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={garageMainTab === 'visits'}
-                className={`garageDash__tab${garageMainTab === 'visits' ? ' garageDash__tab--active' : ''}`}
-                onClick={() => setGarageMainTab('visits')}
-              >
-                Мои визиты ({garageVisitsList.length})
-              </button>
+          <Card
+            className="card pad garageDash"
+            style={{ marginBottom: 16 }}
+          >
+            <div className="garageDashMobile">
+              <div className="garageDashMobile__top">
+                <div className="garageDashMobile__titleRow">
+                  <h1 className="garageDashMobile__title">Гараж</h1>
+                </div>
+                <div className="garageDashMobile__actions">
+                  {limits.canAddManual ? (
+                    <Link className="btn garageDashMobile__addBtn" data-variant="primary" to={createFromGarageHref}>
+                      + Добавить авто
+                    </Link>
+                  ) : (
+                    <SupportButton
+                      type="button"
+                      className="btn garageDashMobile__addBtn"
+                      data-variant="primary"
+                      title={addCarPremiumBtnLabel}
+                      aria-label={addCarPremiumBtnLabel}
+                      openOptions={PREMIUM_GARAGE_MODAL_OPTIONS}
+                    >
+                      + Добавить авто
+                    </SupportButton>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
 
-          {garageMainTab === 'cars' ? (
+            <h1 className="garageDash__garageTitle h2">Гараж</h1>
             <OwnerGarageCarList
               ownerEmail={ownerEmail}
               fromPath="/garage"
@@ -368,37 +302,8 @@ export default function OwnerGaragePage() {
               enrichedRows={enrichedRows}
               layout="grid"
             />
-          ) : enrichedRows === null ? (
-            <div className="muted pageLoadSpinner--centerBlock" style={{ padding: '16px 0' }}>
-              <PageLoadSpinner size="compact" />
-            </div>
-          ) : garageVisitsList.length === 0 ? (
-            <p className="muted small" style={{ marginTop: 12 }}>
-              Пока нет записей в истории.
-            </p>
-          ) : (
-            <ul className="garageDash__visitsList">
-              {garageVisitsList.map((v) => {
-                const href = buildCarSubRoutePath(v.carId, 'history', '/garage', { visit: String(v.eventId) })
-                const metaParts = []
-                if (v.at) metaParts.push(fmtDate(v.at))
-                if (v.mileageKm != null && v.mileageKm !== '') metaParts.push(fmtKm(v.mileageKm))
-                const meta = metaParts.join(' · ')
-                return (
-                  <li key={v.key} className="garageDash__visitItem">
-                    <Link className="garageDash__visitLink" to={href}>
-                      <span className="garageDash__visitTitle">{v.headlineName}</span>
-                      <span className="muted small garageDash__visitSub">
-                        {v.carDisplayName}
-                        {meta ? ` · ${meta}` : ''}
-                      </span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </Card>
+          </Card>
+        </>
       ) : null}
 
       {!cars.length ? (

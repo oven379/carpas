@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\CarClaimController;
 use App\Http\Controllers\Api\CarController;
 use App\Http\Controllers\Api\CarMaintenanceController;
+use App\Http\Controllers\Api\CarWishlistController;
 use App\Http\Controllers\Api\CarDocController;
 use App\Http\Controllers\Api\CarEventController;
 use App\Http\Controllers\Api\CarSearchController;
@@ -112,6 +113,10 @@ Route::middleware(['auth:sanctum', 'ensure.owner'])->group(function () {
 
     Route::get('/owners/cars', [OwnerCarController::class, 'index']);
     Route::post('/owners/cars', [OwnerCarController::class, 'store']);
+
+    Route::get('/owners/cars/{carId}/wishlist', [CarWishlistController::class, 'index']);
+    Route::post('/owners/cars/{carId}/wishlist', [CarWishlistController::class, 'store']);
+    Route::patch('/owners/cars/{carId}/wishlist/{id}', [CarWishlistController::class, 'update']);
 
     Route::get('/owners/cars/{carId}/maintenance', [CarMaintenanceController::class, 'show']);
     Route::patch('/owners/cars/{carId}/maintenance/{category}', [CarMaintenanceController::class, 'update']);

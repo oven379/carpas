@@ -1,5 +1,6 @@
 import { maintenanceDisplayPercent, maintenanceDisplayStatus } from '../lib/maintenanceProgress.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { AppDialog } from './AppDialog.jsx'
 import { Button, Field, Input } from './components.jsx'
 import { useRepo } from './useRepo.js'
 import { useVisibleAutoRefresh } from './useVisibleAutoRefresh.js'
@@ -151,37 +152,31 @@ export function CarMaintenance({ carId, mileageKm, onSaved }) {
           ))}
         </div>
       )}
-      <dialog className="carMaintenanceDialog" ref={dialog} aria-labelledby="maintenance-dialog-title">
-        <div className="carMaintenanceDialog__body">
-          <div className="row spread gap">
-            <h2 className="h2" id="maintenance-dialog-title">{LABELS[selectedKey]}</h2>
-            <button type="button" className="carMaintenanceDialog__close" aria-label="Закрыть обслуживание" onClick={() => dialog.current.close()}>×</button>
-          </div>
-          <p className="muted small">{intervalLabel(selected)}.</p>
-          {data?.canEdit ? (
-            <>
-              <Field label="Дата последнего обслуживания">
-                <Input type="date" className="input" value={date} max={localDate(new Date())} onChange={(event) => setDate(event.target.value)} />
+      <AppDialog ref={dialog} title={LABELS[selectedKey]} closeLabel="Закрыть обслуживание">
+        <p className="muted small">{intervalLabel(selected)}.</p>
+        {data?.canEdit ? (
+          <>
+            <Field label="Дата последнего обслуживания">
+              <Input type="date" className="input" value={date} max={localDate(new Date())} onChange={(event) => setDate(event.target.value)} />
+            </Field>
+            {selectedKey === 'oil' ? (
+              <Field insetLabel label="Пробег при замене масла, км">
+                <Input className="input" type="number" min="0" max={currentMileage} value={mileage} onChange={(event) => setMileage(event.target.value)} />
               </Field>
-              {selectedKey === 'oil' ? (
-                <Field insetLabel label="Пробег при замене масла, км">
-                  <Input className="input" type="number" min="0" max={currentMileage} value={mileage} onChange={(event) => setMileage(event.target.value)} />
-                </Field>
-              ) : null}
-              {selectedKey === 'oil' ? (
-                <Field insetLabel label="Интервал замены масла, тыс. км" hint="Например: 5, 7,5 или 10.">
-                  <Input className="input" type="number" min="1" max="100" step="0.5" value={oilIntervalThousands} onChange={(event) => setOilIntervalThousands(event.target.value)} />
-                </Field>
-              ) : null}
-              {saveError ? <p className="field__error" role="alert">{saveError}</p> : null}
-              <div className="formActions">
-                <Button className="btn" variant="ghost" disabled={saving} onClick={() => dialog.current?.close()}>Отмена</Button>
-                <Button className="btn" disabled={saving || !date || (selectedKey === 'oil' && (mileage === '' || oilIntervalThousands === ''))} onClick={save}>Сохранить</Button>
-              </div>
-            </>
-          ) : <p className="muted small">Настройки обслуживания меняет владелец автомобиля.</p>}
-        </div>
-      </dialog>
+            ) : null}
+            {selectedKey === 'oil' ? (
+              <Field insetLabel label="Интервал замены масла, тыс. км" hint="Например: 5, 7,5 или 10.">
+                <Input className="input" type="number" min="1" max="100" step="0.5" value={oilIntervalThousands} onChange={(event) => setOilIntervalThousands(event.target.value)} />
+              </Field>
+            ) : null}
+            {saveError ? <p className="field__error" role="alert">{saveError}</p> : null}
+            <div className="formActions">
+              <Button className="btn" variant="ghost" disabled={saving} onClick={() => dialog.current?.close()}>Отмена</Button>
+              <Button className="btn" disabled={saving || !date || (selectedKey === 'oil' && (mileage === '' || oilIntervalThousands === ''))} onClick={save}>Сохранить</Button>
+            </div>
+          </>
+        ) : <p className="muted small">Настройки обслуживания меняет владелец автомобиля.</p>}
+      </AppDialog>
     </div>
   )
 }

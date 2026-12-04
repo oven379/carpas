@@ -34,7 +34,7 @@ export function maintenanceProgress(item, mileage, now = new Date()) {
     ...item,
     remainingPercent,
     remainingKm,
-    status: remainingPercent >= 100 ? 'green' : remainingPercent >= 15 ? 'yellow' : 'red',
+    status: remainingPercent >= 55 ? 'green' : remainingPercent >= 15 ? 'yellow' : 'red',
     reminderPercent: item.reminderPercent ?? 20,
     reminderDue: remainingPercent <= (item.reminderPercent ?? 20),
     intervalMonths: item.key === 'oil' ? null : item.intervalMonths,

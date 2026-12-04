@@ -313,6 +313,20 @@ export function createApiClient() {
       return await req(`cars/${id}`, { token: dTok() })
     },
 
+    listCarWishlist(carId) {
+      return req(`owners/cars/${encodeURIComponent(carId)}/wishlist`, { token: oTok() })
+    },
+
+    createCarWishlist(carId, body) {
+      return req(`owners/cars/${encodeURIComponent(carId)}/wishlist`, { method: 'POST', body, token: oTok() })
+    },
+
+    completeCarWishlist(carId, id) {
+      return req(`owners/cars/${encodeURIComponent(carId)}/wishlist/${encodeURIComponent(id)}`, {
+        method: 'PATCH', body: { completed: true }, token: oTok(),
+      })
+    },
+
     async getCarMaintenance(carId) {
       const id = encodeURIComponent(String(carId))
       if (oTok()) return await req(`owners/cars/${id}/maintenance`, { token: oTok() })

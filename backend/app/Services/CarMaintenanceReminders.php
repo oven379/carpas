@@ -44,7 +44,13 @@ class CarMaintenanceReminders
                             $label,
                             $carName.': скоро потребуется обслуживание.',
                             'service_reminder',
-                            ['carId' => (string) $car->id, 'category' => $item->category, 'cycleId' => $item->cycle_id, 'requestType' => 'car_maintenance'],
+                            [
+                                'carId' => (string) $car->id,
+                                'category' => $item->category,
+                                'cycleId' => $item->cycle_id,
+                                'requestType' => 'car_maintenance',
+                                'remainingPercent' => $resource['remainingPercent'],
+                            ],
                         );
                         DB::table('car_maintenance_reminders')->insert($identity + [
                             'notification_id' => $notification->id,

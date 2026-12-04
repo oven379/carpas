@@ -73,17 +73,25 @@
 
 .homeShowcase__art {
   z-index: -1;
-}
-
-.homeShowcase__art img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: sepia(.1) brightness(1.015);
+  overflow: hidden;
   mask-image: linear-gradient(to bottom, transparent, #000 8%, #000 91%, transparent),
     linear-gradient(to right, transparent 22%, #000 43%, #000 94%, transparent);
   mask-composite: intersect;
+}
+
+.homeShowcase__artboard {
+  position: absolute;
+  inset: 0;
+  filter: sepia(.06) brightness(1.015);
+}
+
+.homeShowcase__artboard > img,
+.homeShowcase__screens {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .homeShowcase__connectors {
@@ -180,14 +188,22 @@
     display: block;
     width: min(100%, 490px);
     height: auto;
-    aspect-ratio: 1140 / 941;
+    aspect-ratio: 1000 / 825;
     margin: 0 auto;
   }
 
-  .homeShowcase__art img {
+  .homeShowcase__art {
     mask-image: linear-gradient(to right, transparent, #000 10%, #000 93%, transparent),
       linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
     mask-composite: intersect;
+  }
+
+  /* Мобильный кадр: область 1000 × 825 со смещением 640 × 40. */
+  .homeShowcase__artboard {
+    inset-inline-start: -64%;
+    inset-block-start: calc(-40 / 825 * 100%);
+    width: 167.2%;
+    height: calc(941 / 825 * 100%);
   }
 
   .homeShowcase__connectors { display: none; }
@@ -213,3 +229,160 @@
   .homeShowcase__feature strong { font-size: 12px; }
   .homeShowcase__feature div > span { margin-top: 2px; font-size: 10.5px; }
 }
+
+/* Иллюстрации интерфейса в исходных координатах макета телефона. */
+.homePhone {
+  box-sizing: border-box;
+  width: 270px;
+  padding: 12px;
+  color: var(--text-primary);
+  font: 13px/1.3 var(--font-sans);
+  transform-origin: top left;
+}
+
+/* Четыре угла каждого дисплея задают перспективу в кадре 1672 × 941. */
+.homePhone--car {
+  height: 600px;
+  transform: matrix3d(
+    .681015388, -.129684728, 0, -.000224083,
+    -.155853402, .84768734, 0, -.000143466,
+    0, 0, 1, 0,
+    874, 175, 0, 1
+  );
+}
+
+.homePhone--history {
+  height: 550px;
+  transform: matrix3d(
+    1.2430062, .161674096, 0, .000312034,
+    -.049841492, .898875385, 0, -.000061694,
+    0, 0, 1, 0,
+    1178, 235, 0, 1
+  );
+}
+
+.homePhone__bar,
+.homePhone__heading,
+.homePhone__historyHead,
+.homePhone__service > div,
+.homePhone__pagination {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.homePhone__bar {
+  padding: 5px 8px;
+  min-height: 36px;
+  border-radius: 12px;
+  background: #fffefa;
+}
+
+.homePhone__bar > :first-child { margin-inline-end: auto; }
+
+.homePhone__avatar,
+.homePhone__icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 26px;
+  min-height: 26px;
+  border-radius: 8px;
+  background: #efebe1;
+}
+
+.homePhone__avatar { border-radius: 50%; color: #fffefa; background: #365f59; font-size: 10px; }
+.homePhone__crumb { margin: 11px 0 5px; color: #665d51; font-size: 9px; }
+.homePhone__heading { margin-bottom: 10px; }
+.homePhone__heading strong { flex: 1; font-size: 21px; font-weight: 500; letter-spacing: -.055em; white-space: nowrap; }
+
+.homePhone__cover {
+  display: block;
+  width: 100%;
+  height: 129px;
+  margin-bottom: 8px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+.homePhone__specCard,
+.homePhone__service,
+.homePhone__history {
+  margin: 0 0 8px;
+  padding: 9px;
+  border-radius: 12px;
+  background: #fffefa;
+}
+
+.homePhone__specs {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1.22fr)) repeat(2, minmax(0, .68fr)) repeat(2, minmax(0, 1.1fr));
+  gap: 7px 5px;
+}
+
+.homePhone__specs > div { grid-column: span 2; }
+.homePhone__specs > div:nth-child(4) { grid-column: span 4; }
+.homePhone__specs dt { display: flex; align-items: center; gap: 3px; margin-bottom: 2px; color: #665d51; font-size: 9px; }
+.homePhone__specs dd { margin: 0; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.homePhone__specs > div:first-child dd { font-size: 15px; }
+
+.homePhone__edit {
+  display: block;
+  margin-top: 7px;
+  padding: 5px;
+  border-radius: 7px;
+  background: #efebe1;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.homePhone__service {
+  margin-bottom: 6px;
+  padding-block: 7px;
+}
+
+.homePhone__service > div { justify-content: space-between; font-size: 11px; }
+.homePhone__service > div > strong:nth-child(2) { color: #27834f; }
+.homePhone small { color: #665d51; font-size: 10px; }
+
+.homePhone__progress {
+  display: block;
+  height: 4px;
+  margin: 5px 0 3px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #20a357 70.9%, #e8e2d5 70.9%);
+}
+
+.homePhone__tabs {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 9px;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.homePhone__tabs span { padding: 5px 7px; color: #665d51; }
+.homePhone__tabs span[data-current="true"] { border-radius: 999px; background: #e2dbcf; color: #231f1b; }
+.homePhone__history { padding: 10px; }
+.homePhone__historyHead { gap: 5px; margin-bottom: 8px; }
+.homePhone__historyHead strong { margin-inline-end: auto; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.homePhone__sort { display: flex; align-items: center; gap: 3px; padding: 6px; border-radius: 7px; background: #efebe1; font-size: 10px; white-space: nowrap; }
+
+.homePhone__visit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  padding: 16px 5px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 11px;
+}
+
+.homePhone__visit:nth-child(even) { background: #f8f6f1; }
+.homePhone__visit > :is(small, strong) { grid-column: 1 / -1; }
+.homePhone__visit strong { font-size: 12px; font-weight: 600; }
+.homePhone__more { padding: 5px 6px; border-radius: 6px; background: #efebe1; font-size: 9px; font-weight: 650; }
+.homePhone__pagination { justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid #ece6db; font-size: 10px; color: #665d51; }
