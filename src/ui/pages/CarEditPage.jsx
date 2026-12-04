@@ -654,6 +654,15 @@ export default function CarEditPage({ mode }) {
               <div className="formActions" style={{ marginTop: 10 }}>
                 <Button
                   className="btn"
+                  variant="outline"
+                  type="button"
+                  disabled={ownerVinLookupBusy}
+                  onClick={() => nav(listReturn)}
+                >
+                  Отменить
+                </Button>
+                <Button
+                  className="btn"
                   variant="primary"
                   type="button"
                   disabled={ownerVinLookupBusy}
@@ -693,15 +702,6 @@ export default function CarEditPage({ mode }) {
                   }
                 >
                   {ownerVinLookupBusy ? 'Проверка…' : 'Проверить VIN и продолжить'}
-                </Button>
-                <Button
-                  className="btn"
-                  variant="outline"
-                  type="button"
-                  disabled={ownerVinLookupBusy}
-                  onClick={() => nav(listReturn)}
-                >
-                  Отменить
                 </Button>
               </div>
             ) : null}
@@ -895,36 +895,52 @@ export default function CarEditPage({ mode }) {
                   className="srOnly"
                   type="file"
                   accept="image/*"
+                  aria-label="Выбрать обложку"
+                  disabled={ownerVinFieldsLocked}
                   onChange={async (e) => {
                     const file = e.target.files?.[0]
                     if (file) await applyHeroFromFile(file)
                     e.target.value = ''
                   }}
                 />
-                <div className="garageSettings__thumbWrap carEditCoverBlock__thumbWrap">
-                  <button
-                    type="button"
-                    className="garageSettings__thumb garageSettings__thumb--banner carEditCoverBlock__thumb"
-                    onClick={() => heroCoverFileRef.current?.click?.()}
-                    aria-label={draft.hero ? 'Заменить обложку' : 'Загрузить обложку'}
-                  >
-                    {draft.hero ? (
-                      <img alt="Превью обложки карточки" src={resolvePublicMediaUrl(draft.hero)} />
-                    ) : (
-                      <span className="garageSettings__thumbEmpty garageSettings__thumbEmpty--banner">
-                        <span className="garageSettings__thumbEmptyPrimary">Нажмите для загрузки</span>
-                        <span className="garageSettings__thumbEmptySecondary">{PHOTO_UPLOAD_EMPTY_THUMB_HINT}</span>
-                      </span>
-                    )}
-                  </button>
-                  {draft.hero ? (
-                    <MediaThumbRemoveButton
-                      shape="square"
-                      aria-label="Убрать обложку"
-                      onRemove={() => setDraft((d) => ({ ...d, hero: '' }))}
-                    />
-                  ) : null}
-                </div>
+                {draft.hero ? (
+                  <>
+                    <fieldset
+                      className="garageSettings__thumbWrap carEditCoverBlock__thumbWrap"
+                      disabled={ownerVinFieldsLocked}
+                      style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+                    >
+                      <button
+                        type="button"
+                        className="garageSettings__thumb garageSettings__thumb--banner carEditCoverBlock__thumb"
+                        disabled={ownerVinFieldsLocked}
+                        onClick={() => heroCoverFileRef.current?.click?.()}
+                        aria-label="Заменить обложку"
+                      >
+                        <img alt="Превью обложки карточки" src={resolvePublicMediaUrl(draft.hero)} />
+                      </button>
+                      <MediaThumbRemoveButton
+                        shape="square"
+                        aria-label="Убрать обложку"
+                        onRemove={() => setDraft((d) => ({ ...d, hero: '' }))}
+                      />
+                    </fieldset>
+                    <p className="muted small carEditCoverBlock__photoHints">{PHOTO_UPLOAD_EMPTY_THUMB_HINT}</p>
+                  </>
+                ) : (
+                  <div className="carDocuments__empty">
+                    <span className="muted">Обложка не добавлена</span>
+                    <button
+                      type="button"
+                      className="btn carDocuments__add"
+                      data-variant="ghost"
+                      disabled={ownerVinFieldsLocked}
+                      onClick={() => heroCoverFileRef.current?.click?.()}
+                    >
+                      Добавить обложку
+                    </button>
+                  </div>
+                )}
               </div>
             ) : null}
 
@@ -940,6 +956,9 @@ export default function CarEditPage({ mode }) {
             ) : null}
 
             <div className="formActions topBorder">
+              <Link className="btn" data-variant="outline" to={backNavTo}>
+                Отменить
+              </Link>
               <Button
                 className="btn"
                 variant="primary"
@@ -1031,9 +1050,6 @@ export default function CarEditPage({ mode }) {
               >
                 {saveBusy ? 'Сохранение…' : isDetailingCreate ? 'Добавить автомобиль' : 'Сохранить'}
               </Button>
-              <Link className="btn" data-variant="outline" to={backNavTo}>
-                Отменить
-              </Link>
               {mode === 'edit' && id ? (
                 <Button
                   className="btn"

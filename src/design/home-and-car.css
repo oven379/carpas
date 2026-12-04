@@ -645,7 +645,8 @@
 .carDocumentCard__open { padding-top: 8px; margin-top: auto; color: var(--accent); font-size: 14px; }
 .carDocuments__empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 150px; margin-top: 20px; padding: 24px; border: 1px dashed var(--border-default); border-radius: var(--radius-lg); text-align: center; }
 
-.carLight .carDocuments__add { width: auto; min-height: 32px; padding: 6px 12px; font-size: 12px; line-height: 1.4; border-radius: var(--radius-sm); }
+.carLight .carDocuments__add,
+.carEditCoverBlock .carDocuments__add { width: auto; min-height: 32px; padding: 6px 12px; font-size: 12px; line-height: 1.4; border-radius: var(--radius-sm); }
 
 .carLight .carPage__shareBtn { width: var(--button-height); padding: 10px; flex-shrink: 0; border-radius: var(--radius-md); background: var(--bg-elevated); }
 
