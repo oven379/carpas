@@ -32,6 +32,8 @@ export function maintenanceProgress(item, mileage, now = new Date()) {
   const remainingPercent = Math.round(raw * 10) / 10
   return {
     ...item,
+    editable: true,
+    serviceName: null,
     remainingPercent,
     remainingKm,
     status: remainingPercent >= 55 ? 'green' : remainingPercent >= 15 ? 'yellow' : 'red',

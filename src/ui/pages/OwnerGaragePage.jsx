@@ -2,7 +2,6 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react
 import { useEffect, useMemo, useState } from 'react'
 import { useRepo } from '../useRepo.js'
 import { Card, PageLoadSpinner } from '../components.jsx'
-import { SupportButton } from '../support/SupportHub.jsx'
 import { hasOwnerSession } from '../auth.js'
 import { useDetailing } from '../useDetailing.js'
 import { OwnerGarageCarList } from '../OwnerGarageCarList.jsx'
@@ -11,8 +10,7 @@ import GarageWelcomeBanner from '../GarageWelcomeBanner.jsx'
 import { displayRuPhone } from '../../lib/format.js'
 import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
 import DefaultAvatar from '../DefaultAvatar.jsx'
-import { dedupeCarsById, ownerGarageLimits } from '../../lib/garageLimits.js'
-import { PREMIUM_GARAGE_MODAL_OPTIONS } from '../../lib/supportTicketPresets.js'
+import { dedupeCarsById } from '../../lib/garageLimits.js'
 import { useVisibleAutoRefresh } from '../useVisibleAutoRefresh.js'
 
 function GarageDashPinIcon() {
@@ -146,16 +144,11 @@ export default function OwnerGaragePage() {
   }
   if (!ownerEmail) return <Navigate to="/auth/owner" replace />
 
-  const limits = ownerGarageLimits(cars, {
-    isPremium: Boolean(owner?.isPremium),
-    carLimit: owner?.garageCarLimit,
-  })
   const createFromGarageHref = '/create?from=%2Fgarage'
   const ownerKey = ownerEmail.toLowerCase()
   const displayName = String(owner?.name || '').trim() || 'Владелец'
   const ownerEmailTrim = String(owner?.email || '').trim()
   const cityLine = String(owner?.garageCity || '').trim()
-  const addCarPremiumBtnLabel = 'Лимит гаража: увеличить лимит авто (заявка в поддержку)'
   const { display: phoneDisplay } = displayRuPhone(owner?.phone)
 
   return (
@@ -177,15 +170,9 @@ export default function OwnerGaragePage() {
               </p>
             </div>
             <div className="row gap wrap detPublicSetupBanner__actions">
-              {limits.canAddManual ? (
-                <Link className="btn" data-variant="primary" to={createFromGarageHref}>
-                  Добавить автомобиль
-                </Link>
-              ) : (
-                <SupportButton className="btn" data-variant="primary" openOptions={PREMIUM_GARAGE_MODAL_OPTIONS}>
-                  Добавить автомобиль
-                </SupportButton>
-              )}
+              <Link className="btn" data-variant="primary" to={createFromGarageHref}>
+                Добавить автомобиль
+              </Link>
               <Link className="btn" data-variant="outline" to="/garage/settings">
                 Изменить кабинет
               </Link>
@@ -245,22 +232,9 @@ export default function OwnerGaragePage() {
               </div>
             </div>
             <div className="garageDash__heroActions row gap wrap align-center">
-              {limits.canAddManual ? (
-                <Link className="btn" data-variant="primary" to={createFromGarageHref}>
-                  + Добавить авто
-                </Link>
-              ) : (
-                <SupportButton
-                  type="button"
-                  className="btn"
-                  data-variant="primary"
-                  title={addCarPremiumBtnLabel}
-                  aria-label={addCarPremiumBtnLabel}
-                  openOptions={PREMIUM_GARAGE_MODAL_OPTIONS}
-                >
-                  + Добавить авто
-                </SupportButton>
-              )}
+              <Link className="btn" data-variant="primary" to={createFromGarageHref}>
+                + Добавить авто
+              </Link>
             </div>
           </Card>
 
@@ -274,22 +248,9 @@ export default function OwnerGaragePage() {
                   <h1 className="garageDashMobile__title">Гараж</h1>
                 </div>
                 <div className="garageDashMobile__actions">
-                  {limits.canAddManual ? (
-                    <Link className="btn garageDashMobile__addBtn" data-variant="primary" to={createFromGarageHref}>
-                      + Добавить авто
-                    </Link>
-                  ) : (
-                    <SupportButton
-                      type="button"
-                      className="btn garageDashMobile__addBtn"
-                      data-variant="primary"
-                      title={addCarPremiumBtnLabel}
-                      aria-label={addCarPremiumBtnLabel}
-                      openOptions={PREMIUM_GARAGE_MODAL_OPTIONS}
-                    >
-                      + Добавить авто
-                    </SupportButton>
-                  )}
+                  <Link className="btn garageDashMobile__addBtn" data-variant="primary" to={createFromGarageHref}>
+                    + Добавить авто
+                  </Link>
                 </div>
               </div>
             </div>
@@ -310,7 +271,6 @@ export default function OwnerGaragePage() {
         <div className="garagePage__onboarding">
           <>
             <OwnerGarageAddCarHint
-              canAddManual={limits.canAddManual}
               fromPath="/garage"
               pendingClaimsCount={pendingClaimsCount}
               sectionId="garage-vin-claim"

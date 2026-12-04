@@ -212,7 +212,8 @@ export default function NotificationsPage() {
       }
       return
     }
-    if (n?.kind === 'service_reminder' && hasOwnerSession()) {
+    // Напоминание о сроке обслуживания; ручное напоминание детейлинга (тот же kind) ведёт на его страницу ниже.
+    if (n?.kind === 'service_reminder' && n?.data?.requestType === 'car_maintenance' && hasOwnerSession()) {
       const carId = String(n?.data?.carId || '').trim()
       if (carId) nav(`/car/${encodeURIComponent(carId)}?from=%2Fgarage`)
       return

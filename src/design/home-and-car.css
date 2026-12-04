@@ -34,6 +34,7 @@
 }
 
 .carLight .carPage__titleRow {
+  align-items: center;
   column-gap: 12px;
 }
 
@@ -369,6 +370,30 @@
   .carLight__infoActions { padding-inline: 9px; }
 }
 
+/* Мобильная шапка: «Назад» отдельной строкой, ниже название и действия по левому краю. */
+@media (max-width: 640px) {
+  .carLight .carPage__titleRow {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .carLight .carPage__titleNameRow {
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    row-gap: 14px;
+  }
+
+  .carLight .carPage__titleNameRow .h1 {
+    flex: 1 0 100%;
+    overflow-wrap: break-word;
+  }
+
+  .carLight .carPage__titleVisitBtn {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 390px) {
   .carLight .carPage__titleRow {
     column-gap: 7px;
@@ -508,6 +533,13 @@
 
 .carMaintenance__interval { font-size: 12px; color: var(--text-secondary); }
 .carMaintenance__error { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.carMaintenanceDialog__quick {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
 
 @media (max-width: 767px) {
   .carMaintenance__grid { grid-template-columns: minmax(0, 1fr); }

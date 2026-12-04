@@ -6,45 +6,6 @@ function normEmail(s) {
     .toLowerCase()
 }
 
-export function resolveServiceDisplayName(car) {
-  if (!car?.detailingId) return ''
-  const name = String(car.detailingName || '').trim()
-  // seller.name на карточке — часто контактное лицо (ФИО), не название студии
-  if (name) return name
-  return 'Сервис'
-}
-
-/**
- * Для владельца: статус связи с сервисом по машине и заявкам.
- * @param {Array} ownerClaimsList — результат listClaimsForOwner()
- */
-export function ownerServiceLinkSummary(car, ownerEmail, ownerClaimsList) {
-  const em = normEmail(ownerEmail)
-  if (!car || !em) return { kind: 'no_service' }
-
-  if (!car.detailingId) {
-    return { kind: 'no_service' }
-  }
-
-  const serviceName = resolveServiceDisplayName(car)
-  const claims = (ownerClaimsList || []).filter((x) => String(x.carId) === String(car.id))
-  const claim = claims[0] || null
-
-  if (claim?.status === 'pending') {
-    return { kind: 'service', serviceName, ownerLink: 'pending' }
-  }
-  if (claim?.status === 'rejected') {
-    return { kind: 'service', serviceName, ownerLink: 'rejected' }
-  }
-  if (claim?.status === 'approved') {
-    return { kind: 'service', serviceName, ownerLink: 'approved' }
-  }
-  if (normEmail(car.ownerEmail) === em) {
-    return { kind: 'service', serviceName, ownerLink: 'implicit' }
-  }
-  return { kind: 'service', serviceName, ownerLink: 'pending' }
-}
-
 /** Карточка ведётся только у детейлинга (владелец в приложении не привязан). Плашку в UI кабинета не показываем — авто и так в списке сервиса. */
 export const DETAILING_ACCESS_SERVICE_ONLY_LABEL = 'Учёт в сервисе'
 
