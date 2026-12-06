@@ -1,0 +1,47 @@
+.consultationDialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  color: var(--text-primary);
+  background: var(--bg-base);
+}
+.consultationDialog::backdrop { background: rgb(0 0 0 / 45%); }
+.consultationClose { float: right; font-size: 24px; cursor: pointer; }
+.consultationDialog form { display: grid; gap: 14px; }
+.consultationDialog input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+}
+.consultationDialog input[type="checkbox"] { appearance: auto; width: 18px; height: 18px; vertical-align: middle; }
+
+.consultationLanding { --consultation-gutter: 24px; }
+.consultationLanding .al-navInner,
+.consultationLanding .al-shell { padding-inline: var(--consultation-gutter); }
+.consultationLanding .al-nav__actions { justify-self: end; gap: 8px; }
+@media (min-width: 768px) {
+  .consultationLanding .al-navInner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    column-gap: 8px;
+  }
+  .consultationLanding .al-nav__logoLink { justify-self: start; }
+}
+@media (min-width: 1024px) {
+  .consultationLanding { --consultation-gutter: 48px; }
+}
+@media (max-width: 639px) {
+  .consultationLanding { --consultation-gutter: 16px; }
+  .consultationLanding .al-nav__link { padding-inline: 3px; white-space: nowrap; }
+  .consultationLanding .al-nav__btnGhost,
+  .consultationLanding .al-nav__btnGold { padding-inline: 8px; }
+}
