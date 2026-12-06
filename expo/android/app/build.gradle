@@ -122,6 +122,16 @@ android {
         debug {
             signingConfig signingConfigs.debug
         }
+        // Standalone test APK; kept separate from the installed production app.
+        preview {
+            initWith release
+            applicationIdSuffix ".preview"
+            versionNameSuffix "-preview"
+            resValue "string", "app_name", "Carpas · тест"
+            signingConfig signingConfigs.debug
+            debuggable false
+            matchingFallbacks = ['release']
+        }
         release {
             if (isReleaseTask && !System.getenv("CARPAS_ANDROID_KEYSTORE")) {
                 throw new GradleException("Missing release signing. Set CARPAS_ANDROID_KEYSTORE, CARPAS_ANDROID_KEYSTORE_PASSWORD, CARPAS_ANDROID_KEY_ALIAS and CARPAS_ANDROID_KEY_PASSWORD or build with EAS credentials.")

@@ -4,7 +4,7 @@ const theme = require('./theme.json')
 
 module.exports = {
   expo: {
-    name: 'КарПас',
+    name: 'Carpas',
     slug: 'carpas',
     scheme: 'carpas',
     version: APP_VERSION,
@@ -24,10 +24,10 @@ module.exports = {
       buildNumber: APP_VERSION,
       supportsTablet: false,
       infoPlist: {
-        NSCameraUsageDescription: 'КарПас использует камеру, чтобы вы могли добавить фото автомобиля, документов или профиля.',
-        NSPhotoLibraryUsageDescription: 'КарПас использует доступ к фото, чтобы вы могли выбрать изображения для автомобиля, документов или профиля.',
-        NSPhotoLibraryAddUsageDescription: 'КарПас может сохранять выбранные изображения в медиатеку, если вы разрешите это в системе.',
-        NSFaceIDUsageDescription: 'КарПас использует Face ID, чтобы быстро и безопасно открыть сохранённый вход.',
+        NSCameraUsageDescription: 'Carpas использует камеру, чтобы вы могли добавить фото автомобиля, документов или профиля.',
+        NSPhotoLibraryUsageDescription: 'Carpas использует доступ к фото, чтобы вы могли выбрать изображения для автомобиля, документов или профиля.',
+        NSPhotoLibraryAddUsageDescription: 'Carpas может сохранять выбранные изображения в медиатеку, если вы разрешите это в системе.',
+        NSFaceIDUsageDescription: 'Carpas использует Face ID, чтобы быстро и безопасно открыть сохранённый вход.',
       },
     },
     android: {
@@ -35,7 +35,7 @@ module.exports = {
       versionCode: ANDROID_VERSION_CODE,
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#0B0B0B',
+        backgroundColor: theme.background,
       },
       permissions: ['POST_NOTIFICATIONS'],
       blockedPermissions: [
@@ -55,10 +55,13 @@ module.exports = {
       [
         'expo-local-authentication',
         {
-          faceIDPermission: 'КарПас использует Face ID, чтобы быстро и безопасно открыть сохранённый вход.',
+          faceIDPermission: 'Carpas использует Face ID, чтобы быстро и безопасно открыть сохранённый вход.',
         },
       ],
       'expo-asset',
+      'expo-sqlite',
+      'expo-sharing',
+      'expo-secure-store',
     ],
     extra: {
       eas: {

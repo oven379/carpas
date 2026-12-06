@@ -1,10 +1,10 @@
 # Разработка нативного Carpas
 
-Этот файл применяется к `expo/`. Общие правила — в корневом AGENTS.md. На 6 декабря 2026 `expo/` ещё содержит WebView; будущая структура описана в `docs/mobile/ARCHITECTURE.md` и не является реализованной.
+Этот файл применяется к `expo/`. Общие правила — в корневом AGENTS.md. Нативный preview разрабатывается в `expo/`; проектная архитектура описана в `docs/mobile/ARCHITECTURE.md`. Статус реализованных возможностей фиксировать отдельно от плана.
 
 ## Границы
 
-- Работать в `mobile/react-native` в отдельном checkout. Сохранять существующий Expo-проект; не создавать другой package/Bundle ID. iOS и Android: `ru.carpassport.app`, до release сверить с магазинами.
+- Работать в `mobile/react-native` в отдельном checkout. Сохранять существующий Expo-проект. Production iOS Bundle ID и Android package: `ru.carpassport.app`, до release сверить с магазинами. Для отдельной установки Android-теста используется только preview variant `ru.carpassport.app.preview` с debug-подписью; production identity не меняется.
 - На первом этапе изменять только документацию и skills. Дальнейшую реализацию вести по `docs/mobile/PLAN.md`.
 - `../src/`, `../backend/`, web/assets/tokens и deploy-конфигурации — источники для чтения. Изменения сайта/сервера/main требуют согласования; описание предлагаемого API не разрешает его менять.
 

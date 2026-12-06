@@ -1,55 +1,27 @@
-# КарПас Expo app
+# Carpas — нативный тестовый клиент
 
-Expo-приложение лежит отдельно от веб-фронта и backend. Оно открывает веб-приложение в `WebView`,
-передаёт push-токен на Laravel API и использует те же аккаунты владельцев/партнёров.
+React Native + Expo для iPhone и Android. Основной интерфейс отрисовывается нативно, данные читаются из account-scoped SQLite, актуальные серверные данные загружаются при возвращении связи. Локальные черновики пока не отправляются на сервер.
 
-## Первый запуск
+[Как посмотреть preview и что проверить](../docs/mobile/PREVIEW.md) · [Архитектура](../docs/mobile/ARCHITECTURE.md) · [План](../docs/mobile/PLAN.md)
 
-```bash
+```sh
 cd expo
-npm install
-cp .env.example .env
-```
-
-В `.env` укажите:
-
-```bash
-EXPO_PUBLIC_WEB_URL=https://ваш-домен.ru/auth/owner
-EXPO_PUBLIC_API_BASE_URL=https://ваш-домен.ru/api
-EXPO_PUBLIC_EAS_PROJECT_ID=<id проекта EAS>
-```
-
-Локально на Android-эмуляторе можно оставить:
-
-```bash
-EXPO_PUBLIC_WEB_URL=http://10.0.2.2:5173/auth/owner
-EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:8088/api
-```
-
-## Push
-
-Expo-приложение отправляет на backend `ExpoPushToken[...]`, поэтому backend должен иметь
-`EXPO_PUSH_ENABLED=true`. Для сборок магазинов настройте EAS project id и push credentials в Expo/EAS.
-Production-адреса сервиса заданы в `eas.json`; локальный `.env` нужен только для разработки.
-
-Минимальная production-настройка:
-
-1. `eas login`
-2. `eas project:init` или привязка существующего проекта.
-3. `eas project:info` → скопировать Project ID в `EXPO_PUBLIC_EAS_PROJECT_ID`.
-4. `eas credentials` → настроить Android FCM и iOS APNs для проекта.
-5. На backend оставить `EXPO_PUSH_ENABLED=true`.
-
-Прямой Firebase FCM для backend не обязателен, пока приложение отправляет `ExpoPushToken[...]`.
-Если появятся нативные FCM-токены, заполните `FIREBASE_PROJECT_ID` и `FIREBASE_CREDENTIALS_B64`
-или `FIREBASE_CREDENTIALS_PATH` в `backend/.env`.
-
-## Команды
-
-```bash
+npm ci
+npm run verify
 npm run start
-npm run android
-npm run ios
-eas build --platform android --profile production
-eas build --platform ios --profile production
 ```
+
+Development mode требует установленную dev-сборку и Metro. Для автономной проверки без Metro:
+
+```sh
+npm run build:ios:simulator
+npm run build:android:preview
+```
+
+iOS simulator: `build/ios-simulator/Build/Products/Release-iphonesimulator/Carpas.app`. Android: `artifacts/Carpas-preview.apk` (`ru.carpassport.app.preview`, debug-подпись, отдельная тестовая установка).
+
+Production Bundle ID/package остаётся `ru.carpassport.app`. Тестовая Android-сборка не заменяет опубликованное приложение. Для iOS планируется App Store после проверки и передачи; для Android — подписанный APK для скачивания с сайта.
+
+API по умолчанию: `https://back.carpasss.ru/api`. Для отдельного тестового API до сборки задать `EXPO_PUBLIC_API_BASE_URL`. Это публичный адрес, не место для секретов. Демо открывается отдельно кнопкой «Посмотреть демо», аккаунт и сеть для него не нужны.
+
+Работа ведётся только в `mobile/react-native`. Сайт, backend и production-конфигурации не меняются без согласования. Неперенесённые функции и ограничения preview перечислены в связанном руководстве.
