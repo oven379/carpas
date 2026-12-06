@@ -41,7 +41,7 @@ export default function BlogArticlePage() {
   return (
     <div className="aboutLanding">
       <Seo
-        title={`${post.seoTitle || post.title} — КарПас`}
+        title={`${post.seoTitle || post.title} — карпас`}
         description={post.description}
         canonicalPath={`/blog/${post.slug}`}
         ogType="article"
@@ -58,7 +58,7 @@ export default function BlogArticlePage() {
             </nav>
             <h1 className="blogArticle__title">{post.title}</h1>
             <p className="blogArticle__meta">
-              Редакция КарПас · <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
+              Редакция карпас · <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
               {post.dateModified && <> · Обновлено <time dateTime={post.dateModified}>{formatDate(post.dateModified)}</time></>}
             </p>
             <div className="blogArticle__body">
@@ -68,7 +68,7 @@ export default function BlogArticlePage() {
             <aside className="blogCta">
               {post.cta === 'business' ? (
                 <>
-                  <h2 className="blogCta__title">Подключите сервис к КарПас</h2>
+                  <h2 className="blogCta__title">Подключите сервис к карпас</h2>
                   <p className="blogCta__sub">
                     Актуальные условия подключения и возможности CRM — в разделе для бизнеса.
                   </p>

@@ -20,7 +20,7 @@ export function AppDownload({
           target="_blank"
           rel="noreferrer"
           onClick={() => reachGoal(GOALS.appStoreClick)}
-          aria-label="Скачать приложение КарПас для iOS в App Store"
+          aria-label="Скачать приложение карпас для iOS в App Store"
         >
           {storeBadges ? (
             <span className="al-appDlBtn__ic">
@@ -39,7 +39,7 @@ export function AppDownload({
           className="al-appDlBtn"
           href={androidApkUrl()}
           onClick={() => reachGoal(GOALS.androidApkClick)}
-          aria-label="Скачать приложение КарПас для Android (APK-файл)"
+          aria-label="Скачать приложение карпас для Android (APK-файл)"
           title={storeBadges ? 'Скачать APK-файл для Android' : undefined}
         >
           {storeBadges ? (

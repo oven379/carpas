@@ -7,9 +7,9 @@ import { blogPosts } from './posts.jsx'
 import '../about-landing/AboutLanding.css'
 import './Blog.css'
 
-const title = 'Блог КарПас — история авто, сервисная книжка и CRM для сервисов'
+const title = 'Блог карпас — покупка, обслуживание и история автомобиля'
 const description =
-  'Статьи КарПас: как вести историю обслуживания авто, что такое электронная сервисная книжка, как выбрать программу для автосервиса и CRM для детейлинга.'
+  'Покупка и продажа машин с пробегом, первое ТО, история обслуживания, сервисные книжки по маркам, уход за авто и CRM для сервисов.'
 
 function formatDate(iso) {
   try {
@@ -38,7 +38,7 @@ export default function BlogIndexPage() {
             <div className="al-eyebrow">
               <span className="al-eyebrow__text">Блог</span>
             </div>
-            <h1 className="al-hero__h1">Блог КарПас</h1>
+            <h1 className="al-hero__h1">Блог карпас</h1>
             <p className="al-hero__sub">
               Покупка и продажа автомобиля с пробегом, обслуживание, сервисные книжки по маркам и уход за автомобилем.
             </p>

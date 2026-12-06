@@ -11,10 +11,10 @@ export function buildArticleJsonLd({ slug, title, description, datePublished, da
     inLanguage: 'ru-RU',
     datePublished,
     dateModified: dateModified || datePublished,
-    author: { '@type': 'Organization', name: 'КарПас' },
+    author: { '@type': 'Organization', name: 'карпас' },
     publisher: {
       '@type': 'Organization',
-      name: 'КарПас',
+      name: 'карпас',
       logo: { '@type': 'ImageObject', url: absoluteUrl('/apple-touch-icon.png') },
     },
     image: absoluteUrl(ogImage || `/og/${slug}.jpg`),

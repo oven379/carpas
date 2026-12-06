@@ -9,7 +9,7 @@ import { BRAND_TAGLINE } from '../lib/brandConstants.js'
 export default function Logo({ size = 18, className = '', tagline = true, markWrapperClassName = '' }) {
   const h = Math.max(10, Number(size) || 18)
   const style = { '--brandLogoH': `${h}px` }
-  const aria = tagline ? `КарПас. ${BRAND_TAGLINE}` : 'КарПас'
+  const aria = tagline ? `карпас. ${BRAND_TAGLINE}` : 'карпас'
 
   const img = (
     <img
