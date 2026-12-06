@@ -35,14 +35,14 @@ const asset = (name) => 'file://' + path.join(ROOT, 'src', 'assets', name)
 /** Тема → подпись и скриншот. Порядок важен: берётся первая тема, чей тег есть у статьи. */
 const THEMES = [
   { tag: 'prigon', label: 'Пригон авто', shot: 'app-screen-history-owner-light.webp', phone: true },
-  { tag: 'voronezh', label: 'Партнёр КарПас · Воронеж', shot: 'partner-nnd.png', phone: false },
+  { tag: 'voronezh', label: 'Партнёр карпас · Воронеж', shot: 'partner-nnd.png', phone: false },
   { tag: 'brands', label: 'Сервисная книжка', shot: 'light-pilot-car-screen.webp', phone: true },
   { tag: 'crm', label: 'Для автосервиса', shot: 'crm-panel-light.webp', phone: false },
-  { tag: 'about', label: 'О КарПас', shot: 'product-overview-light.webp', phone: false },
+  { tag: 'about', label: 'О карпас', shot: 'product-overview-light.webp', phone: false },
   { tag: 'servisnaya-knizhka', label: 'Сервисная книжка', shot: 'app-screen-history-list-light.webp', phone: true },
   { tag: 'owners', label: 'Владельцам авто', shot: 'app-screen-garage-light.webp', phone: true },
 ]
-const DEFAULT_THEME = { label: 'Блог КарПас', shot: 'product-overview-light.webp', phone: false }
+const DEFAULT_THEME = { label: 'Блог карпас', shot: 'product-overview-light.webp', phone: false }
 
 function readPosts() {
   const src = fs.readFileSync(path.join(ROOT, 'src/blog/posts.jsx'), 'utf8')
@@ -118,7 +118,7 @@ function defaultHtml() {
     span{color:#d78b4e}
     p{margin-top:15px;font-size:22px;color:#c2b8af}
   </style></head><body><main>
-    <img src="${asset('brand-wordmark.svg')}" alt="КарПас">
+    <img src="${asset('brand-wordmark.svg')}" alt="карпас">
     <h1>История обслуживания авто — <span>в вашем телефоне</span></h1>
     <p>Визиты, пробег, документы и фото. Для владельцев, детейлинга и СТО.</p>
   </main></body></html>`
