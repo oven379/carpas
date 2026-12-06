@@ -273,3 +273,13 @@
 .blogVideo figcaption a:hover {
   text-decoration: underline;
 }
+
+.blogCategories { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+.blogCategories button { font:inherit; font-size:14px; cursor:pointer; padding:9px 14px; border:1px solid var(--border-default); border-radius:999px; background:var(--bg-surface); color:var(--text-primary); }
+.blogCategories button[aria-pressed='true'] { border-color:var(--accent); color:var(--accent); background:var(--accent-dim); }
+.blogCategories button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.blogCard__cover,.blogArticle__cover { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; background:var(--bg-base); border-radius:12px; }
+.blogCard__cover { margin-bottom:16px; }
+.blogArticle__cover { margin:0 0 24px; }
+.blogCard__category { display:block; color:var(--accent); font-size:12px; margin-bottom:8px; }
+@media (min-width:1100px) { .blogList { grid-template-columns:repeat(3,minmax(0,1fr)); } .blogMore .blogList { grid-template-columns:repeat(2,minmax(0,1fr)); } }

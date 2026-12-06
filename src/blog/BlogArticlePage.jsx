@@ -7,6 +7,7 @@ import { LandingNav } from '../about-landing/LandingNav.tsx'
 import { LandingFooter } from '../about-landing/LandingFooter.tsx'
 import { AppDownload } from '../about-landing/AppDownload.tsx'
 import { getPostBySlug, relatedPosts } from './posts.jsx'
+import { getBlogCover } from './blogCovers.js'
 import NotFoundPage from '../ui/pages/NotFoundPage.jsx'
 import '../about-landing/AboutLanding.css'
 import './Blog.css'
@@ -37,6 +38,7 @@ export default function BlogArticlePage() {
 
   const others = relatedPosts(post, 3)
   const Body = post.Body
+  const cover = getBlogCover(post.slug)
 
   return (
     <div className="aboutLanding">
@@ -61,6 +63,7 @@ export default function BlogArticlePage() {
               Редакция карпас · <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
               {post.dateModified && <> · Обновлено <time dateTime={post.dateModified}>{formatDate(post.dateModified)}</time></>}
             </p>
+            <img className="blogArticle__cover" src={cover.src} alt={cover.alt} width="1200" height="675" fetchPriority="high" decoding="async" />
             <div className="blogArticle__body">
               <Body />
             </div>
@@ -76,7 +79,7 @@ export default function BlogArticlePage() {
                     <PartnerAuthLink
                       to="/auth/partner/apply"
                       className="al-btnPrimarySolid"
-                      onClick={() => reachGoal(GOALS.blogCtaBusiness)}
+                      onClick={() => reachGoal(GOALS.blogCtaBusiness, { article: post.slug })}
                     >
                       Подключить сервис
                     </PartnerAuthLink>
@@ -95,7 +98,7 @@ export default function BlogArticlePage() {
                     <Link
                       to="/auth/owner"
                       className="al-btnPrimarySolid"
-                      onClick={() => reachGoal(GOALS.blogCtaOwner)}
+                      onClick={() => reachGoal(GOALS.blogCtaOwner, { article: post.slug })}
                     >
                       Добавить авто
                     </Link>
@@ -123,6 +126,7 @@ export default function BlogArticlePage() {
                 {others.map((p) => (
                   <article className="blogCard" key={p.slug}>
                     <Link to={`/blog/${p.slug}`} className="blogCard__link">
+                      <img className="blogCard__cover" src={getBlogCover(p.slug).src} alt={getBlogCover(p.slug).alt} width="1200" height="675" loading="lazy" decoding="async" />
                       <h3 className="blogCard__title">{p.title}</h3>
                       <p className="blogCard__desc">{p.description}</p>
                       <span className="blogCard__meta">Читать</span>
