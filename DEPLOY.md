@@ -11,7 +11,7 @@ npm ci
 npm run verify
 ```
 
-`build` создаёт Vite-артефакт, пререндерит все 32 маршрута из `scripts/routes.mjs`,
+`build` создаёт Vite-артефакт, пререндерит все 51 маршрута из `scripts/routes.mjs`,
 генерирует sitemap и проверяет готовый HTML. Любая ошибка останавливает сборку.
 Не выкладывайте результат одного `vite build`: он не содержит SEO-страниц.
 
@@ -81,7 +81,7 @@ CHROME_PATH=/usr/bin/chromium npm run build
 - Случайный несуществующий адрес: HTTP 404, а не 200.
 - `/auth`: оболочка без контента/canonical главной, `X-Robots-Tag: noindex, nofollow`.
 - `/spa.html`: прямой внешний доступ запрещён (404).
-- `/robots.txt`, `/sitemap.xml`, `/og.png`: доступны; sitemap содержит все 32 URL.
+- `/robots.txt`, `/sitemap.xml`, `/og.png`: доступны; sitemap содержит все 51 URL.
 - HTML: Cache-Control no-cache; хешированные JS/CSS: immutable.
 - Присутствуют HSTS, X-Content-Type-Options, CSP и остальные защитные заголовки.
 - https://back.carpasss.ru/api/health: HTTP 200.

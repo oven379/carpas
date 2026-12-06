@@ -45,7 +45,7 @@ export default function BlogArticlePage() {
         description={post.description}
         canonicalPath={`/blog/${post.slug}`}
         ogType="article"
-        ogImage={`/og/${post.slug}.jpg`}
+        ogImage={post.ogImage || `/og/${post.slug}.jpg`}
         jsonLd={jsonLd}
       />
       <LandingNav />
@@ -70,7 +70,7 @@ export default function BlogArticlePage() {
                 <>
                   <h2 className="blogCta__title">Подключите сервис к КарПас</h2>
                   <p className="blogCta__sub">
-                    На этапе запуска бесплатно — с настройкой и публичным лендингом в подарок.
+                    Актуальные условия подключения и возможности CRM — в разделе для бизнеса.
                   </p>
                   <div className="blogCta__row">
                     <PartnerAuthLink
