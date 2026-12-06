@@ -1,4 +1,4 @@
-# Архитектура нативного CarPass
+# Архитектура нативного Carpas
 
 Статус: предлагаемое решение, 6 декабря 2026. Runtime на этом этапе не меняется. Факты о текущем проекте — в [аудите](README.md); порядок реализации — в [плане](PLAN.md).
 
@@ -49,7 +49,7 @@ expo/
     sync/                    # coordinator, outbox, lease, retry, conflicts
     media/                   # persistent files, staging, upload/download
   src/auth/                  # SecureStore, legacy migration, principal fencing
-  src/design/                # tokens, primitives, компоненты CarPass
+  src/design/                # tokens, primitives, компоненты Carpas
   src/platform/              # connectivity, lifecycle, push, links, PDF
   tests/                     # integration/unit, DB fixtures
   .maestro/                  # E2E через обычные входы
@@ -69,7 +69,7 @@ expo/
 | Auth | имеющиеся `expo-secure-store`, `expo-local-authentication` | Миграция storage не привязана к build version |
 | Медиа | `expo-file-system`, `expo-image`, `expo-image-picker`, `expo-document-picker`, `expo-image-manipulator` | Локальные файлы и лимиты; native permission/crop проверить на двух ОС |
 | PDF/share | `expo-print`, `expo-sharing` | HTML только для печати/PDF, не основной UI; сохранить escaping, кириллицу и offline assets |
-| UI | StyleSheet, `react-native-safe-area-context`, `react-native-svg`, `lucide-react-native` | Выбирать SDK-совместимые версии; сохранить вид CarPass |
+| UI | StyleSheet, `react-native-safe-area-context`, `react-native-svg`, `lucide-react-native` | Выбирать SDK-совместимые версии; сохранить вид Carpas |
 | Motion | Reanimated/Gesture Handler при необходимости | Переносить существующее поведение, учитывать reduced motion |
 | Background | `expo-background-task` + `expo-task-manager` | Дополнительная возможность; основной sync работает без фонового разрешения |
 | Тесты | jest-expo, React Native Testing Library, Maestro | Mock SQLite недостаточен для транзакций/миграций; нужен device integration |

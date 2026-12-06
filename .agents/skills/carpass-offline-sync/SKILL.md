@@ -1,9 +1,9 @@
 ---
 name: carpass-offline-sync
-description: Проектировать и проверять SQLite, очередь изменений и синхронизацию CarPass с текущим Laravel API, включая роли, миграцию сессии, медиа и конфликты.
+description: Проектировать и проверять SQLite, очередь изменений и синхронизацию Carpas с текущим Laravel API, включая роли, миграцию сессии, медиа и конфликты.
 ---
 
-# Offline и sync CarPass
+# Offline и sync Carpas
 
 Прочитать `docs/mobile/ARCHITECTURE.md` из корня репозитория, прежде всего разделы 4–7, и контракт нужного контроллера/тестов. От корня skill до repo root — три уровня вверх.
 

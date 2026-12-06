@@ -1,4 +1,4 @@
-# Статический реестр API CarPass
+# Статический реестр API Carpas
 
 База: `db48d44f94f2fa9f8b33fbf2ee8eeb70b9779603`, файл `backend/routes/api.php`. Извлечено 111 деклараций HTTP-маршрутов, включая admin/public и legacy `/user`. Пути ниже уже включают Laravel-префикс `/api`.
 

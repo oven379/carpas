@@ -1,4 +1,4 @@
-# CarPass: аудит перед переходом на React Native
+# Carpas: аудит перед переходом на React Native
 
 Дата: 6 декабря 2026. Репозиторий: `oven379/carpas`. База аудита: `db48d44f94f2fa9f8b33fbf2ee8eeb70b9779603` (`origin/main` после fetch). Ветка: `mobile/react-native`.
 
