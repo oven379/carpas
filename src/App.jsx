@@ -17,6 +17,7 @@ import CookieBanner from './ui/CookieBanner.jsx'
 import { ToastProvider } from './ui/toast.jsx'
 import HomePage from './ui/pages/HomePage.jsx'
 import OwnersPage from './ui/pages/OwnersPage.jsx'
+import ConsultationPage from './ui/pages/ConsultationPage.jsx'
 import BusinessSeoPage from './ui/pages/BusinessSeoPage.jsx'
 import BusinessGeoPage from './ui/pages/BusinessGeoPage.jsx'
 const PitchPage = lazyRetry(() => import('./ui/pages/PitchPage.jsx'))
@@ -83,6 +84,7 @@ function guestMarketingSoloPath(pathname) {
   return (
     pathname === '/' ||
     pathname === '/owners' ||
+    pathname.replace(/\/$/, '') === '/partner/consultation' ||
     pathname === '/business' ||
     pathname.startsWith('/business/') ||
     pathname === '/pitch' ||
@@ -242,6 +244,7 @@ export default function App() {
             <Route path="/" element={isNativeApp() ? <Navigate to="/auth/owner" replace /> : <HomePage />} />
             <Route path="/owners" element={<OwnersPage />} />
             <Route path="/about" element={<Navigate to="/" replace />} />
+            <Route path="/partner/consultation" element={<ConsultationPage />} />
             <Route path="/business" element={<BusinessSeoPage />} />
             <Route path="/business/:city" element={<BusinessGeoPage />} />
             <Route path="/pitch" element={<PitchPage />} />

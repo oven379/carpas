@@ -17,6 +17,12 @@ class Kernel extends ConsoleKernel
     {
         $schedule->command('notifications:send-car-maintenance')->hourly()->withoutOverlapping();
         $schedule->command('notifications:send-due-next-contacts')->hourly()->withoutOverlapping();
+        $schedule->call(function () {
+            \App\Models\SupportTicket::where('author_role', 'consultation')
+                ->where(function ($query) {
+                    $query->whereNull('context->telegram_sent_at')->orWhereNull('context->email_sent_at');
+                })->eachById(fn ($ticket) => app(\App\Services\ConsultationNotifications::class)->deliver($ticket->id));
+        })->name('consultation-notifications')->everyTenMinutes()->withoutOverlapping();
         $schedule->command('telegram:daily-digest')->dailyAt('21:00')->timezone('Europe/Moscow')->withoutOverlapping();
     }
 

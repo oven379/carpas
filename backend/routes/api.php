@@ -44,6 +44,8 @@ Route::get('/push/settings', [AdminPushController::class, 'publicSettings']);
 
 Route::post('/support/tickets', [SupportTicketController::class, 'store'])->middleware('throttle:support');
 
+Route::post('/partner/consultations', [\App\Http\Controllers\Api\ConsultationController::class, 'store'])->middleware('throttle:5,10');
+
 Route::post('/admin/support/login', [AdminSupportController::class, 'login'])->middleware('throttle:10,1');
 
 Route::middleware('admin.support')->group(function () {
