@@ -86,6 +86,9 @@ const COLOR_SUGGESTIONS = [
 
 const modelFiles = import.meta.glob('/node_modules/@al-bani/car-brands/assets/model/*.json')
 
+/** Марки и модели показываем целиком: у Mercedes-Benz больше 300 моделей, а лимит ComboBox по умолчанию — 80. */
+const CAR_DICT_MAX_ITEMS = 1000
+
 function norm(s) {
   return String(s || '').trim().toLowerCase()
 }
@@ -725,6 +728,7 @@ export default function CarEditPage({ mode }) {
                     <ComboBox
                       value={draft.make}
                       options={makes}
+                      maxItems={CAR_DICT_MAX_ITEMS}
                       disabled={ownerVinFieldsLocked}
                       onChange={(v) => setDraft((d) => ({ ...d, make: v }))}
                       onBlur={() => addCustomMake(draft.make)}
@@ -734,6 +738,7 @@ export default function CarEditPage({ mode }) {
                     <ComboBox
                       value={draft.model}
                       options={modelOptions}
+                      maxItems={CAR_DICT_MAX_ITEMS}
                       placeholder={draft.make ? '' : 'Сначала выберите марку'}
                       disabled={!draft.make || ownerVinFieldsLocked}
                       onChange={(v) => setDraft((d) => ({ ...d, model: v }))}
