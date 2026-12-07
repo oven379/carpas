@@ -720,7 +720,7 @@ export function TopNav() {
               <>
                 {!detailingOnboarding ? (
                   <>
-                    <NavLink to="/detailing/clients" className={linkClass}>
+                    <NavLink to="/detailing/clients" className={linkClass} data-variant="primary">
                       Клиенты
                     </NavLink>
                     <button

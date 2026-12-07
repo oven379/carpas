@@ -69,7 +69,21 @@
   padding-block: 0;
 }
 
+.carLight__vehicleHead {
+  justify-content: space-between;
+  margin-top: 24px;
+  margin-bottom: 16px;
+}
+
+.carLight__vehicleHead .h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: 44px;
+  overflow-wrap: anywhere;
+}
+
 .carLight__overview {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 2.6fr) minmax(216px, 1fr);
   align-items: stretch;
@@ -97,6 +111,111 @@
     linear-gradient(90deg, var(--border-default) 1px, transparent 1px);
   background-size: 28px 28px;
   background-position: center;
+}
+
+.carLight__vehicleSwitcher {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.carLight__vehicleSwitcher .btn {
+  flex: 0 0 var(--button-height);
+  width: var(--button-height);
+  padding: 0;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  pointer-events: auto;
+}
+
+.carLight__vehicleSwitcher .btn:hover {
+  background: var(--bg-elevated);
+}
+
+@media (max-width: 1299px) {
+  .carLight__vehicleSwitcher {
+    grid-area: 1 / 1 / 2 / 2;
+    inset-inline: 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .carLight__vehicleSwitcher {
+    inset-inline: max(-36px, calc(8px - (100vw - 100%) / 2));
+  }
+}
+
+@media (min-width: 1300px) {
+  .carLight__vehicleSwitcher {
+    inset-inline: calc(-24px - var(--button-height));
+  }
+}
+
+html:active-view-transition-type(car-next) {
+  --vehicle-slide-in: 100vw;
+  --vehicle-slide-out: -100vw;
+  --vehicle-slide-overshoot: -10px;
+}
+
+html:active-view-transition-type(car-previous) {
+  --vehicle-slide-in: -100vw;
+  --vehicle-slide-out: 100vw;
+  --vehicle-slide-overshoot: 10px;
+}
+
+html:active-view-transition-type(car-next, car-previous) .carLight__vehicleHead {
+  view-transition-name: vehicle-heading;
+}
+
+html:active-view-transition-type(car-next, car-previous) .carLight__photoCard {
+  view-transition-name: vehicle-photo;
+}
+
+html:active-view-transition-type(car-next, car-previous) .carLight__infoCard {
+  view-transition-name: vehicle-details;
+}
+
+html:active-view-transition-type(car-next, car-previous) .carLight__vehicleSwitcher {
+  view-transition-name: vehicle-arrows;
+}
+
+html:active-view-transition-type(car-next, car-previous)::view-transition-group(vehicle-arrows) {
+  z-index: 1;
+}
+
+html:active-view-transition-type(car-next, car-previous)::view-transition-old(vehicle-arrows),
+html:active-view-transition-type(car-next, car-previous)::view-transition-old(root) {
+  display: none;
+}
+
+html:active-view-transition-type(car-next, car-previous)::view-transition-new(vehicle-arrows),
+html:active-view-transition-type(car-next, car-previous)::view-transition-new(root) {
+  animation: none;
+}
+
+html:active-view-transition-type(car-next, car-previous)::view-transition-old(vehicle-heading),
+html:active-view-transition-type(car-next, car-previous)::view-transition-old(vehicle-photo),
+html:active-view-transition-type(car-next, car-previous)::view-transition-old(vehicle-details) {
+  animation: vehicle-slide-out 330ms cubic-bezier(.33, 1, .68, 1) both;
+}
+
+html:active-view-transition-type(car-next, car-previous)::view-transition-new(vehicle-heading),
+html:active-view-transition-type(car-next, car-previous)::view-transition-new(vehicle-photo),
+html:active-view-transition-type(car-next, car-previous)::view-transition-new(vehicle-details) {
+  animation: vehicle-slide-in 460ms cubic-bezier(.33, 1, .68, 1) both;
+}
+
+@keyframes vehicle-slide-out {
+  to { transform: translateX(var(--vehicle-slide-out)); }
+}
+
+@keyframes vehicle-slide-in {
+  from { transform: translateX(var(--vehicle-slide-in)); }
+  72% { transform: translateX(var(--vehicle-slide-overshoot)); }
+  to { transform: translateX(0); }
 }
 
 .carLight__placeholderIcon {

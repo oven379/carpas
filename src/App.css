@@ -274,6 +274,17 @@ button.nav__action {
   color: var(--text-h);
 }
 
+.nav__action[data-variant='primary'] {
+  background: var(--accent-solid);
+  color: var(--on-accent);
+}
+
+.nav__action[data-variant='primary']:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+  filter: none;
+}
+
 .nav__action:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -3823,18 +3834,7 @@ a.backNav {
 }
 
 .carPage__detailingClientCardHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 12px;
   margin-bottom: 14px;
-}
-
-.carPage__detailingClientCardTitle {
-  margin: 0;
-  flex: 1 1 auto;
-  min-width: 0;
 }
 
 .carPage__detailingOwnerProfile {
@@ -3842,8 +3842,6 @@ a.backNav {
   flex-direction: row;
   align-items: flex-start;
   gap: 14px;
-  padding-top: 4px;
-  border-top: 1px solid color-mix(in oklab, var(--border) 88%, transparent);
 }
 
 .carPage__detailingOwnerProfileAvatar {
@@ -4282,56 +4280,8 @@ a.backNav {
   margin-top: 6px;
 }
 
-/* Пустой гараж: VIN сверху, призыв «Добавить авто» ниже */
-.garagePage__onboarding {
-  margin-top: 0;
-}
-
-/* Пустой гараж: надпись и «+ Добавить авто» по центру области под блоком VIN */
-.garagePage.garagePage--emptyOnboarding .garagePage__onboarding {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-.garagePage.garagePage--emptyOnboarding .garagePage__emptyCta {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  margin-top: 0;
-  margin-left: auto;
-  margin-right: auto;
-  max-width: 44rem;
-  width: 100%;
-  min-height: min(58dvh, 560px);
-  padding: 16px 0 32px;
-  box-sizing: border-box;
-  text-align: center;
-}
 .garagePage__listSection {
   margin-top: 16px;
-}
-.garagePage__emptyCta {
-  margin-top: 24px;
-  margin-left: auto;
-  margin-right: auto;
-  max-width: 40rem;
-  text-align: center;
-}
-.garagePage__emptyCtaText {
-  margin: 0 0 20px;
-  font-size: 1rem;
-  line-height: 1.55;
-  color: color-mix(in oklab, var(--text-m) 92%, var(--text-h));
-  text-align: center;
-  max-width: 36ch;
-}
-.garagePage__emptyCtaBtnWrap {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
 }
 .garagePage__carListHead {
   align-items: center;
@@ -9418,7 +9368,6 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .detCrm__head {
-  align-items: flex-start;
   margin-bottom: 14px;
 }
 
@@ -9433,17 +9382,6 @@ a.btn.carPage__recsAddVisitFull,
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -.02em;
-}
-
-/* На широком экране карточка клиента начинается на уровне поиска, под заголовком «Клиенты». */
-@media (min-width: 961px) {
-  .detCrm__side {
-    padding-top: calc(22px * 1.2 + 12px);
-  }
-}
-
-.detCrm__main {
-  min-width: 0;
 }
 
 /* Показатели CRM: одна карточка, число над подписью, разделители между показателями. */
@@ -9515,12 +9453,9 @@ a.btn.carPage__recsAddVisitFull,
   pointer-events: none;
 }
 
-.detCrm__results {
-  margin-top: 20px;
-}
-
 .detCrm__layout {
   display: grid;
+  margin-top: 20px;
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: start;
@@ -9796,7 +9731,12 @@ a.detCrmProfile__phone:hover {
   font-weight: 400;
 }
 
-/* Основное действие карточки — внизу, на всю ширину. */
+.detCrmProfile__profileLink.btn {
+  flex: 0 0 var(--button-height);
+  align-self: center;
+  padding: 0;
+}
+
 .detCrmProfile__visitBtn.btn {
   width: 100%;
   justify-content: center;
@@ -9810,10 +9750,6 @@ a.detCrmProfile__phone:hover {
   gap: 6px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
-}
-
-.detCrmProfile__car .detCrmProfile__actions {
-  margin-top: 8px;
 }
 
 .detCrmProfile__carTitle {
@@ -9832,7 +9768,6 @@ a.detCrmProfile__phone:hover {
   letter-spacing: .04em;
 }
 
-.detCrmProfile__actions,
 .detCrmProfile__chips {
   display: flex;
   gap: 8px;
@@ -9979,20 +9914,6 @@ a.detCrmProfile__phone:hover {
   margin-top: 10px;
 }
 
-.detCrmProfile__actions .btn {
-  flex: 1 1 150px;
-}
-
-.detCrmProfile__historyBtn {
-  background: color-mix(in oklab, var(--accent) 10%, transparent) !important;
-  color: var(--accent) !important;
-  font-weight: 700;
-}
-
-.detCrmProfile__historyBtn:not(:disabled):hover {
-  background: color-mix(in oklab, var(--accent) 16%, transparent) !important;
-}
-
 .detCrmProfile__block {
   display: flex;
   flex-direction: column;
@@ -10067,15 +9988,6 @@ a.detCrmProfile__phone:hover {
     font-size: 26px;
   }
 
-  .detCrm__head {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .detCrm__head .btn {
-    width: 100%;
-  }
-
   .detCrm__layout--withProfile {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -10104,12 +10016,9 @@ a.detCrmProfile__phone:hover {
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
     padding: 12px;
+    border-bottom: 0;
     border-radius: 12px;
     background: color-mix(in oklab, var(--card) 88%, var(--bg));
-  }
-
-  .detCrmRow:last-child {
-    border-bottom: 1px solid var(--border);
   }
 
   .detCrmRow.is-selected {
@@ -10143,21 +10052,16 @@ a.detCrmProfile__phone:hover {
     font-size: 21px;
   }
 
-  .detCrmProfile__actions {
-    flex-direction: column;
-  }
-
-  .detCrmProfile__actions .btn {
-    width: 100%;
-    flex-basis: auto;
-  }
-
   .detCrmVisitPhotos {
     gap: 6px;
   }
 }
 
 @media (max-width: 520px) {
+  .detCrm__addCar {
+    width: 100%;
+  }
+
   .eventCardDetBadgeRow__bookBtn {
     min-height: 38px;
     padding-inline: 10px;
