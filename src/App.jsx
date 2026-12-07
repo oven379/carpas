@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { CabinetRouteSeo } from './seo/CabinetRouteSeo.jsx'
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { getApiBaseUrl } from './api/client.js'
@@ -103,14 +103,15 @@ function RequireAuth({ children }) {
   return <DetailingOnboardingGate>{children}</DetailingOnboardingGate>
 }
 
-function ScrollToTopOnRouteChange({ pathname }) {
+function ScrollToTopOnRouteChange({ pathname, keepScroll }) {
   useEffect(() => {
+    if (keepScroll) return
     try {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
     } catch {
       window.scrollTo(0, 0)
     }
-  }, [pathname])
+  }, [pathname, keepScroll])
   return null
 }
 
@@ -210,6 +211,7 @@ function SyncClientDataOnTabReturn() {
 export default function App() {
   const loc = useLocation()
   const navigate = useNavigate()
+  const navigationType = useNavigationType()
   const partnerAuthOpen = /^\/auth\/partner(?:\/apply)?\/?$/i.test(loc.pathname)
   const partnerAuthBackground = partnerAuthOpen ? loc.state?.partnerAuthBackground : null
   const partnerAuthFallback = isNativeApp() ? '/auth/owner' : '/auth'
@@ -220,6 +222,7 @@ export default function App() {
   const page = !isNativeApp() && /^\/auth(?:\/owner)?\/?$/i.test(background.pathname)
     ? { ...background, pathname: '/', search: '', hash: '', state: null }
     : background
+  const vehicleSwitch = navigationType === 'PUSH' && Boolean(page.state?.vehicleFromId)
   const adminSolo =
     page.pathname === '/admin/379team' || page.pathname === '/admin/panel'
   const guestMarketingChrome = guestMarketingSoloPath(page.pathname)
@@ -236,7 +239,7 @@ export default function App() {
       <main
         className={`main${guestMarketingChrome ? ' main--aboutLanding' : ''}${adminSolo ? ' main--adminSolo' : ''}${nativeAuthChrome ? ' main--nativeAuth' : ''}`}
       >
-        <ScrollToTopOnRouteChange pathname={page.pathname} />
+        <ScrollToTopOnRouteChange pathname={page.pathname} keepScroll={vehicleSwitch} />
         <MetrikaRouteTracker />
         <CabinetRouteSeo />
         <Suspense fallback={<RouteFallback />}>
@@ -291,7 +294,7 @@ export default function App() {
               path="/car/:id"
               element={
                 <RequireAuth>
-                  <CarPage />
+                  <CarPage vehicleSwitch={vehicleSwitch} />
                 </RequireAuth>
               }
             />

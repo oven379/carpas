@@ -3,16 +3,17 @@ import CarWishlist from '../CarWishlist.jsx'
 import { CarHistoryTable } from '../CarHistoryTable.jsx'
 import { CarMaintenance } from '../CarMaintenance.jsx'
 import { OwnerShareButton } from '../OwnerShareButton.jsx'
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { CarFront, Copy, Gauge } from 'lucide-react'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { CarFront, ChevronLeft, ChevronRight, Copy, Gauge } from 'lucide-react'
 import { SectionTabs } from '../SectionTabs.jsx'
 import { useRepo } from '../useRepo.js'
 import { BackNav, Card, DropdownCaretIcon, PageLoadSpinner, Pill } from '../components.jsx'
-import { displayRuPhone, fmtKm, fmtPlateFull } from '../../lib/format.js'
+import { comparablePhoneDigitsRu, displayRuPhone, fmtKm, fmtPlateFull } from '../../lib/format.js'
 import { useDetailing } from '../useDetailing.js'
 import { normalizeCarEventServices } from '../../lib/serviceCatalogs.js'
-import { buildCarSubRoutePath, ownerGarageListCrumbLabel, resolveCarListReturnPath } from '../carNav.js'
+import { buildCarFromQuery, buildCarSubRoutePath, ownerGarageListCrumbLabel, resolveCarListReturnPath } from '../carNav.js'
 import {
   detailingCarAccessBadge,
   detailingCarHasLinkedOwner,
@@ -26,9 +27,25 @@ import { resolveEffectiveMileageKm } from '../../lib/carMileage.js'
 import { useVisibleAutoRefresh } from '../useVisibleAutoRefresh.js'
 import { showToast } from '../toast.jsx'
 
-export default function CarPage() {
-  const { id } = useParams()
+function crmClientKey({ car, client }) {
+  const garageSlug = client?.garageSlug?.trim()
+  if (garageSlug) return `garage:${garageSlug}`
+  if (client?.isRegisteredOwner) {
+    const ownerEmail = car?.ownerEmail?.trim().toLowerCase()
+    return ownerEmail ? `owner:${ownerEmail}` : null
+  }
+  const email = client?.email?.trim().toLowerCase()
+  if (email) return `email:${email}`
+  const phone = comparablePhoneDigitsRu(client?.phone)
+  return phone.length === 10 ? `phone:${phone}` : null
+}
+
+export default function CarPage({ vehicleSwitch }) {
+  const { id: targetId } = useParams()
   const [sp] = useSearchParams()
+  const navigate = useNavigate()
+  const { state: navigationState } = useLocation()
+  const vehicleSwitcherRef = useRef(null)
   const r = useRepo()
   const [activeTab, setActiveTab] = useState('history')
   const tabsId = useId()
@@ -39,9 +56,15 @@ export default function CarPage() {
   const [docs, setDocs] = useState([])
   const [allEvents, setAllEvents] = useState([])
   const [inboxClaims, setInboxClaims] = useState([])
-  const [dataReady, setDataReady] = useState(false)
+  const [readyCarId, setReadyCarId] = useState(null)
+  const [crm, setCrm] = useState(null)
   const [refreshTick, setRefreshTick] = useState(0)
-  const prevCarIdRef = useRef(null)
+
+  const vehicleDirection = vehicleSwitch ? navigationState?.vehicleDirection : null
+  const isVehicleSwitchPending =
+    mode === 'detailing' && readyCarId !== targetId && Boolean(readyCarId) &&
+    navigationState?.vehicleFromId === readyCarId && [-1, 1].includes(vehicleDirection)
+  const id = isVehicleSwitchPending ? readyCarId : targetId
 
   useVisibleAutoRefresh(() => setRefreshTick((t) => t + 1), {
     enabled: Boolean(id) && (mode === 'owner' || mode === 'detailing'),
@@ -51,41 +74,86 @@ export default function CarPage() {
   useEffect(() => {
     let cancelled = false
     ;(async () => {
-      if (!id) return
-      const idChanged = prevCarIdRef.current !== id
-      prevCarIdRef.current = id
-      if (idChanged) setDataReady(false)
+      if (!targetId) return
       try {
         const claimsP = mode === 'detailing' && detailingId ? r.listClaimsForDetailing() : Promise.resolve([])
-        const [[cr, d, ev], claimsRaw] = await Promise.all([
+        const [[nextCar, nextDocs, nextEvents], claimsRaw] = await Promise.all([
           Promise.all([
-            r.getCar(id),
-            r.listDocs(id),
-            r.listEvents(id, mode === 'owner' ? { scope: 'owner' } : {}),
+            r.getCar(targetId),
+            r.listDocs(targetId),
+            r.listEvents(targetId, mode === 'owner' ? { scope: 'owner' } : {}),
           ]),
           claimsP,
         ])
         if (cancelled) return
-        setCar(cr)
-        const dRaw = Array.isArray(d) ? d : []
-        setDocs(dRaw.filter((x) => !x.eventId))
-        setAllEvents(Array.isArray(ev) ? ev.map(normalizeCarEventServices) : [])
-        setInboxClaims(mode === 'detailing' && detailingId && Array.isArray(claimsRaw) ? claimsRaw : [])
+
+        const applyVehicle = () => {
+          if (cancelled) return
+          setCar(nextCar)
+          setDocs(Array.isArray(nextDocs) ? nextDocs.filter(doc => !doc.eventId) : [])
+          setAllEvents(Array.isArray(nextEvents) ? nextEvents.map(normalizeCarEventServices) : [])
+          setInboxClaims(Array.isArray(claimsRaw) ? claimsRaw : [])
+          setReadyCarId(targetId)
+          if (isVehicleSwitchPending) setPhotoLb(null)
+        }
+        if (
+          isVehicleSwitchPending && nextCar && document.startViewTransition &&
+          CSS.supports('selector(:active-view-transition-type(car-next))') &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          document.startViewTransition({
+            update: () => flushSync(applyVehicle),
+            types: [vehicleDirection === 1 ? 'car-next' : 'car-previous'],
+          })
+        } else {
+          applyVehicle()
+        }
       } catch {
         if (!cancelled) {
           setCar(null)
           setDocs([])
           setAllEvents([])
           setInboxClaims([])
+          setReadyCarId(targetId)
         }
-      } finally {
-        if (!cancelled) setDataReady(true)
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [id, r, refreshTick, mode, ownerEmailResolved, detailingId])
+    // Read the transition only when loading a route or refreshing its data.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [targetId, r, refreshTick, mode, ownerEmailResolved, detailingId])
+
+  useEffect(() => {
+    if (mode !== 'detailing' || !detailingId) return
+    let cancelled = false
+    r.detailingCrmClients().then(result => {
+      if (!cancelled) setCrm({ detailingId, rows: Array.isArray(result?.items) ? result.items : [] })
+    }).catch(() => {
+      // Переключатель необязателен: карточка остаётся доступна при сбое списка CRM.
+    })
+    return () => { cancelled = true }
+  }, [mode, detailingId, r, refreshTick])
+
+  const clientCars = useMemo(() => {
+    if (mode !== 'detailing' || !crm || crm.detailingId !== detailingId) return []
+    const current = crm.rows.find(row => String(row.id) === id)
+    const key = current && crmClientKey(current)
+    return key ? crm.rows.filter(row => crmClientKey(row) === key) : []
+  }, [crm, detailingId, id, mode])
+  const carIndex = clientCars.findIndex(row => String(row.id) === id)
+  const hasCarSwitcher = carIndex >= 0 && clientCars.length > 1
+
+  useLayoutEffect(() => {
+    if (readyCarId !== targetId || !vehicleDirection) return
+    if (Number.isFinite(navigationState?.vehicleScrollY)) {
+      window.scrollTo({ top: navigationState.vehicleScrollY, behavior: 'instant' })
+    }
+    if (navigationState?.vehicleFocus) {
+      vehicleSwitcherRef.current?.querySelector(`[data-direction="${vehicleDirection}"]`)?.focus({ preventScroll: true })
+    }
+  }, [targetId, readyCarId, vehicleDirection, navigationState])
 
   const docGalleryItems = useMemo(
     () => docsToPhotoItems(docs.filter((d) => carDocHasImageThumbnail(d))),
@@ -103,7 +171,7 @@ export default function CarPage() {
     return resolveEffectiveMileageKm(car, allEvents)
   }, [car, allEvents])
 
-  if (((mode === 'owner' || mode === 'detailing') && loading) || !dataReady) {
+  if (((mode === 'owner' || mode === 'detailing') && loading) || readyCarId !== id) {
     return (
       <div className="container carLight__loading muted pageLoadSpinner--centerBlock">
         <PageLoadSpinner />
@@ -126,6 +194,20 @@ export default function CarPage() {
   }
 
   const fromParam = sp.get('from') || ''
+
+  function switchVehicle(direction, event) {
+    if (isVehicleSwitchPending) return
+    const next = clientCars[(carIndex + direction + clientCars.length) % clientCars.length]
+    navigate(`/car/${encodeURIComponent(String(next.id))}${buildCarFromQuery(fromParam)}`, {
+      state: {
+        vehicleFromId: id,
+        vehicleDirection: direction,
+        vehicleScrollY: window.scrollY,
+        vehicleFocus: event.detail === 0,
+      },
+    })
+  }
+
   const listReturn = resolveCarListReturnPath(mode, fromParam)
   const backTitle =
     mode === 'detailing'
@@ -166,15 +248,15 @@ export default function CarPage() {
             <BackNav to={listReturn} title={backTitle} />
             <div className="carPage__titleNameRow">
               <h1 className="h1" style={{ margin: 0 }}>
-                {car.make} {car.model}
+                {mode === 'detailing' ? 'Профиль клиента' : `${car.make} ${car.model}`}
               </h1>
-              {mode === 'owner' || mode === 'detailing' ? (
+              {mode === 'owner' ? (
                 <Link
                   className="btn carPage__titleVisitBtn"
                   data-variant="primary"
                   to={newVisitPath}
                 >
-                  {mode === 'owner' ? 'Запись в бортжурнал' : 'Новый визит'}
+                  Запись в бортжурнал
                 </Link>
               ) : null}
               {mode === 'owner' ? <OwnerShareButton carId={id} /> : null}
@@ -183,75 +265,13 @@ export default function CarPage() {
         </div>
       </div>
 
-      <div className="carLight__overview">
-        <div className="carLight__photoCard">
-        <div
-          className={`carHero carLight__cover${car.hero ? '' : ' carLight__cover--empty'}`}
-          style={car.hero ? { backgroundImage: resolvedBackgroundImageUrl(car.hero) } : undefined}
-        >
-          {!car.hero ? <CarFront className="carLight__placeholderIcon" size={56} strokeWidth={1.25} aria-hidden="true" /> : null}
-        </div>
-        </div>
-        <div className="carLight__infoCard">
-        <dl className="carLight__specs">
-          <div className="carLight__spec carLight__spec--mileage">
-            <dt><Gauge size={17} aria-hidden="true" /> Пробег</dt>
-            <dd>{fmtKm(displayMileageKm)}</dd>
-          </div>
-          <div className="carLight__spec">
-            <dt>Год</dt>
-            <dd>{car.year != null && car.year !== '' ? car.year : '—'}</dd>
-          </div>
-          <div className="carLight__spec">
-            <dt>Цвет</dt>
-            <dd>{car.color || '—'}</dd>
-          </div>
-          <div className="carLight__spec carLight__spec--vin">
-            <dt>VIN</dt>
-            <dd>
-              <span>{vin || '—'}</span>
-              {vin ? (
-                <button
-                  type="button"
-                  className="carLight__copyVin"
-                  onClick={copyVin}
-                  aria-label="Скопировать VIN"
-                  title="Скопировать VIN"
-                >
-                  <Copy size={14} aria-hidden="true" />
-                </button>
-              ) : null}
-            </dd>
-          </div>
-          <div className="carLight__spec carLight__spec--plate">
-            <dt>Госномер</dt>
-            <dd>{fmtPlateFull(car.plate, car.plateRegion) || '—'}</dd>
-          </div>
-        </dl>
-        {mode === 'owner' || mode === 'detailing' ? (
-          <div className="carLight__infoActions">
-            <Link
-              className="btn carPage__editBtn"
-              data-variant="ghost"
-              to={buildCarSubRoutePath(id, 'edit', fromParam)}
-            >
-              Редактировать
-            </Link>
-          </div>
-        ) : null}
-        </div>
-      </div>
-
-      <CarMaintenance key={id} carId={id} mileageKm={displayMileageKm} onSaved={() => setRefreshTick((tick) => tick + 1)} />
-
       {mode === 'detailing' && car ? (
         <Card className="card pad carPage__detailingClientCard" style={{ marginBottom: 16 }}>
-          <div className="carPage__detailingClientCardHead">
-            <div className="cardTitle carPage__detailingClientCardTitle">Клиент и доступ</div>
-            {detailingAccess?.label === 'Заявка владельца' ? (
+          {detailingAccess?.label === 'Заявка владельца' ? (
+            <div className="carPage__detailingClientCardHead">
               <Pill tone={detailingAccess.tone}>{detailingAccess.label}</Pill>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
           {detailingCarHasLinkedOwner(car) ? (
             <div className="carPage__detailingOwnerProfile">
               <div
@@ -336,6 +356,86 @@ export default function CarPage() {
           )}
         </Card>
       ) : null}
+
+      {mode === 'detailing' ? (
+        <div className="row gap wrap carLight__vehicleHead">
+          <h2 className="h2">{car.make} {car.model}</h2>
+          <Link className="btn" data-variant="primary" to={newVisitPath}>
+            Новый визит
+          </Link>
+        </div>
+      ) : null}
+
+      <div className="carLight__overview">
+        <div className="carLight__photoCard">
+        <div
+          className={`carHero carLight__cover${car.hero ? '' : ' carLight__cover--empty'}`}
+          style={car.hero ? { backgroundImage: resolvedBackgroundImageUrl(car.hero) } : undefined}
+        >
+          {!car.hero ? <CarFront className="carLight__placeholderIcon" size={56} strokeWidth={1.25} aria-hidden="true" /> : null}
+        </div>
+        </div>
+        <div className="carLight__infoCard">
+        <dl className="carLight__specs">
+          <div className="carLight__spec carLight__spec--mileage">
+            <dt><Gauge size={17} aria-hidden="true" /> Пробег</dt>
+            <dd>{fmtKm(displayMileageKm)}</dd>
+          </div>
+          <div className="carLight__spec">
+            <dt>Год</dt>
+            <dd>{car.year != null && car.year !== '' ? car.year : '—'}</dd>
+          </div>
+          <div className="carLight__spec">
+            <dt>Цвет</dt>
+            <dd>{car.color || '—'}</dd>
+          </div>
+          <div className="carLight__spec carLight__spec--vin">
+            <dt>VIN</dt>
+            <dd>
+              <span>{vin || '—'}</span>
+              {vin ? (
+                <button
+                  type="button"
+                  className="carLight__copyVin"
+                  onClick={copyVin}
+                  aria-label="Скопировать VIN"
+                  title="Скопировать VIN"
+                >
+                  <Copy size={14} aria-hidden="true" />
+                </button>
+              ) : null}
+            </dd>
+          </div>
+          <div className="carLight__spec carLight__spec--plate">
+            <dt>Госномер</dt>
+            <dd>{fmtPlateFull(car.plate, car.plateRegion) || '—'}</dd>
+          </div>
+        </dl>
+        {mode === 'owner' || mode === 'detailing' ? (
+          <div className="carLight__infoActions">
+            <Link
+              className="btn carPage__editBtn"
+              data-variant="ghost"
+              to={buildCarSubRoutePath(id, 'edit', fromParam)}
+            >
+              Редактировать
+            </Link>
+          </div>
+        ) : null}
+        </div>
+        {hasCarSwitcher ? (
+          <div className="carLight__vehicleSwitcher" role="group" aria-label="Автомобили клиента" ref={vehicleSwitcherRef}>
+            <button type="button" className="btn" aria-disabled={isVehicleSwitchPending} data-direction={-1} aria-label="Предыдущий автомобиль" onClick={event => switchVehicle(-1, event)}>
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <button type="button" className="btn" aria-disabled={isVehicleSwitchPending} data-direction={1} aria-label="Следующий автомобиль" onClick={event => switchVehicle(1, event)}>
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      <CarMaintenance key={id} carId={id} mileageKm={displayMileageKm} onSaved={() => setRefreshTick((tick) => tick + 1)} />
 
       <div className="carLight__sections">
         <SectionTabs

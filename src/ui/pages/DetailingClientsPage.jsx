@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react'
+import { ChevronRight, Search } from 'lucide-react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { SectionTabs } from '../SectionTabs.jsx'
@@ -318,23 +318,23 @@ export default function DetailingClientsPage() {
 
   return (
     <div className="container detCrm">
-      <div className="row spread gap detCrm__head">
-        <div>
-          <div className="breadcrumbs">
-            <Link to="/detailing">Кабинет</Link>
-            <span> / </span>
-            <span>Клиенты</span>
-          </div>
-          <div className="row gap wrap" style={{ alignItems: 'center' }}>
+      <div className="detCrm__head">
+        <div className="breadcrumbs">
+          <Link to="/detailing">Кабинет</Link>
+          <span> / </span>
+          <span>Клиенты</span>
+        </div>
+        <div className="row spread gap wrap">
+          <div className="row gap">
             <BackNav fallbackTo="/detailing" title="Назад" />
             <h1 className="h1" style={{ margin: 0 }}>
               Клиенты и автомобили
             </h1>
           </div>
+          <button type="button" className="btn detCrm__addCar" data-variant="primary" onClick={() => nav('/create?from=/detailing/clients')}>
+            + Добавить авто
+          </button>
         </div>
-        <button type="button" className="btn" data-variant="primary" onClick={() => nav('/create?from=/detailing/clients')}>
-          + Добавить авто
-        </button>
       </div>
 
       <section className="detCrm__section" aria-label="Статистика">
@@ -355,34 +355,35 @@ export default function DetailingClientsPage() {
 
       {error ? <Card className="card pad detCrm__error">{error}</Card> : null}
 
-      <div className={`detCrm__layout${selected ? ' detCrm__layout--withProfile' : ''}`}>
-        <section className="detCrm__main" aria-labelledby="detCrmClientsTitle">
-          <h2 className="h2 detCrm__sectionTitle" id="detCrmClientsTitle">Клиенты</h2>
-          <div className="detCrm__toolbar">
-            <SectionTabs
-              tabsId={tabsId}
-              panelId={panelId}
-              label="Фильтр клиентов"
-              tabs={filters.map(({ id, label, count }) => ({
-                key: id,
-                label: count > 0 ? `${label} (${count > 9 ? '9+' : count})` : label,
-              }))}
-              selectedTab={filter}
-              onSelect={setFilter}
+      <section aria-labelledby="detCrmClientsTitle">
+        <h2 className="h2 detCrm__sectionTitle" id="detCrmClientsTitle">Клиенты</h2>
+        <div className="detCrm__toolbar">
+          <SectionTabs
+            tabsId={tabsId}
+            panelId={panelId}
+            label="Фильтр клиентов"
+            tabs={filters.map(({ id, label, count }) => ({
+              key: id,
+              label: count > 0 ? `${label} (${count > 9 ? '9+' : count})` : label,
+            }))}
+            selectedTab={filter}
+            onSelect={setFilter}
+          />
+          <div className="detCrm__search">
+            <Search className="detCrm__searchIcon" size={18} aria-hidden="true" />
+            <Input
+              className="input"
+              value={query}
+              placeholder="Поиск по имени, телефону, VIN или госномеру"
+              aria-label="Поиск клиентов и автомобилей"
+              autoCapitalize="off"
+              autoComplete="off"
+              onChange={(e) => setQuery(e.target.value)}
             />
-            <div className="detCrm__search">
-              <Search className="detCrm__searchIcon" size={18} aria-hidden="true" />
-              <Input
-                className="input"
-                value={query}
-                placeholder="Поиск по имени, телефону, VIN или госномеру"
-                aria-label="Поиск клиентов и автомобилей"
-                autoCapitalize="off"
-                autoComplete="off"
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </div>
           </div>
+        </div>
+
+        <div className={`detCrm__layout${selected ? ' detCrm__layout--withProfile' : ''}`}>
           <div
             className="detCrm__results"
             id={panelId}
@@ -475,181 +476,172 @@ export default function DetailingClientsPage() {
               ) : null}
             </Card>
           </div>
-        </section>
 
-        {selected ? (
-          <aside ref={profileRef} className="detCrm__side" aria-label="Карточка клиента">
-            <Card className="card pad detCrmProfile">
-              <div className="detCrmProfile__top">
-                <div className="detCrmProfile__avatar"><ClientAvatar row={selected} /></div>
-                <div className="detCrmProfile__identity">
-                  <h2 className="h2 detCrmProfile__title">{clientName(selected)}</h2>
-                  <div className="detCrmProfile__phoneLine">
-                    <span className="detCrmProfile__phoneLabel">тел:</span>
-                    {phone.telHref ? (
-                      <a className="detCrmProfile__phone" href={phone.telHref}>{phone.display}</a>
-                    ) : (
-                      <span className="detCrmProfile__phone is-empty">не указан</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="detCrmProfile__car">
-                <h4 className="detCrmProfile__blockTitle">Автомобиль</h4>
-                <div className="detCrmProfile__carTitle">{carTitle(selected)}</div>
-                <div className="muted small">
-                  {[selectedCar.year ? `${selectedCar.year} г` : '', selectedCar.mileageKm ? fmtKm(selectedCar.mileageKm) : '', fmtPlateFull(selectedCar.plate, selectedCar.plateRegion)].filter(Boolean).join(' · ') || 'Данные авто не заполнены'}
-                </div>
-                <div className="detCrmProfile__actions">
-                  <button
-                    type="button"
-                    className="btn detCrmProfile__historyBtn"
-                    data-variant="primary"
-                    onClick={() => nav(`/car/${selected.id}?from=${encodeURIComponent(from)}`)}
-                  >
-                    Открыть авто
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    data-variant="ghost"
-                    onClick={() => nav(`/car/${selected.id}/history?from=${encodeURIComponent(from)}`)}
-                  >
-                    История авто
-                  </button>
-                </div>
-              </div>
-
-              <div className="detCrmProfile__clientNote">
-                <div className="detCrmProfile__clientNoteHead">
-                  <h4 className="detCrmProfile__blockTitle">Заметка по клиенту</h4>
-                  {!clientNoteEditing ? (
-                    <button
-                      type="button"
-                      className="detCrmProfile__textAction"
-                      onClick={() => {
-                        setClientNoteDraft(String(selectedClient.note || ''))
-                        setClientDiscountDraft(selectedClient.discountPercent != null ? String(selectedClient.discountPercent) : '')
-                        setClientNoteEditing(true)
-                      }}
-                    >
-                      {String(selectedClient.note || '').trim() || selectedClient.discountPercent != null ? 'Изменить' : 'Добавить'}
-                    </button>
-                  ) : null}
-                </div>
-                {!clientNoteEditing && selectedClient.discountPercent != null ? (
-                  <div className="detCrmProfile__discount">
-                    <span className="detCrmProfile__discountBadge">−{selectedClient.discountPercent}%</span>
-                    <span className="muted small">постоянная скидка</span>
-                  </div>
-                ) : null}
-                {clientNoteEditing ? (
-                  <div className="detCrmProfile__clientNoteEditor">
-                    <div className="detCrmProfile__discountRow">
-                      <input
-                        type="number"
-                        className="input detCrmProfile__discountInput"
-                        value={clientDiscountDraft}
-                        min={0}
-                        max={100}
-                        step={1}
-                        placeholder="Скидка, %"
-                        aria-label="Скидка в процентах"
-                        onChange={(e) => {
-                          const v = e.target.value.replace(/[^\d]/g, '').slice(0, 3)
-                          setClientDiscountDraft(v === '' ? '' : String(Math.min(100, parseInt(v, 10) || 0)))
-                        }}
-                      />
+          {selected ? (
+            <aside ref={profileRef} className="detCrm__side" aria-label="Карточка клиента">
+              <Card className="card pad detCrmProfile">
+                <div className="detCrmProfile__top">
+                  <div className="detCrmProfile__avatar"><ClientAvatar row={selected} /></div>
+                  <div className="detCrmProfile__identity">
+                    <h2 className="h2 detCrmProfile__title">{clientName(selected)}</h2>
+                    <div className="detCrmProfile__phoneLine">
+                      <span className="detCrmProfile__phoneLabel">тел:</span>
+                      {phone.telHref ? (
+                        <a className="detCrmProfile__phone" href={phone.telHref}>{phone.display}</a>
+                      ) : (
+                        <span className="detCrmProfile__phone is-empty">не указан</span>
+                      )}
                     </div>
-                    <textarea
-                      className="input"
-                      value={clientNoteDraft}
-                      rows={4}
-                      maxLength={1000}
-                      placeholder="Заметка о клиенте"
-                      aria-label="Заметка о клиенте"
-                      onChange={(e) => setClientNoteDraft(e.target.value)}
-                    />
-                    <div className="detCrmProfile__clientNoteActions">
-                      <span className="muted small">{clientNoteDraft.length} / 1000</span>
+                  </div>
+                  <Link
+                    className="btn detCrmProfile__profileLink"
+                    data-variant="ghost"
+                    to={`/car/${selected.id}?from=${encodeURIComponent(from)}`}
+                    aria-label="Перейти в профиль"
+                    title="Перейти в профиль"
+                  >
+                    <ChevronRight size={18} aria-hidden="true" />
+                  </Link>
+                </div>
+
+                <div className="detCrmProfile__car">
+                  <h4 className="detCrmProfile__blockTitle">Автомобиль</h4>
+                  <div className="detCrmProfile__carTitle">{carTitle(selected)}</div>
+                  <div className="muted small">
+                    {[selectedCar.year ? `${selectedCar.year} г` : '', selectedCar.mileageKm ? fmtKm(selectedCar.mileageKm) : '', fmtPlateFull(selectedCar.plate, selectedCar.plateRegion)].filter(Boolean).join(' · ') || 'Данные авто не заполнены'}
+                  </div>
+                </div>
+
+                <div className="detCrmProfile__clientNote">
+                  <div className="detCrmProfile__clientNoteHead">
+                    <h4 className="detCrmProfile__blockTitle">Заметка по клиенту</h4>
+                    {!clientNoteEditing ? (
                       <button
                         type="button"
-                        className="btn"
-                        data-variant="ghost"
-                        disabled={clientNoteBusy}
+                        className="detCrmProfile__textAction"
                         onClick={() => {
                           setClientNoteDraft(String(selectedClient.note || ''))
                           setClientDiscountDraft(selectedClient.discountPercent != null ? String(selectedClient.discountPercent) : '')
-                          setClientNoteEditing(false)
+                          setClientNoteEditing(true)
                         }}
                       >
-                        Отмена
+                        {String(selectedClient.note || '').trim() || selectedClient.discountPercent != null ? 'Изменить' : 'Добавить'}
                       </button>
-                      <button
-                        type="button"
-                        className="btn"
-                        data-variant="primary"
-                        disabled={clientNoteBusy}
-                        onClick={() => void saveClientNote()}
-                      >
-                        {clientNoteBusy ? 'Сохраняем...' : 'Сохранить'}
-                      </button>
-                    </div>
+                    ) : null}
                   </div>
-                ) : (
-                  <p className={`detCrmProfile__clientNoteText${String(selectedClient.note || '').trim() ? '' : ' is-empty'}`}>
-                    {String(selectedClient.note || '').trim() || 'Постоянная заметка для менеджера: предпочтения, удобное время звонка, важные детали.'}
-                  </p>
-                )}
-              </div>
-
-              <div className="detCrmProfile__block">
-                <h4 className="detCrmProfile__blockTitle">Последний визит</h4>
-                {selected.lastVisit ? (
-                  <>
-                    <div className="detCrmProfile__lastVisitDate">{fmtDate(selected.lastVisit.at) || 'Дата не указана'}</div>
-                    <div>{selected.lastVisit.title || 'Визит'}</div>
-                    <div className="muted small">
-                      {selected.lastVisit.mileageKm ? fmtKm(selected.lastVisit.mileageKm) : 'Пробег не указан'}
+                  {!clientNoteEditing && selectedClient.discountPercent != null ? (
+                    <div className="detCrmProfile__discount">
+                      <span className="detCrmProfile__discountBadge">−{selectedClient.discountPercent}%</span>
+                      <span className="muted small">постоянная скидка</span>
                     </div>
-                    {selected.lastVisit.nextContactAt ? (
-                      <div className="detCrmProfile__privateLine">
-                        <span>Следующий контакт:</span> {fmtDate(selected.lastVisit.nextContactAt)}
+                  ) : null}
+                  {clientNoteEditing ? (
+                    <div className="detCrmProfile__clientNoteEditor">
+                      <div className="detCrmProfile__discountRow">
+                        <input
+                          type="number"
+                          className="input detCrmProfile__discountInput"
+                          value={clientDiscountDraft}
+                          min={0}
+                          max={100}
+                          step={1}
+                          placeholder="Скидка, %"
+                          aria-label="Скидка в процентах"
+                          onChange={(e) => {
+                            const v = e.target.value.replace(/[^\d]/g, '').slice(0, 3)
+                            setClientDiscountDraft(v === '' ? '' : String(Math.min(100, parseInt(v, 10) || 0)))
+                          }}
+                        />
                       </div>
-                    ) : null}
-                    {String(selected.lastVisit.internalNote || '').trim() ? (
-                      <div className="detCrmProfile__privateNote">
-                        <span>Внутренняя заметка:</span> {selected.lastVisit.internalNote}
+                      <textarea
+                        className="input"
+                        value={clientNoteDraft}
+                        rows={4}
+                        maxLength={1000}
+                        placeholder="Заметка о клиенте"
+                        aria-label="Заметка о клиенте"
+                        onChange={(e) => setClientNoteDraft(e.target.value)}
+                      />
+                      <div className="detCrmProfile__clientNoteActions">
+                        <span className="muted small">{clientNoteDraft.length} / 1000</span>
+                        <button
+                          type="button"
+                          className="btn"
+                          data-variant="ghost"
+                          disabled={clientNoteBusy}
+                          onClick={() => {
+                            setClientNoteDraft(String(selectedClient.note || ''))
+                            setClientDiscountDraft(selectedClient.discountPercent != null ? String(selectedClient.discountPercent) : '')
+                            setClientNoteEditing(false)
+                          }}
+                        >
+                          Отмена
+                        </button>
+                        <button
+                          type="button"
+                          className="btn"
+                          data-variant="primary"
+                          disabled={clientNoteBusy}
+                          onClick={() => void saveClientNote()}
+                        >
+                          {clientNoteBusy ? 'Сохраняем...' : 'Сохранить'}
+                        </button>
                       </div>
-                    ) : null}
-                    {selected.lastVisit.services?.length ? (
-                      <div className="detCrmProfile__chips">
-                        {selected.lastVisit.services.slice(0, 4).map((s) => <Pill key={s} tone="neutral">{s}</Pill>)}
-                      </div>
-                    ) : null}
-                    <LastVisitPhotoStrip
-                      photos={selected.lastVisit.photos}
-                      onOpen={(startIndex) => openLastVisitPhotos(selected.lastVisit.photos, startIndex)}
-                    />
-                  </>
-                ) : (
-                  <div className="muted small">Истории визитов пока нет.</div>
-                )}
-              </div>
+                    </div>
+                  ) : (
+                    <p className={`detCrmProfile__clientNoteText${String(selectedClient.note || '').trim() ? '' : ' is-empty'}`}>
+                      {String(selectedClient.note || '').trim() || 'Постоянная заметка для менеджера: предпочтения, удобное время звонка, важные детали.'}
+                    </p>
+                  )}
+                </div>
 
-              <button
-                type="button"
-                className="btn detCrmProfile__visitBtn"
-                data-variant="primary"
-                onClick={() => nav(`/car/${selected.id}/history?new=1&from=${encodeURIComponent(from)}`)}
-              >
-                Добавить визит
-              </button>
-            </Card>
-          </aside>
-        ) : null}
-      </div>
+                <button
+                  type="button"
+                  className="btn detCrmProfile__visitBtn"
+                  data-variant="primary"
+                  onClick={() => nav(`/car/${selected.id}/history?new=1&from=${encodeURIComponent(from)}`)}
+                >
+                  Добавить визит
+                </button>
+
+                <div className="detCrmProfile__block">
+                  <h4 className="detCrmProfile__blockTitle">Последний визит</h4>
+                  {selected.lastVisit ? (
+                    <>
+                      <div className="detCrmProfile__lastVisitDate">{fmtDate(selected.lastVisit.at) || 'Дата не указана'}</div>
+                      <div>{selected.lastVisit.title || 'Визит'}</div>
+                      <div className="muted small">
+                        {selected.lastVisit.mileageKm ? fmtKm(selected.lastVisit.mileageKm) : 'Пробег не указан'}
+                      </div>
+                      {selected.lastVisit.nextContactAt ? (
+                        <div className="detCrmProfile__privateLine">
+                          <span>Следующий контакт:</span> {fmtDate(selected.lastVisit.nextContactAt)}
+                        </div>
+                      ) : null}
+                      {String(selected.lastVisit.internalNote || '').trim() ? (
+                        <div className="detCrmProfile__privateNote">
+                          <span>Внутренняя заметка:</span> {selected.lastVisit.internalNote}
+                        </div>
+                      ) : null}
+                      {selected.lastVisit.services?.length ? (
+                        <div className="detCrmProfile__chips">
+                          {selected.lastVisit.services.slice(0, 4).map((s) => <Pill key={s} tone="neutral">{s}</Pill>)}
+                        </div>
+                      ) : null}
+                      <LastVisitPhotoStrip
+                        photos={selected.lastVisit.photos}
+                        onOpen={(startIndex) => openLastVisitPhotos(selected.lastVisit.photos, startIndex)}
+                      />
+                    </>
+                  ) : (
+                    <div className="muted small">Истории визитов пока нет.</div>
+                  )}
+                </div>
+              </Card>
+            </aside>
+          ) : null}
+        </div>
+      </section>
       <PhotoLightbox
         open={Boolean(photoLb)}
         items={photoLb?.items ?? []}

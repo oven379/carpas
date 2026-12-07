@@ -153,7 +153,7 @@ export default function OwnerGaragePage() {
 
   return (
     <div
-      className={`container garagePage${cars.length ? '' : ' garagePage--emptyOnboarding'}`}
+      className="container garagePage"
       data-carpas-garage-ui={__APP_VERSION__}
     >
       <GarageWelcomeBanner key={ownerKey} ownerKey={ownerKey} />
@@ -268,20 +268,11 @@ export default function OwnerGaragePage() {
       ) : null}
 
       {!cars.length ? (
-        <div className="garagePage__onboarding">
-          <>
-            <OwnerGarageAddCarHint
-              fromPath="/garage"
-              pendingClaimsCount={pendingClaimsCount}
-              sectionId="garage-vin-claim"
-            />
-            <div className="garagePage__emptyCta">
-              <p className="garagePage__emptyCtaText">
-                Добавьте свой автомобиль в гараж, чтобы начать историю вашего автомобиля
-              </p>
-            </div>
-          </>
-        </div>
+        <OwnerGarageAddCarHint
+          fromPath="/garage"
+          pendingClaimsCount={pendingClaimsCount}
+          sectionId="garage-vin-claim"
+        />
       ) : null}
     </div>
   )
