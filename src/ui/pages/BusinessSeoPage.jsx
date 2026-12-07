@@ -150,7 +150,7 @@ export default function BusinessSeoPage() {
                     <b>Поиск за 3 секунды.</b> По имени, телефону, VIN-коду и госномеру.
                   </li>
                   <li>
-                    <b>Фильтр «Давно не были».</b> Видно, кого не было больше 15 дней — кому напомнить.
+                    <b>Фильтр «Давно не были».</b> Видно, кто давно не приезжал, — кому напомнить.
                   </li>
                   <li>
                     <b>Карточка клиента с заметкой.</b> Предпочтения и важные детали под рукой.
@@ -281,7 +281,7 @@ export default function BusinessSeoPage() {
             <h2 className="al-final__h2">
               Начните вести <b>клиентов прозрачно.</b>
             </h2>
-            <p className="al-final__sub">Бесплатный лендинг сервиса — в подарок при подключении.</p>
+            <p className="al-final__sub">Первый месяц бесплатно. Лендинг сервиса — в подарок.</p>
             <PartnerAuthLink to="/auth/partner/apply" className="al-btnPrimarySolid">
               Подключить сервис
             </PartnerAuthLink>

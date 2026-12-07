@@ -20,7 +20,7 @@ export default function BusinessGeoPage() {
 
   const { name, inCity } = city
   const title = `CRM для детейлинга и СТО ${inCity} — КарПас`
-  const description = `КарПас — CRM и программа для детейлинга, тюнинга, автомоек и СТО ${inCity}: клиенты, история визитов, фотоотчёты и напоминания. Публичная страница сервиса и бесплатное подключение на этапе запуска.`
+  const description = `КарПас — CRM и программа для детейлинга, тюнинга, автомоек и СТО ${inCity}: клиенты, история визитов, фотоотчёты и напоминания. Публичная страница сервиса и первый месяц бесплатно.`
 
   const faqItems = [
     {
@@ -34,7 +34,7 @@ export default function BusinessGeoPage() {
     {
       question: 'Сколько стоит подключение?',
       answer:
-        'На этапе запуска подключение бесплатное: помощь с настройкой и публичная страница-лендинг сервиса включены. От вас — внести первых клиентов и попробовать.',
+        'Первый месяц бесплатно: помощь с подключением и настройкой и публичная страница-лендинг сервиса включены. От вас — внести первых клиентов и попробовать.',
     },
   ]
 
@@ -84,7 +84,7 @@ export default function BusinessGeoPage() {
               </Link>
             </div>
             <p className="al-heroNote">
-              Подключение и настройка — онлайн. На этапе запуска бесплатно, лендинг сервиса в подарок.
+              Подключение и настройка — онлайн. Первый месяц бесплатно, лендинг сервиса в подарок.
             </p>
             <AppDownload />
           </FadeSection>
@@ -162,7 +162,7 @@ export default function BusinessGeoPage() {
           <FadeSection className="al-final">
             <div className="al-final__line" aria-hidden />
             <h2 className="al-final__h2">Подключите сервис {inCity}</h2>
-            <p className="al-final__sub">Бесплатно на этапе запуска. Лендинг сервиса — в подарок.</p>
+            <p className="al-final__sub">Первый месяц бесплатно. Лендинг сервиса — в подарок.</p>
             <div className="al-hero__ctaRow" style={{ justifyContent: 'center' }}>
               <PartnerAuthLink to="/auth/partner/apply" className="al-btnPrimarySolid">
                 Подключить сервис
