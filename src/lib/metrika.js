@@ -8,6 +8,8 @@
  * Цели нужно создать в интерфейсе Метрики («Цели» → «JavaScript-событие»), идентификатор = значение из GOALS.
  */
 export const YM_COUNTER_ID = 113104738
+const CONSULTATION_COUNTER_ID = 114929350
+let consultationInitialized = false
 
 /** Идентификаторы целей (создаются в Метрике с тем же именем). */
 export const GOALS = {
@@ -26,9 +28,14 @@ export function shouldTrackPath(pathname) {
   return !/^\/admin(\/|$)/.test(String(pathname || ''))
 }
 
-function ym(...args) {
+function ym(counterId, ...args) {
   try {
-    if (typeof window !== 'undefined' && typeof window.ym === 'function') window.ym(YM_COUNTER_ID, ...args)
+    if (typeof window === 'undefined' || typeof window.ym !== 'function') return
+    if (counterId === CONSULTATION_COUNTER_ID && !consultationInitialized) {
+      window.ym(counterId, 'init', { defer: true, webvisor: false, clickmap: false, trackLinks: false })
+      consultationInitialized = true
+    }
+    window.ym(counterId, ...args)
   } catch {
     /* аналитика не должна ломать сайт */
   }
@@ -36,7 +43,8 @@ function ym(...args) {
 
 /** Достигнута цель. params — необязательные параметры визита. */
 export function reachGoal(goal, params) {
-  ym('reachGoal', goal, params)
+  ym(YM_COUNTER_ID, 'reachGoal', goal, params)
+  if (goal === GOALS.consultationSubmit) ym(CONSULTATION_COUNTER_ID, 'reachGoal', goal)
 }
 
 /**
@@ -47,7 +55,11 @@ export function trackHit({ url, referer, prevTitle, maxWaitMs = 1200 }) {
   const started = Date.now()
   const tick = () => {
     if (document.title !== prevTitle || Date.now() - started >= maxWaitMs) {
-      ym('hit', url, { title: document.title, referer })
+      const params = { title: document.title, referer }
+      ym(YM_COUNTER_ID, 'hit', url, params)
+      if (new URL(url).pathname.replace(/\/$/, '') === '/partner/consultation') {
+        ym(CONSULTATION_COUNTER_ID, 'hit', url, params)
+      }
     } else {
       setTimeout(tick, 100)
     }
