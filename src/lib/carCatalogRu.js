@@ -78,3 +78,24 @@ export const RU_CAR_CATALOG = {
   Toyota: ['Corolla Cross', 'Harrier', 'Land Cruiser Prado', 'Mark II', 'Venza'],
   Volkswagen: ['Taos', 'Teramont'],
 }
+
+/**
+ * Марки, у которых список из пакета заменяется целиком.
+ * mobile.de называет модели BMW по моторным индексам (320, 520 Gran Turismo),
+ * а Mercedes-Benz — по модификациям (C 180, E 220 d). В России модель — это серия
+ * или класс, как на auto.ru и drom; двигатель относится к модификации.
+ */
+export const RU_MODEL_OVERRIDES = {
+  BMW: [
+    '1 серии', '2 серии', '2 серии Active Tourer', '2 серии Gran Coupe', '2 серии Gran Tourer', '3 серии',
+    '3 серии GT', '4 серии', '4 серии Gran Coupe', '5 серии', '5 серии GT', '6 серии', '6 серии GT', '7 серии',
+    '8 серии', 'i3', 'i4', 'i5', 'i7', 'i8', 'iX', 'iX1', 'iX2', 'iX3', 'M2', 'M3', 'M4', 'M5', 'M6', 'M8', 'X1',
+    'X2', 'X3', 'X3 M', 'X4', 'X4 M', 'X5', 'X5 M', 'X6', 'X6 M', 'X7', 'XM', 'Z3', 'Z4',
+  ],
+  'Mercedes-Benz': [
+    '190 (W201)', 'A-Класс', 'AMG GT', 'B-Класс', 'C-Класс', 'Citan', 'CL-Класс', 'CLA', 'CLK-Класс', 'CLS',
+    'E-Класс', 'EQA', 'EQB', 'EQC', 'EQE', 'EQE SUV', 'EQS', 'EQS SUV', 'EQV', 'G-Класс', 'GL-Класс', 'GLA', 'GLB',
+    'GLC', 'GLC Coupe', 'GLE', 'GLE Coupe', 'GLK-Класс', 'GLS', 'M-Класс', 'R-Класс', 'S-Класс', 'SL-Класс', 'SLC',
+    'SLK-Класс', 'SLS AMG', 'Sprinter', 'V-Класс', 'Viano', 'Vito', 'W123', 'W124', 'X-Класс',
+  ],
+}

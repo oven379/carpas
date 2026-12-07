@@ -1,4 +1,4 @@
-import { RU_CAR_CATALOG } from './carCatalogRu.js'
+import { RU_CAR_CATALOG, RU_MODEL_OVERRIDES } from './carCatalogRu.js'
 
 function normKey(s) {
   return String(s || '').trim().toLowerCase()
@@ -22,6 +22,15 @@ export function uniqSorted(list) {
  */
 export function mergeMakes(packageLabels, customMakes = []) {
   return uniqSorted([...(packageLabels || []), ...Object.keys(RU_CAR_CATALOG), ...(customMakes || [])])
+}
+
+const overridesByMakeKey = new Map(
+  Object.entries(RU_MODEL_OVERRIDES).map(([make, models]) => [normKey(make), models]),
+)
+
+/** Если для марки задан свой список моделей, список из пакета не используется (иначе null). */
+export function overrideModelsForMake(make) {
+  return overridesByMakeKey.get(normKey(make)) || null
 }
 
 /** Модели марки из российского справочника (без учёта регистра марки). */

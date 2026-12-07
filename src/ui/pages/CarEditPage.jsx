@@ -32,7 +32,13 @@ import {
   PHOTO_UPLOAD_EMPTY_THUMB_HINT,
 } from '../../lib/format.js'
 import carBrands from '@al-bani/car-brands/assets/brands.json'
-import { extractModelLabels, mergeMakes, ruModelsForMake, uniqSorted } from '../../lib/carModels.js'
+import {
+  extractModelLabels,
+  mergeMakes,
+  overrideModelsForMake,
+  ruModelsForMake,
+  uniqSorted,
+} from '../../lib/carModels.js'
 import { createBlurFixRuFreeText } from '../../lib/fixQwertyLayoutToRussian.js'
 import {
   addCustomMake,
@@ -270,6 +276,11 @@ export default function CarEditPage({ mode }) {
       const brandId = brandIdByMake.get(makeKey) || null
 
       const customModels = uniqSorted([...ruModelsForMake(draft.make), ...getCustomModelsByMake(draft.make)])
+      const overrideModels = overrideModelsForMake(draft.make)
+      if (overrideModels) {
+        setModelOptions(uniqSorted(overrideModels.concat(customModels)))
+        return
+      }
       if (!brandId) {
         setModelOptions(customModels)
         return

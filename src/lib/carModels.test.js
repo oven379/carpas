@@ -60,3 +60,21 @@ test('справочник: у каждой марки есть модели и 
     assert.equal(new Set(keys).size, keys.length, make)
   }
 })
+
+test('BMW и Mercedes-Benz: свой список серий и классов вместо моторных индексов', async () => {
+  const { overrideModelsForMake } = await import('./carModels.js')
+  const bmw = overrideModelsForMake('bmw')
+  for (const m of ['3 серии', '5 серии', 'X5', 'M5', 'i5', 'XM']) assert.ok(bmw.includes(m), m)
+  assert.ok(!bmw.includes('320'))
+  const mb = overrideModelsForMake('Mercedes-Benz')
+  for (const m of ['C-Класс', 'E-Класс', 'GLE', 'G-Класс', 'Sprinter']) assert.ok(mb.includes(m), m)
+  assert.equal(overrideModelsForMake('Audi'), null)
+})
+
+test('свои списки моделей без дублей', async () => {
+  const { RU_MODEL_OVERRIDES } = await import('./carCatalogRu.js')
+  for (const [make, models] of Object.entries(RU_MODEL_OVERRIDES)) {
+    const keys = models.map((m) => m.trim().toLowerCase())
+    assert.equal(new Set(keys).size, keys.length, make)
+  }
+})
