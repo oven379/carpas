@@ -32,6 +32,13 @@ import {
   PHOTO_UPLOAD_EMPTY_THUMB_HINT,
 } from '../../lib/format.js'
 import carBrands from '@al-bani/car-brands/assets/brands.json'
+import {
+  extractModelLabels,
+  mergeMakes,
+  overrideModelsForMake,
+  ruModelsForMake,
+  uniqSorted,
+} from '../../lib/carModels.js'
 import { createBlurFixRuFreeText } from '../../lib/fixQwertyLayoutToRussian.js'
 import {
   addCustomMake,
@@ -84,6 +91,9 @@ const COLOR_SUGGESTIONS = [
 ]
 
 const modelFiles = import.meta.glob('/node_modules/@al-bani/car-brands/assets/model/*.json')
+
+/** Марки и модели показываем целиком: у Mercedes-Benz больше 300 моделей, а лимит ComboBox по умолчанию — 80. */
+const CAR_DICT_MAX_ITEMS = 1000
 
 function norm(s) {
   return String(s || '').trim().toLowerCase()
@@ -151,8 +161,7 @@ export default function CarEditPage({ mode }) {
     const labels = (Array.isArray(carBrands) ? carBrands : [])
       .map((x) => String(x?.label || '').trim())
       .filter(Boolean)
-    const merged = labels.concat(getCustomMakes())
-    return Array.from(new Set(merged)).sort((a, b) => a.localeCompare(b))
+    return mergeMakes(labels, getCustomMakes())
   }, [])
 
   const brandIdByMake = useMemo(() => {
@@ -266,7 +275,12 @@ export default function CarEditPage({ mode }) {
       const makeKey = norm(draft.make)
       const brandId = brandIdByMake.get(makeKey) || null
 
-      const customModels = getCustomModelsByMake(draft.make)
+      const customModels = uniqSorted([...ruModelsForMake(draft.make), ...getCustomModelsByMake(draft.make)])
+      const overrideModels = overrideModelsForMake(draft.make)
+      if (overrideModels) {
+        setModelOptions(uniqSorted(overrideModels.concat(customModels)))
+        return
+      }
       if (!brandId) {
         setModelOptions(customModels)
         return
@@ -281,10 +295,8 @@ export default function CarEditPage({ mode }) {
       try {
         const mod = await modelFiles[fileKey]()
         const data = mod?.default?.data
-        const labels = (Array.isArray(data) ? data : [])
-          .map((x) => String(x?.label || '').trim())
-          .filter(Boolean)
-        const uniq = Array.from(new Set(labels.concat(customModels))).sort((a, b) => a.localeCompare(b))
+        const labels = extractModelLabels(data)
+        const uniq = uniqSorted(labels.concat(customModels))
         if (!cancelled) setModelOptions(uniq)
       } catch {
         if (!cancelled) setModelOptions(customModels)
@@ -727,6 +739,7 @@ export default function CarEditPage({ mode }) {
                     <ComboBox
                       value={draft.make}
                       options={makes}
+                      maxItems={CAR_DICT_MAX_ITEMS}
                       disabled={ownerVinFieldsLocked}
                       onChange={(v) => setDraft((d) => ({ ...d, make: v }))}
                       onBlur={() => addCustomMake(draft.make)}
@@ -736,6 +749,7 @@ export default function CarEditPage({ mode }) {
                     <ComboBox
                       value={draft.model}
                       options={modelOptions}
+                      maxItems={CAR_DICT_MAX_ITEMS}
                       placeholder={draft.make ? '' : 'Сначала выберите марку'}
                       disabled={!draft.make || ownerVinFieldsLocked}
                       onChange={(v) => setDraft((d) => ({ ...d, model: v }))}

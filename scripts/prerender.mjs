@@ -189,6 +189,10 @@ async function main() {
     [
       '--headless=new',
       '--disable-gpu',
+      '--disable-dev-shm-usage',
+      '--disable-breakpad',
+      '--no-first-run',
+      '--no-default-browser-check',
       '--no-sandbox',
       '--remote-debugging-port=0',
       `--user-data-dir=${userDataDir}`,
@@ -201,12 +205,14 @@ async function main() {
   let cdp
   try {
     const wsUrl = await new Promise((resolve, reject) => {
-      const t = setTimeout(() => reject(new Error('Chrome не отдал DevTools ws за 15с')), 15000)
+      let stderr = ''
+      const t = setTimeout(() => reject(new Error('Chrome не отдал DevTools ws за 60с: ' + stderr.slice(-2000))), 60000)
       chromeProc.stderr.on('data', (d) => {
-        const m = /ws:\/\/[^\s]+/.exec(d.toString())
+        stderr += d.toString()
+        const m = /DevTools listening on (ws:\/\/[^\s]+)/.exec(stderr)
         if (m) {
           clearTimeout(t)
-          resolve(m[0])
+          resolve(m[1])
         }
       })
       chromeProc.on('error', (error) => { clearTimeout(t); reject(error) })

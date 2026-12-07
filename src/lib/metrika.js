@@ -14,6 +14,7 @@ export const GOALS = {
   appStoreClick: 'app_store_click', // клик «Скачать в App Store»
   androidApkClick: 'android_apk_click', // клик «Скачать для Android»
   ownerRegister: 'owner_register', // владелец зарегистрировался
+  consultationSubmit: 'consultation_submit',
   partnerApplySubmit: 'partner_apply_submit', // партнёр отправил заявку
   partnerPhoneClick: 'partner_phone_click', // звонок со страницы партнёра /d/…
   blogCtaOwner: 'blog_cta_owner', // кнопка для владельцев в конце статьи

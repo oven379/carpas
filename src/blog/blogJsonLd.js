@@ -1,7 +1,7 @@
 import { absoluteUrl } from '../lib/siteOrigin.js'
 
 /** BlogPosting-разметка для статьи блога. */
-export function buildArticleJsonLd({ slug, title, description, datePublished, dateModified }) {
+export function buildArticleJsonLd({ slug, title, description, datePublished, dateModified, ogImage }) {
   const url = absoluteUrl(`/blog/${slug}`)
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -11,13 +11,13 @@ export function buildArticleJsonLd({ slug, title, description, datePublished, da
     inLanguage: 'ru-RU',
     datePublished,
     dateModified: dateModified || datePublished,
-    author: { '@type': 'Organization', name: 'КарПас' },
+    author: { '@type': 'Organization', name: 'карпас' },
     publisher: {
       '@type': 'Organization',
-      name: 'КарПас',
+      name: 'карпас',
       logo: { '@type': 'ImageObject', url: absoluteUrl('/apple-touch-icon.png') },
     },
-    image: absoluteUrl(`/og/${slug}.jpg`),
+    image: absoluteUrl(ogImage || `/og/${slug}.jpg`),
   }
   if (url.startsWith('http')) {
     jsonLd.url = url

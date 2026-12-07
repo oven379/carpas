@@ -9,7 +9,8 @@ test('у каждой статьи блога есть превью для со�
   const slugs = [...src.matchAll(/\n\s*slug:\s*'([^']+)'/g)].map((m) => m[1])
   assert.ok(slugs.length >= 15, 'не удалось прочитать список статей из posts.jsx')
 
-  const missing = slugs.filter((s) => !existsSync(new URL(`public/og/${s}.jpg`, root)))
+  const shared = new Set(src.split(/\n\s*slug:\s*'/).slice(1).filter((block) => /ogImage:\s*'\/og\.png'/.test(block)).map((block) => block.slice(0, block.indexOf("'"))))
+  const missing = slugs.filter((s) => !existsSync(new URL(shared.has(s) ? 'public/og.png' : `public/og/${s}.jpg`, root)))
   assert.deepEqual(missing, [], `нет картинок для статей: ${missing.join(', ')}. Запустите: npm run og`)
 })
 
