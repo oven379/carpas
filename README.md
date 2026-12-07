@@ -1,98 +1,58 @@
-# КарПас (MVP‑прототип)
+# КарПас
 
-## Документация
-- **Техническое задание (дополнение 0.4)**: см. файл `TZ.md` (раздел “Дополнения” помечен как ✅ ВЫПОЛНЕНО).
+Цифровая сервисная книжка автомобиля: гараж владельца, CRM для детейлинга/СТО и публичная история авто.
+Сайт — https://carpasss.ru, API — https://back.carpasss.ru/api.
 
----
+- Веб-фронтенд: React 19 + Vite (`src/`)
+- Бэкенд: Laravel 9 + PostgreSQL + Redis (`backend/`)
+- Мобильное приложение: Expo, WebView над сайтом (`expo/`)
 
-## Разработка (React + Vite)
-Этот проект использует React + Vite для фронтенда.
+Карта репозитория и правила для агентов — `AGENTS.md`.
 
-Доступны два официальных плагина:
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) использует [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) использует [SWC](https://swc.rs/)
+## Локальный запуск
 
-### React Compiler
-React Compiler не включён в шаблоне из‑за влияния на производительность dev/build. Инструкция: https://react.dev/learn/react-compiler/installation
-
-### ESLint/TypeScript
-Для production‑приложений рекомендуется TypeScript с type-aware правилами. См. TS template: https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts
-
----
-
-## Canonical runbook (how to run and see changes)
-
-### 1. Backend API (required for lists, login, saves)
-
-From the repo root:
+### 1. Бэкенд (нужен для входа, списков и сохранения)
 
 ```bash
 docker compose up -d --build
+npm run docker:migrate
 ```
 
-Nginx + Laravel listen on **`http://127.0.0.1:8088`** (see `docker-compose.yml`). If this is down, the UI shows errors like “Failed to fetch” or the message from `src/api/http.js`.
+Nginx + Laravel слушают **`http://127.0.0.1:8088`** (см. `docker-compose.yml`). Если бэкенд не запущен,
+интерфейс покажет «Failed to fetch» или сообщение из `src/api/http.js`.
 
-### 2. Frontend — development (hot reload)
+### 2. Фронтенд с горячей перезагрузкой
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open **`http://127.0.0.1:5173`** (or the URL Vite prints). The dev server proxies **`/api`** → `127.0.0.1:8088` (`vite.config.js`).
+Откройте **`http://127.0.0.1:5173`**. Dev-сервер проксирует **`/api`** → `127.0.0.1:8088` (`vite.config.js`).
+Если открывать по IP компьютера в локальной сети (например, с телефона), клиент тоже ходит на относительный `/api`.
 
-**To see your code changes:** save a file — the page updates automatically (HMR). If something looks stuck, hard-refresh the tab (**Ctrl+Shift+R** / **Cmd+Shift+R**).
-
-### 3. Frontend — production preview (`vite preview`)
-
-You must build first; preview serves the **`dist/`** folder:
+### 3. Продакшен-сборка локально
 
 ```bash
-npm run build
-npm run preview
+npm run build     # Vite + пререндер через Chrome + sitemap + SEO-проверка
+npm run preview   # http://127.0.0.1:4173, без HMR
 ```
 
-Default URL is **`http://127.0.0.1:4173`**. If the port is busy, Vite picks the next one (e.g. 4174) and prints it in the terminal — use that URL.
+Для пререндера нужен Chrome/Chromium (`CHROME_PATH`, если он не найден автоматически).
 
-**To see changes after editing code:** run **`npm run build`** again, then refresh the browser (preview has no HMR).
-
-### 4. LAN / phone on Wi‑Fi
-
-If you open the app by **PC’s LAN IP** (e.g. `http://192.168.1.10:5173`), the client now uses relative **`/api`** on the same host so the Vite proxy still works. Without backend + Docker, requests will still fail.
-
-### 5. Quality checks
+## Проверки
 
 ```bash
-npm run verify
+npm run verify        # lint + тесты фронта + сборка — то же, что CI
+npm run test:backend  # тесты Laravel в Docker
 ```
 
-(эквивалентно подряд: `npm run lint` и `npm run build`)
+На Windows `npm ci` иногда падает с `EPERM` на нативном модуле Vite/Rolldown — закройте dev-сервер и IDE или выполните `npm install`.
 
-На Windows при **`npm ci`** иногда бывает `EPERM` на нативном модуле Vite/Rolldown (файл занят процессом) — закройте dev-сервер и IDE, либо выполните **`npm install`**.
+## Документация
 
-### 6. Бэкенд: миграции и тесты (Docker)
-
-С поднятыми **db** и **redis** (или полным `docker compose up`):
-
-```bash
-npm run docker:migrate
-npm run test:backend
-```
-
-### 7. Deeper docs
-
-- API and auth: **`FRONTEND_BACKEND_API.md`**
-- Backend only: **`backend/README.md`**
-- SEO (мета-теги, robots, sitemap, чеклист продакшена): **`SEO_INTERNAL.md`**
-
-Установка зависимостей: в корне есть **`.npmrc`** (`legacy-peer-deps=true`) из‑за `react-helmet-async` и React 19.
-
-### 8. Продакшен (краткий чеклист)
-
-**Бэкенд (Laravel):** скопировать `backend/.env.example` → `backend/.env`, задать `APP_KEY` (`php artisan key:generate`), `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` с публичным URL API, рабочие `DB_*` и `REDIS_*`. Выполнить `php artisan migrate --force`, при необходимости `php artisan storage:link` (вложения поддержки и медиа в `/storage`). Переменные `ADMIN_SUPPORT_*` — уникальные секреты; фронт админки тикетов хранит Bearer в `sessionStorage` после логина.
-
-**Фронт:** `npm ci && npm run build`, отдавать каталог **`dist/`** тем же хостом, что и SPA (или настроить прокси `/api` и `/storage` на бэкенд). В проде клиент ходит на **относительный** путь `/api` — отдельный `VITE_*` для URL API не требуется.
-
-**Docker:** `docker compose up -d --build` подходит для разработки; на проде обычно отдельные сервисы БД/Redis и образ PHP-FPM + nginx (см. `backend/Dockerfile`, `backend/docker/nginx/default.conf`).
-
-**Проверки перед выкладкой:** `npm run verify`, `docker compose run --rm backend php artisan test` (или `npm run test:backend`), `docker compose run --rm backend php artisan migrate --force`.
+- Выкладка и nginx — `DEPLOY.md`
+- Мобильное приложение и сторы — `MOBILE_RELEASE.md`, `expo/README.md`
+- SEO — `SEO_INTERNAL.md`
+- Бэкенд и медиа — `backend/README.md`, `backend/MEDIA_STORAGE.md`
+- Дизайн-система — `design-system/FIGMA.md`; журналы редизайна — `AUDIT.md`, `CHANGES.md`
