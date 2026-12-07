@@ -32,6 +32,7 @@ import {
   PHOTO_UPLOAD_EMPTY_THUMB_HINT,
 } from '../../lib/format.js'
 import carBrands from '@al-bani/car-brands/assets/brands.json'
+import { extractModelLabels } from '../../lib/carModels.js'
 import { createBlurFixRuFreeText } from '../../lib/fixQwertyLayoutToRussian.js'
 import {
   addCustomMake,
@@ -281,9 +282,7 @@ export default function CarEditPage({ mode }) {
       try {
         const mod = await modelFiles[fileKey]()
         const data = mod?.default?.data
-        const labels = (Array.isArray(data) ? data : [])
-          .map((x) => String(x?.label || '').trim())
-          .filter(Boolean)
+        const labels = extractModelLabels(data)
         const uniq = Array.from(new Set(labels.concat(customModels))).sort((a, b) => a.localeCompare(b))
         if (!cancelled) setModelOptions(uniq)
       } catch {
