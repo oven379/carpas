@@ -5,7 +5,7 @@
 ## Границы
 
 - Работать в `mobile/react-native` в отдельном checkout. Сохранять существующий Expo-проект. Production iOS Bundle ID и Android package: `ru.carpassport.app`, до release сверить с магазинами. Для отдельной установки Android-теста используется только preview variant `ru.carpassport.app.preview` с debug-подписью; production identity не меняется.
-- На первом этапе изменять только документацию и skills. Дальнейшую реализацию вести по `docs/mobile/PLAN.md`.
+- Аудит завершён; пользователь разрешил нативную реализацию. Вести её по `docs/mobile/PLAN.md`, текущие возможности и ограничения отмечать в `docs/mobile/PREVIEW.md`.
 - `../src/`, `../backend/`, web/assets/tokens и deploy-конфигурации — источники для чтения. Изменения сайта/сервера/main требуют согласования; описание предлагаемого API не разрешает его менять.
 
 ## Архитектурные правила
@@ -29,7 +29,7 @@ UX и UI работают параллельно, передают ведуще�
 
 ## Проверки и готовность
 
-Текущая команда `npm run lint` из `expo/` проверяет только существующий JS; тестовые/typecheck scripts ещё предстоит добавить. После реализации нужны typecheck/lint, unit/integration на реальной SQLite и fake API, device E2E двух платформ, visual overlays и install-upgrade тест. Проверки web/backend запускать при затронутом контракте и согласованных изменениях.
+`npm run verify` из `expo/` запускает TypeScript, ESLint и тесты с реальной SQLite и fake API. Для UI дополнительно проверять пользовательские сценарии на iPhone/Android, visual parity и install-upgrade; прохождение команд не считать device E2E. Simulator-сборка должна использовать штатную локальную подпись Xcode (`CODE_SIGNING_ALLOWED=YES`, `CODE_SIGN_IDENTITY=-`), чтобы SecureStore работал; production signing и права не менять ради симулятора. Проверки web/backend запускать при затронутом контракте и согласованных изменениях.
 
 Для sync проверять потерянный ответ после server commit, kill/restart в середине отправки, два устройства/web, 401/403/409/422/429, смену аккаунта, удаление родителя, нехватку диска и недоступное медиа. В отчёте различать прошедшие, не запущенные и заблокированные проверки.
 

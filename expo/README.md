@@ -11,7 +11,7 @@ npm run verify
 npm run start
 ```
 
-Development mode требует установленную dev-сборку и Metro. Для автономной проверки без Metro:
+Development mode требует установленную dev-сборку и Metro. Сейчас фокус проверки — iPhone. Для автономной проверки без Metro:
 
 ```sh
 npm run build:ios:simulator

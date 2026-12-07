@@ -19,12 +19,15 @@ export interface CarRecord {
   plateRegion: string
   color: string
   hero: string
+  localHeroKey?: string
   remoteHero?: string
   heroCacheKey?: string
   vin: string
 }
 
 export type ServiceItem = string | { name?: string; title?: string; price?: number; [key: string]: unknown }
+
+export interface OrderLine { title: string; qty: number; price: number; discount?: number; number?: string }
 
 export interface VisitRecord {
   id: string
@@ -37,6 +40,9 @@ export interface VisitRecord {
   note: string
   isDraft: boolean
   source: string
+  workItems?: OrderLine[]
+  partsItems?: OrderLine[]
+  warrantyText?: string
 }
 
 export interface DocumentRecord {
@@ -71,3 +77,16 @@ export interface AccountSnapshot {
 export function emptySnapshot(): AccountSnapshot {
   return { schemaVersion: 1, cars: [], eventsByCar: {}, documentsByCar: {}, lastSyncedAt: null }
 }
+
+export interface RegistrationInput {
+  role: AccountRole
+  email: string
+  password?: string
+  name: string
+  phone?: string
+  contactName?: string
+  businessType?: string
+  city?: string
+  address?: string
+}
+export interface RegistrationResult { pendingVerification?: boolean; message: string }

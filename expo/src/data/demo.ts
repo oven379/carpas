@@ -9,8 +9,8 @@ export function demoSnapshot(): AccountSnapshot {
     schemaVersion: 1,
     lastSyncedAt: null,
     cars: [
-      { id: 'demo-lexus', make: 'Lexus', model: 'RX 350', year: 2019, mileageKm: 84750, plate: 'А777АА', plateRegion: '777', color: 'Белый', hero: '', vin: 'DEMOLEXUS00000001' },
-      { id: 'demo-porsche', make: 'Porsche', model: 'Macan', year: 2020, mileageKm: 42600, plate: 'М911ММ', plateRegion: '197', color: 'Серый', hero: '', vin: 'DEMOPORSCHE000001' },
+      { id: 'demo-lexus', make: 'Lexus', model: 'RX 350', year: 2019, mileageKm: 84750, plate: 'А777АА', plateRegion: '777', color: 'Белый', hero: '', vin: 'JTJBZMCA0K2012345' },
+      { id: 'demo-porsche', make: 'Porsche', model: 'Macan', year: 2020, mileageKm: 42600, plate: 'М911ММ', plateRegion: '197', color: 'Серый', hero: '', vin: 'WP1ZZZ95ZLLB12345' },
     ],
     eventsByCar: {
       'demo-lexus': [
@@ -31,4 +31,17 @@ export function demoSnapshot(): AccountSnapshot {
       'demo-porsche': [{ id: 'demo-porsche-doc-1', title: 'Заказ-наряд · ТО 15 ноября', kind: 'pdf', url: '' }],
     },
   }
+}
+
+/** Repair only the original bundled placeholders, never a real or user-edited VIN. */
+export function normalizeDemoSnapshot(snapshot: AccountSnapshot): AccountSnapshot {
+  let changed = false
+  const cars = snapshot.cars.map(car => {
+    const vin = car.id === 'demo-lexus' && car.vin === 'DEMOLEXUS00000001' ? 'JTJBZMCA0K2012345'
+      : car.id === 'demo-porsche' && car.vin === 'DEMOPORSCHE000001' ? 'WP1ZZZ95ZLLB12345' : car.vin
+    if (vin === car.vin) return car
+    changed = true
+    return { ...car, vin }
+  })
+  return changed ? { ...snapshot, cars } : snapshot
 }

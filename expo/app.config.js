@@ -62,6 +62,7 @@ module.exports = {
       'expo-sqlite',
       'expo-sharing',
       'expo-secure-store',
+      ['expo-image-picker', { photosPermission: 'Carpas использует выбранные фотографии для обложки автомобиля.', cameraPermission: false, microphonePermission: false }],
     ],
     extra: {
       eas: {

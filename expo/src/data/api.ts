@@ -1,4 +1,4 @@
-import type { AccountRole, CarRecord, DocumentRecord, Session, ServiceItem, VisitRecord } from '../domain/types'
+import type { AccountRole, CarRecord, DocumentRecord, RegistrationInput, RegistrationResult, Session, ServiceItem, VisitRecord } from '../domain/types'
 
 export const API_BASE_URL = String(process.env.EXPO_PUBLIC_API_BASE_URL || 'https://back.carpasss.ru/api').replace(/\/+$/, '')
 
@@ -42,12 +42,21 @@ export function normalizeCar(value: unknown): CarRecord {
   }
 }
 
+function orderLines(value: unknown) {
+  if (!Array.isArray(value)) return []
+  return value.filter(item => item && typeof item === 'object' && !Array.isArray(item)).map(item => {
+    const line = item as JsonRecord
+    return { title: text(line.title), qty: Math.max(0, number(line.qty)), price: Math.max(0, number(line.price)), discount: Math.max(0, number(line.discount)), number: text(line.number) }
+  })
+}
+
 export function normalizeVisit(value: unknown): VisitRecord {
   const r = record(value)
   return {
     id: id(r.id), title: text(r.title), type: text(r.type) || 'visit', at: text(r.at), mileageKm: number(r.mileageKm),
     services: services(r.services), maintenanceServices: services(r.maintenanceServices), note: text(r.note),
     isDraft: r.isDraft === true || r.isDraft === 1, source: text(r.source) || 'service',
+    workItems: orderLines(r.workItems), partsItems: orderLines(r.partsItems), warrantyText: text(r.warrantyText),
   }
 }
 
@@ -72,14 +81,19 @@ function errorMessage(status: number, body: unknown): { message: string; reason:
   if (status === 404) return { reason, message: 'Запись больше недоступна на сервере.' }
   if (status === 429) return { reason, message: 'Слишком много попыток. Попробуйте позже.' }
   if (status >= 500) return { reason, message: 'Сервер временно недоступен. Сохранённые данные остаются на устройстве.' }
+  if (status === 422 && r.errors && typeof r.errors === 'object') {
+    const messages = Object.values(r.errors).flatMap(value => Array.isArray(value) ? value.filter(item => typeof item === 'string') : typeof value === 'string' ? [value] : [])
+    const detail = messages.map(value => value === 'email_taken' ? 'Эта почта уже зарегистрирована.' : value).join(' ').slice(0, 400)
+    if (detail) return { reason, message: detail }
+  }
   return { reason, message: text(r.message).slice(0, 250) || `Не удалось выполнить запрос (${status}).` }
 }
 
-/** Only explicit login and read endpoints are exposed. No generic mutation/replay API. */
+/** Only explicit authentication actions and read endpoints are exposed. No generic mutation/replay API. */
 export function createCarpasApi(baseUrl = API_BASE_URL, fetcher: FetchLike = fetch) {
   const base = baseUrl.replace(/\/+$/, '')
 
-  async function request(path: string, token?: string, body?: { email: string; password: string }, signal?: AbortSignal): Promise<unknown> {
+  async function request(path: string, token?: string, body?: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
     const controller = new AbortController()
     const abort = () => controller.abort()
     signal?.addEventListener('abort', abort, { once: true })
@@ -136,6 +150,29 @@ export function createCarpasApi(baseUrl = API_BASE_URL, fetcher: FetchLike = fet
       }
       const token = text(result.token)
       return { session: await identify(token, role, signal), token }
+    },
+    async registerAccount(input: RegistrationInput, signal?: AbortSignal): Promise<RegistrationResult & { session?: Session; token?: string }> {
+      const email = input.email.trim().toLowerCase()
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new ApiError('Укажите корректную почту.')
+      if (!input.name.trim()) throw new ApiError(input.role === 'owner' ? 'Укажите имя.' : 'Укажите название компании.')
+      if (input.role === 'owner' && (!input.password || input.password.length < 8)) throw new ApiError('Пароль должен содержать не меньше 8 символов.')
+      if (input.password && input.password.length < 8) throw new ApiError('Пароль должен содержать не меньше 8 символов.')
+      const partner = input.role === 'partner'
+      if (partner && (!input.contactName?.trim() || !input.phone?.trim() || !input.city?.trim() || !input.address?.trim())) throw new ApiError('Укажите контактное лицо, телефон, город и адрес компании.')
+      const body: Record<string, unknown> = { email, name: input.name.trim(), phone: input.phone?.trim() || '', ...(input.password ? { password: input.password } : {}) }
+      if (partner) Object.assign(body, { contactName: input.contactName!.trim(), city: input.city!.trim(), address: input.address!.trim(), businessType: input.businessType || 'detailing', servicesOffered: [] })
+      const result = record(await request(partner ? 'detailings' : 'owners/register', undefined, body, signal))
+      if (result.pendingVerification === true) return { pendingVerification: true, message: text(result.message) || 'Заявка принята. Дождитесь подтверждения аккаунта партнёра.' }
+      const token = text(result.token)
+      if (!token) throw new ApiError('Сервер не подтвердил регистрацию. Проверьте почту или войдите в существующий аккаунт.')
+      return { session: await identify(token, input.role, signal), token, message: 'Аккаунт создан.' }
+    },
+    async requestPasswordReset(email: string, role: AccountRole, signal?: AbortSignal): Promise<{ message: string }> {
+      const normalized = email.trim().toLowerCase()
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalized)) throw new ApiError('Укажите корректную почту.')
+      const result = record(await request(role === 'owner' ? 'owners/forgot-password' : 'detailings/forgot-password', undefined, { email: normalized }, signal))
+      if (result.ok !== true) throw new ApiError('Сервер не подтвердил запрос. Повторите вручную после проверки соединения.')
+      return { message: text(result.message) || 'Если указанная почта зарегистрирована, на неё отправлено письмо с новым паролем.' }
     },
     async cars(token: string, role: AccountRole, signal?: AbortSignal) {
       return list(await request(role === 'owner' ? 'owners/cars' : 'cars', token, undefined, signal), normalizeCar)

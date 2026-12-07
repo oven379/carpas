@@ -9,7 +9,7 @@ npx expo prebuild --platform ios --no-install
 (cd ios && pod install)
 xcodebuild -workspace ios/Carpas.xcworkspace -scheme Carpas -configuration Release \
   -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-  -derivedDataPath build/ios-simulator -arch "$(uname -m)" -jobs 4 \
-  CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES IPHONEOS_DEPLOYMENT_TARGET=15.1 \
+  -derivedDataPath build/ios-simulator -jobs 4 \
+  CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES IPHONEOS_DEPLOYMENT_TARGET=15.1 \
   > build/ios-simulator.log 2>&1 || { tail -80 build/ios-simulator.log; exit 1; }
 printf 'Simulator app: %s\n' "$project_dir/build/ios-simulator/Build/Products/Release-iphonesimulator/Carpas.app"

@@ -1,4 +1,5 @@
 import type { AccountSnapshot, DraftRecord } from '../domain/types'
+import type { WorkspaceStored } from '../domain/workspace'
 
 export type SqlValue = string | number | null
 export interface SqliteConnection {
@@ -13,6 +14,8 @@ export interface AccountStore {
   writeSnapshot(snapshot: AccountSnapshot): Promise<void>
   readDrafts(): Promise<DraftRecord[]>
   insertDraft(draft: DraftRecord): Promise<void>
+  readWorkspace(): Promise<WorkspaceStored | null>
+  writeWorkspace(state: WorkspaceStored): Promise<void>
 }
 
 /** One physical database per account. SQL contains no access token or password. */
@@ -26,6 +29,7 @@ export async function createAccountStore(db: SqliteConnection, scope: string): P
     CREATE TABLE IF NOT EXISTS account_snapshot (id INTEGER PRIMARY KEY CHECK (id = 1), payload TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS local_visit_drafts (id TEXT PRIMARY KEY NOT NULL, car_id TEXT NOT NULL, created_at TEXT NOT NULL, payload TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS drafts_by_car ON local_visit_drafts(car_id, created_at);
+    CREATE TABLE IF NOT EXISTS workspace_state (id INTEGER PRIMARY KEY CHECK (id = 1), payload TEXT NOT NULL);
     PRAGMA user_version = 1;
     COMMIT;
   `) } catch (error) {
@@ -37,6 +41,21 @@ export async function createAccountStore(db: SqliteConnection, scope: string): P
   await db.runAsync('INSERT OR IGNORE INTO account_metadata(id, scope) VALUES (1, ?)', scope)
 
   return {
+    async readWorkspace() {
+      const row = await db.getFirstAsync<{ payload: string }>('SELECT payload FROM workspace_state WHERE id = 1')
+      if (!row) return null
+      const state = JSON.parse(row.payload) as WorkspaceStored
+      if (state.schemaVersion !== 1 || !state.remote || !state.overlay || !Array.isArray(state.localChanges) ||
+          !Array.isArray(state.overlay.localCars) || !Array.isArray(state.overlay.localVisits) || !Array.isArray(state.overlay.supportDrafts) ||
+          !state.remote.profile || !state.remote.company || !Array.isArray(state.remote.notifications) || !Array.isArray(state.remote.requests) || !Array.isArray(state.remote.clients)) {
+        throw new Error('Не удалось прочитать локальные изменения. Сохранённые данные не удалены.')
+      }
+      return state
+    },
+    async writeWorkspace(state) {
+      // Remote data and local overlays share an atomic feature blob, separate from the core snapshot.
+      await db.runAsync('INSERT INTO workspace_state(id, payload) VALUES (1, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload', JSON.stringify(state))
+    },
     async readSnapshot() {
       const row = await db.getFirstAsync<{ payload: string }>('SELECT payload FROM account_snapshot WHERE id = 1')
       if (!row) return null

@@ -3,10 +3,10 @@ import type { ReactNode } from 'react'
 import { AppState } from 'react-native'
 import NetInfo from '@react-native-community/netinfo'
 import { emptySnapshot } from '../domain/types'
-import type { AccountRole, AccountSnapshot, AppMode, CarRecord, DocumentRecord, DraftRecord, SaveDraftInput, Session, SyncStatus, VisitRecord } from '../domain/types'
+import type { AccountRole, AccountSnapshot, RegistrationInput, RegistrationResult, AppMode, CarRecord, DocumentRecord, DraftRecord, SaveDraftInput, Session, SyncStatus, VisitRecord } from '../domain/types'
 import { API_BASE_URL, ApiError, createCarpasApi } from './api'
 import { openAccountStore } from './database'
-import { DEMO_ENVIRONMENT, DEMO_SESSION, demoSnapshot } from './demo'
+import { DEMO_ENVIRONMENT, DEMO_SESSION, demoSnapshot, normalizeDemoSnapshot } from './demo'
 import { RequestFence } from './fence'
 import { accountScope } from './sqliteStore'
 import { consumeLegacyIdentity, forgetIdentity, forgetSavedIdentity, persistIdentity, readLegacyCandidates, readSavedIdentity } from './sessionStore'
@@ -27,8 +27,10 @@ export interface CarpasContextValue {
   lastSyncedAt: string | null
   error: string | null
   offlineSimulation: boolean
-  openDemo(): Promise<void>
+  openDemo(role?: AccountRole): Promise<void>
   login(email: string, password: string, role: AccountRole): Promise<void>
+  registerAccount(input: RegistrationInput): Promise<RegistrationResult>
+  requestPasswordReset(email: string, role: AccountRole): Promise<{ message: string }>
   logout(): Promise<void>
   refresh(): Promise<void>
   loadCar(carId: string): Promise<void>
@@ -120,6 +122,10 @@ export function CarpasProvider({ children }: { children: ReactNode }) {
       if (!restored && identity.mode === 'demo') {
         restored = demoSnapshot()
         await store.writeSnapshot(restored)
+      }
+      if (restored && identity.mode === 'demo') {
+        const normalized = normalizeDemoSnapshot(restored)
+        if (normalized !== restored) { restored = normalized; await store.writeSnapshot(restored) }
       }
       if (restored) restored = await restoreHeroCache(restored, identity.scope)
       const savedDrafts = await store.readDrafts()
@@ -279,10 +285,42 @@ export function CarpasProvider({ children }: { children: ReactNode }) {
     } finally { controllers.current.delete(controller) }
   }
 
-  async function openDemo(): Promise<void> {
+  async function registerAccount(input: RegistrationInput): Promise<RegistrationResult> {
+    if (!connected()) throw new Error('Для регистрации требуется интернет.')
+    const generation = beginIdentityChange()
+    const controller = new AbortController()
+    controllers.current.add(controller)
+    try {
+      const result = await api.registerAccount(input, controller.signal)
+      assertCurrent(generation)
+      if (result.session && result.token) {
+        await enter(identityFor('live', result.session, result.token), generation, true)
+        if (current(generation)) void refresh()
+      }
+      return { ...(result.pendingVerification ? { pendingVerification: true } : {}), message: result.message }
+    } catch (caught) {
+      if (current(generation)) { setError(message(caught)); setSyncStatus('error') }
+      throw caught
+    } finally { controllers.current.delete(controller) }
+  }
+
+  async function requestPasswordReset(email: string, role: AccountRole): Promise<{ message: string }> {
+    if (!connected()) throw new Error('Для восстановления пароля требуется интернет.')
+    const generation = fence.current()
+    const controller = new AbortController()
+    controllers.current.add(controller)
+    try {
+      const result = await api.requestPasswordReset(email, role, controller.signal)
+      assertCurrent(generation)
+      return result
+    } finally { controllers.current.delete(controller) }
+  }
+
+  async function openDemo(role: AccountRole = 'owner'): Promise<void> {
     const generation = beginIdentityChange()
     try {
-      await enter(identityFor('demo', DEMO_SESSION, ''), generation, true)
+      const demoSession = role === 'owner' ? DEMO_SESSION : { ...DEMO_SESSION, role, name: 'Бережно', email: 'partner-demo@carpas.local' }
+      await enter(identityFor('demo', demoSession, ''), generation, true)
     } catch (caught) {
       if (current(generation)) { setReady(true); setError(message(caught)); setSyncStatus('error') }
       throw caught
@@ -435,7 +473,7 @@ export function CarpasProvider({ children }: { children: ReactNode }) {
     <CarpasContext.Provider value={{
       ready, session, mode, cars: snapshot.cars, eventsByCar: snapshot.eventsByCar,
       documentsByCar: snapshot.documentsByCar, drafts, syncStatus, lastSyncedAt: snapshot.lastSyncedAt,
-      error, offlineSimulation, openDemo, login, logout, refresh, loadCar, saveDraft, setOfflineSimulation,
+      error, offlineSimulation, openDemo, login, registerAccount, requestPasswordReset, logout, refresh, loadCar, saveDraft, setOfflineSimulation,
     }}>
       {children}
     </CarpasContext.Provider>
