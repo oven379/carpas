@@ -1,3 +1,34 @@
+import { RU_CAR_CATALOG } from './carCatalogRu.js'
+
+function normKey(s) {
+  return String(s || '').trim().toLowerCase()
+}
+
+const ruModelsByMakeKey = new Map(Object.entries(RU_CAR_CATALOG).map(([make, models]) => [normKey(make), models]))
+
+/** Уникальные непустые строки без учёта регистра (побеждает первое написание), по алфавиту. */
+export function uniqSorted(list) {
+  const byKey = new Map()
+  for (const raw of list) {
+    const v = String(raw || '').trim()
+    if (v && !byKey.has(normKey(v))) byKey.set(normKey(v), v)
+  }
+  return Array.from(byKey.values()).sort((a, b) => a.localeCompare(b, 'ru'))
+}
+
+/**
+ * Список марок: пакет + российский справочник + введённые пользователем.
+ * Написание из пакета приоритетнее (марка «BMW» не задвоится как «Bmw»).
+ */
+export function mergeMakes(packageLabels, customMakes = []) {
+  return uniqSorted([...(packageLabels || []), ...Object.keys(RU_CAR_CATALOG), ...(customMakes || [])])
+}
+
+/** Модели марки из российского справочника (без учёта регистра марки). */
+export function ruModelsForMake(make) {
+  return ruModelsByMakeKey.get(normKey(make)) || []
+}
+
 /** Служебный пункт mobile.de «Другое» — пользователь и так может ввести свою модель вручную. */
 const SKIP_LABELS = new Set(['andere'])
 

@@ -32,7 +32,7 @@ import {
   PHOTO_UPLOAD_EMPTY_THUMB_HINT,
 } from '../../lib/format.js'
 import carBrands from '@al-bani/car-brands/assets/brands.json'
-import { extractModelLabels } from '../../lib/carModels.js'
+import { extractModelLabels, mergeMakes, ruModelsForMake, uniqSorted } from '../../lib/carModels.js'
 import { createBlurFixRuFreeText } from '../../lib/fixQwertyLayoutToRussian.js'
 import {
   addCustomMake,
@@ -152,8 +152,7 @@ export default function CarEditPage({ mode }) {
     const labels = (Array.isArray(carBrands) ? carBrands : [])
       .map((x) => String(x?.label || '').trim())
       .filter(Boolean)
-    const merged = labels.concat(getCustomMakes())
-    return Array.from(new Set(merged)).sort((a, b) => a.localeCompare(b))
+    return mergeMakes(labels, getCustomMakes())
   }, [])
 
   const brandIdByMake = useMemo(() => {
@@ -267,7 +266,7 @@ export default function CarEditPage({ mode }) {
       const makeKey = norm(draft.make)
       const brandId = brandIdByMake.get(makeKey) || null
 
-      const customModels = getCustomModelsByMake(draft.make)
+      const customModels = uniqSorted([...ruModelsForMake(draft.make), ...getCustomModelsByMake(draft.make)])
       if (!brandId) {
         setModelOptions(customModels)
         return
@@ -283,7 +282,7 @@ export default function CarEditPage({ mode }) {
         const mod = await modelFiles[fileKey]()
         const data = mod?.default?.data
         const labels = extractModelLabels(data)
-        const uniq = Array.from(new Set(labels.concat(customModels))).sort((a, b) => a.localeCompare(b))
+        const uniq = uniqSorted(labels.concat(customModels))
         if (!cancelled) setModelOptions(uniq)
       } catch {
         if (!cancelled) setModelOptions(customModels)

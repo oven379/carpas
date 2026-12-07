@@ -32,3 +32,31 @@ test('BMW из пакета содержит модели серий', () => {
   assert.ok(!labels.includes('Andere'))
   assert.ok(!labels.some((l) => l.endsWith('(All)')))
 })
+
+test('в списке марок есть китайские и отечественные марки, без дублей с пакетом', async () => {
+  const { mergeMakes } = await import('./carModels.js')
+  const brands = require('@al-bani/car-brands/assets/brands.json').map((b) => b.label)
+  const makes = mergeMakes(brands, ['bmw', 'Моя марка'])
+  for (const m of ['Chery', 'Geely', 'Haval', 'Changan', 'Tank', 'УАЗ', 'ГАЗ', 'Москвич', 'BMW', 'Моя марка']) {
+    assert.ok(makes.includes(m), m)
+  }
+  const keys = makes.map((m) => m.toLowerCase())
+  assert.equal(new Set(keys).size, keys.length)
+  assert.ok(!makes.includes('bmw'))
+})
+
+test('российские модели находятся без учёта регистра марки', async () => {
+  const { ruModelsForMake } = await import('./carModels.js')
+  assert.ok(ruModelsForMake('hyundai').includes('Solaris'))
+  assert.ok(ruModelsForMake('HAVAL').includes('Jolion'))
+  assert.deepEqual(ruModelsForMake('Нет такой'), [])
+})
+
+test('справочник: у каждой марки есть модели и нет дублей', async () => {
+  const { RU_CAR_CATALOG } = await import('./carCatalogRu.js')
+  for (const [make, models] of Object.entries(RU_CAR_CATALOG)) {
+    assert.ok(models.length > 0, make)
+    const keys = models.map((m) => m.trim().toLowerCase())
+    assert.equal(new Set(keys).size, keys.length, make)
+  }
+})
