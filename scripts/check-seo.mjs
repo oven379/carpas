@@ -16,7 +16,7 @@ const read = (file) => {
 const sitemap = read('sitemap.xml')
 const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1])
 for (const route of ROUTES) {
-  const html = read(route === '/' ? 'index.html' : `${route.slice(1)}/index.html`)
+  const html = read(route === '/' ? 'index.html' : `${route.slice(1).replace(/\/$/, '')}/index.html`)
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1]
   const canonical = [...html.matchAll(/<link\b[^>]*rel="canonical"[^>]*>/g)]
   const expected = `${origin}${route}`

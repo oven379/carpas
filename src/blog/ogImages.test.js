@@ -18,6 +18,6 @@ test('каждая статья блога есть в scripts/routes.mjs (prere
   const { ROUTES } = await import(new URL('scripts/routes.mjs', root))
   const src = readFileSync(new URL('src/blog/posts.jsx', root), 'utf8')
   const slugs = [...src.matchAll(/\n\s*slug:\s*'([^']+)'/g)].map((m) => m[1])
-  const missing = slugs.filter((s) => !ROUTES.includes(`/blog/${s}`))
+  const missing = slugs.filter((s) => !ROUTES.includes(`/blog/${s}/`))
   assert.deepEqual(missing, [], `нет в scripts/routes.mjs: ${missing.join(', ')}`)
 })
