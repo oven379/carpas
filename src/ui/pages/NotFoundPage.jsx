@@ -27,7 +27,7 @@ export default function NotFoundPage() {
           <Link className="btn" data-variant="ghost" to="/business">
             Сервисам и бизнесу
           </Link>
-          <Link className="btn" data-variant="ghost" to="/blog">
+          <Link className="btn" data-variant="ghost" to="/blog/">
             Блог
           </Link>
         </div>

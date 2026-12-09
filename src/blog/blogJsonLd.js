@@ -2,7 +2,7 @@ import { absoluteUrl } from '../lib/siteOrigin.js'
 
 /** BlogPosting-разметка для статьи блога. */
 export function buildArticleJsonLd({ slug, title, description, datePublished, dateModified, ogImage }) {
-  const url = absoluteUrl(`/blog/${slug}`)
+  const url = absoluteUrl(`/blog/${slug}/`)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',

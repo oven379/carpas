@@ -51,7 +51,7 @@ const GEO_SOURCES = ['src/ui/pages/BusinessGeoPage.jsx', 'src/ui/pages/businessC
 function meta(route) {
   if (route === '/') return { changefreq: 'weekly', priority: '1.0' }
   if (route === '/owners' || route === '/business') return { changefreq: 'weekly', priority: '0.9' }
-  if (route === '/blog') return { changefreq: 'weekly', priority: '0.5' }
+  if (route === '/blog/') return { changefreq: 'weekly', priority: '0.5' }
   if (route.startsWith('/business/')) return { changefreq: 'monthly', priority: '0.7' }
   return { changefreq: 'monthly', priority: '0.6' }
 }
@@ -66,8 +66,8 @@ function main() {
 
   const urls = ROUTES.map((route) => {
     let lastmod = null
-    if (route.startsWith('/blog/')) lastmod = posts[route.slice('/blog/'.length)] || null
-    else if (route === '/blog') lastmod = newestPost
+    if (route === '/blog/') lastmod = newestPost
+    else if (route.startsWith('/blog/')) lastmod = posts[route.slice('/blog/'.length, -1)] || null
     else if (route.startsWith('/business/')) lastmod = gitDate(GEO_SOURCES)
     else if (PAGE_SOURCES[route]) lastmod = gitDate(PAGE_SOURCES[route])
     const { changefreq, priority } = meta(route)

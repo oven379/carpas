@@ -30,8 +30,8 @@ export default function BlogArticlePage() {
   const jsonLd = [
     buildBreadcrumbJsonLd([
       { name: 'Главная', path: '/' },
-      { name: 'Блог', path: '/blog' },
-      { name: post.title, path: `/blog/${post.slug}` },
+      { name: 'Блог', path: '/blog/' },
+      { name: post.title, path: `/blog/${post.slug}/` },
     ]),
     buildArticleJsonLd(post),
   ]
@@ -45,7 +45,7 @@ export default function BlogArticlePage() {
       <Seo
         title={`${post.seoTitle || post.title} — карпас`}
         description={post.description}
-        canonicalPath={`/blog/${post.slug}`}
+        canonicalPath={`/blog/${post.slug}/`}
         ogType="article"
         ogImage={post.ogImage || `/og/${post.slug}.jpg`}
         jsonLd={jsonLd}
@@ -56,7 +56,7 @@ export default function BlogArticlePage() {
         <div className="al-shell">
           <article className="blogArticle">
             <nav className="blogCrumbs" aria-label="Хлебные крошки">
-              <Link to="/">Главная</Link> · <Link to="/blog">Блог</Link>
+              <Link to="/">Главная</Link> · <Link to="/blog/">Блог</Link>
             </nav>
             <h1 className="blogArticle__title">{post.title}</h1>
             <p className="blogArticle__meta">
@@ -96,7 +96,7 @@ export default function BlogArticlePage() {
                   </p>
                   <div className="blogCta__row">
                     <Link
-                      to="/auth/owner"
+                      to={post.ownerRegistration ? "/auth/owner?register=1" : "/auth/owner"}
                       className="al-btnPrimarySolid"
                       onClick={() => reachGoal(GOALS.blogCtaOwner, { article: post.slug })}
                     >
@@ -125,7 +125,7 @@ export default function BlogArticlePage() {
               <div className="blogList">
                 {others.map((p) => (
                   <article className="blogCard" key={p.slug}>
-                    <Link to={`/blog/${p.slug}`} className="blogCard__link">
+                    <Link to={`/blog/${p.slug}/`} className="blogCard__link">
                       <img className="blogCard__cover" src={getBlogCover(p.slug).src} alt={getBlogCover(p.slug).alt} width="1200" height="675" loading="lazy" decoding="async" />
                       <h3 className="blogCard__title">{p.title}</h3>
                       <p className="blogCard__desc">{p.description}</p>
