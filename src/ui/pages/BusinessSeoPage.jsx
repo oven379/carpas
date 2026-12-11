@@ -10,7 +10,6 @@ import { AppDownload } from '../../about-landing/AppDownload.tsx'
 import crmPanelSrc from '../../assets/crm-panel-light.webp?url'
 import partnerLandingSrc from '../../assets/partner-landing-light.webp?url'
 import productOverviewSrc from '../../assets/product-overview-light.webp?url'
-import { businessCities } from './businessCities.js'
 import '../../about-landing/AboutLanding.css'
 
 // Структура и тексты страницы — docs/BUSINESS_PAGES.md.
@@ -306,20 +305,6 @@ export default function BusinessSeoPage() {
             </h2>
             <p className="al-sectionSub">О стоимости, подключении и доступе к записям.</p>
             <FaqAccordion items={faqItems} />
-          </FadeSection>
-
-          <FadeSection className="geoCities">
-            <h2 className="al-sectionTitle">
-              КарПас для бизнеса <b>по городам</b>
-            </h2>
-            <p className="al-sectionSub">Подключение онлайн — работаем по всей России.</p>
-            <div className="geoCities__list">
-              {businessCities.map((c) => (
-                <Link key={c.slug} to={`/business/${c.slug}`} className="geoCities__link">
-                  {c.name}
-                </Link>
-              ))}
-            </div>
           </FadeSection>
 
           <FadeSection className="al-final">

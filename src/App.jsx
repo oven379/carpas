@@ -79,11 +79,13 @@ function RouteFallback() {
 }
 
 /** Гостевой маркетинг на `/`, `/owners` и `/business` — без общей шапки приложения. */
-function guestMarketingSoloPath(pathname) {
+function guestMarketingSoloPath(rawPathname) {
+  // Адрес может прийти со слэшем на конце (/owners/): роутер его принимает, значит и здесь это та же страница.
+  const pathname = rawPathname.replace(/\/+$/, '') || '/'
   return (
     pathname === '/' ||
     pathname === '/owners' ||
-    pathname.replace(/\/$/, '') === '/partner/consultation' ||
+    pathname === '/partner/consultation' ||
     pathname === '/business' ||
     pathname.startsWith('/business/') ||
     pathname === '/blog' ||

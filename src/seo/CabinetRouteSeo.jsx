@@ -9,7 +9,7 @@ import { CABINET_META_DESCRIPTION } from './seoConstants.js'
  * и результат (noindex/index) зависит от порядка рендера, а не от намеренной настройки страницы.
  */
 export function CabinetRouteSeo() {
-  const { pathname } = useLocation()
+  const pathname = useLocation().pathname.replace(/\/+$/, '') || '/'
 
   if (
     pathname === '/' ||
