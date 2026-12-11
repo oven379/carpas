@@ -47,6 +47,8 @@
 
 - Актуальные: `README.md` (запуск), `DEPLOY.md`, `MOBILE_RELEASE.md`, `SEO_INTERNAL.md`, `backend/MEDIA_STORAGE.md`, `design-system/FIGMA.md`.
 - Пути владельца, сервиса и авто, состояния карточки и известные дыры в логике — `docs/FLOWS.md`. Обновлять при изменении привязки, заявок, ссылок или пробега.
+- Идея продукта и формулировки — `docs/CARPAS_IDEA.md`; структура и тексты страниц для бизнеса — `docs/BUSINESS_PAGES.md`.
+  Прочитать перед правкой любых текстов о КарПас; сами файлы не редактировать.
 - Журналы редизайна: `AUDIT.md`, `CHANGES.md`.
 - Контракт API — по коду: `backend/routes/api.php` и `src/api/client.js` (старые ТЗ и брифы удалены, есть в истории git).
 - Демо-данные для сидера — только `backend/database/seeders/demo-assets/`.

@@ -1,5 +1,4 @@
 import { Link, useParams } from 'react-router-dom'
-import { PartnerAuthLink } from '../about-landing/PartnerAuthLink.tsx'
 import { Seo } from '../seo/Seo.jsx'
 import { buildBreadcrumbJsonLd } from '../seo/marketingJsonLd.js'
 import { buildArticleJsonLd } from './blogJsonLd.js'
@@ -71,28 +70,29 @@ export default function BlogArticlePage() {
             <aside className="blogCta">
               {post.cta === 'business' ? (
                 <>
-                  <h2 className="blogCta__title">Подключите сервис к карпас</h2>
+                  <h2 className="blogCta__title">Ваш клиент уехал. Отношения с ним — нет.</h2>
                   <p className="blogCta__sub">
-                    Актуальные условия подключения и возможности CRM — в разделе для бизнеса.
+                    карпас помогает сохранять историю работ с фотографиями и поддерживать связь с клиентами после
+                    обслуживания. Покажем, как это выглядит на практике.
                   </p>
                   <div className="blogCta__row">
-                    <PartnerAuthLink
-                      to="/auth/partner/apply"
+                    <Link
+                      to="/partner/consultation"
                       className="al-btnPrimarySolid"
                       onClick={() => reachGoal(GOALS.blogCtaBusiness, { article: post.slug })}
                     >
-                      Подключить сервис
-                    </PartnerAuthLink>
+                      Записаться на демонстрацию
+                    </Link>
                     <Link to="/business" className="al-btnOutline">
-                      Подробнее о CRM
+                      Как работает карпас
                     </Link>
                   </div>
                 </>
               ) : (
                 <>
-                  <h2 className="blogCta__title">Заведите электронную сервисную книжку</h2>
+                  <h2 className="blogCta__title">Сохраните историю своего автомобиля</h2>
                   <p className="blogCta__sub">
-                    Начните бесплатно: добавьте свои автомобили и сохраняйте визиты, фото и документы в телефоне.
+                    карпас — цифровой бортовой журнал: обслуживание, фотографии, документы и важные события. Для владельцев бесплатно.
                   </p>
                   <div className="blogCta__row">
                     <Link

@@ -20,7 +20,6 @@ import OwnersPage from './ui/pages/OwnersPage.jsx'
 import ConsultationPage from './ui/pages/ConsultationPage.jsx'
 import BusinessSeoPage from './ui/pages/BusinessSeoPage.jsx'
 import BusinessGeoPage from './ui/pages/BusinessGeoPage.jsx'
-const PitchPage = lazyRetry(() => import('./ui/pages/PitchPage.jsx'))
 const BlogIndexPage = lazyRetry(() => import('./blog/BlogIndexPage.jsx'))
 const BlogArticlePage = lazyRetry(() => import('./blog/BlogArticlePage.jsx'))
 const NotificationsPage = lazyRetry(() => import('./ui/pages/NotificationsPage.jsx'))
@@ -79,7 +78,7 @@ function RouteFallback() {
   )
 }
 
-/** Гостевой маркетинг на `/`, `/owners`, `/business` и `/pitch` — без общей шапки приложения. */
+/** Гостевой маркетинг на `/`, `/owners` и `/business` — без общей шапки приложения. */
 function guestMarketingSoloPath(pathname) {
   return (
     pathname === '/' ||
@@ -87,7 +86,6 @@ function guestMarketingSoloPath(pathname) {
     pathname.replace(/\/$/, '') === '/partner/consultation' ||
     pathname === '/business' ||
     pathname.startsWith('/business/') ||
-    pathname === '/pitch' ||
     pathname === '/blog' ||
     pathname.startsWith('/blog/')
   )
@@ -250,7 +248,6 @@ export default function App() {
             <Route path="/partner/consultation" element={<ConsultationPage />} />
             <Route path="/business" element={<BusinessSeoPage />} />
             <Route path="/business/:city" element={<BusinessGeoPage />} />
-            <Route path="/pitch" element={<PitchPage />} />
             <Route path="/blog" element={<BlogIndexPage />} />
             <Route path="/blog/:slug" element={<BlogArticlePage />} />
             <Route path="/notifications" element={<NotificationsPage />} />

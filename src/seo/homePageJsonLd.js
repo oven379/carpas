@@ -11,7 +11,7 @@ export function buildHomePageJsonLd() {
     name: SITE_NAME,
     alternateName: SITE_ALTERNATE_NAME,
     description:
-      'Сервис истории обслуживания автомобилей в России для владельцев, детейлинга, тюнинга и СТО. Публичная ссылка на историю при продаже авто.',
+      'Цифровая история автомобиля, объединяющая владельца и сервисы, которые его обслуживают: детейлинг, СТО, автомойки и тюнинг-ателье.',
     sameAs: ['https://rutube.ru/channel/32016425/', 'https://dzen.ru/itteam379'],
   }
   if (absOk) {
@@ -37,7 +37,7 @@ export function buildHomePageJsonLd() {
     applicationCategory: 'AutoApplication',
     operatingSystem: 'iOS, Android, Web',
     description:
-      'Приложение для владельцев авто и CRM для детейлинга, СТО и автосервисов: история обслуживания, пробег, документы, фотографии и напоминания.',
+      'Цифровой бортовой журнал для владельца и CRM для детейлинга, СТО и автосервисов: история обслуживания, пробег, документы, фотографии и напоминания.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'RUB' },
   }
   if (absOk) app.url = homeUrl

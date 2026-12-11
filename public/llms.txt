@@ -1,33 +1,41 @@
-# Carpass (KarPas)
+# КарПас (карпас, Carpas, carpasss.ru)
 
-> Carpass is a Russian service for a car's digital service history: for car owners it is a personal garage in the phone (mileage, visits, documents, photos); for detailing centers, auto repair shops and car services it is a CRM with clients, visit history, photo reports and reminders. When selling a car, the owner shares a public link with the full history. Carpass works as a mobile app (iOS and Android), a web version and a mobile web version - owners and services can add visits and photos from any of them.
+> КарПас is a digital history of a car that connects its owner with the services that maintain it. For owners it is a digital logbook: service history, mileage, photos, documents and important events. For detailing centers, auto repair shops and other automotive businesses it is a tool for managing clients and cars, recording completed work with photos and staying in touch after the visit. Available in Russia as a mobile app (iOS and Android) and a website.
+
+Slogan: "Две стороны. Одна история автомобиля." (Two sides. One car history.)
+
+## Main idea
+
+A car's history is usually split between people and companies: photos stay on a technician's phone, work orders in a shop's software, mileage in the owner's notes. Most business software is built around one company. КарПас is built around the car, so the history stays useful to the owner when they change service providers.
 
 ## For car owners
 
-- [Car history in your phone (owners landing)](https://carpasss.ru/owners): a digital service book - store service visits, mileage, documents, photos and notes for each car; sign up at https://carpasss.ru/auth/owner
+- [КарПас for owners](https://carpasss.ru/owners): free; sign up at https://carpasss.ru/auth/owner
 
-### How to keep a car service history in Carpass
-1. Add the car to your garage (make, model, licence plate).
-2. After each visit create a record: what was done, the date, the mileage; attach photos and documents.
-3. You can log visits yourself - no connected shop is required. If your detailing shop or auto repair shop uses Carpass, its records and before/after photo reports are added to the same history automatically.
+### How it works
+1. Add the car to your garage (make, model, licence plate, VIN).
+2. After each visit create a record: what was done, the date and mileage; attach photos and documents.
+3. You can keep the history yourself - no connected shop is required. If your shop uses КарПас and is linked to your car, its records and photo reports appear in the same history.
 
-### Why keep a car service history
-- You always know what was done to the car and when (no need to remember the last oil change or which work was already done).
-- It increases trust in the seller at resale: the buyer sees how the car was maintained and is willing to pay more.
-- Records confirmed by detailing shops and auto repair shops cannot be forged, so they are trusted the most and raise the car's value.
-- When selling, share one public link and the buyer sees the full history.
+### What to know about access and trust
+- Owner records and service records are shown separately, so it is clear who added each record.
+- The owner sees service visits in their personal history.
+- A public link for a buyer shows only the owner's own records and the documents attached to them. Service visits are not included. The link becomes available after 6 saved owner visits or 3 months after the first record.
+- The history helps explain how the car was maintained. It does not guarantee the car's condition or a higher price.
+- КарПас does not check a car by VIN and does not provide accident, lien or legal reports.
 
-### Finding detailing shops and auto repair shops
-- Every connected service has a public page with its services, work photos and a "Call" button; it can be found by link, on social networks and on maps.
-- Services where the car was serviced appear in that car's history.
+## For business (detailing, auto repair shops, car washes, tuning studios, car importers)
 
-## For business (detailing, auto repair shops, car services)
+- [КарПас for business](https://carpasss.ru/business): client and car database, visit history, photo reports, next-contact reminders, booking requests and a public business page
+- Price: 3,000 RUB per month. Trial and connection terms are discussed at the demo.
+- Request a demo: https://carpasss.ru/partner/consultation
+- It can be used on its own or alongside an existing CRM. It does not replace inventory or accounting software.
 
-- [CRM for detailing and auto repair shops](https://carpasss.ru/business): clients, cars, visit history, before/after photo reports, push reminders; apply at https://carpasss.ru/auth/partner/apply
+## About
 
-## Overview
-
-- [About Carpass (home)](https://carpasss.ru/): a short product overview with links to the owner (/owners) and business (/business) sections
+- [Home](https://carpasss.ru/): product overview
+- [What is КарПас](https://carpasss.ru/blog/chto-takoe-carpas/): article in Russian
+- [Blog](https://carpasss.ru/blog/): buying and selling used cars, maintenance, service books by brand, car care
 
 ## Legal
 

@@ -4,7 +4,7 @@ import { CABINET_META_DESCRIPTION } from './seoConstants.js'
 
 /**
  * Мета по умолчанию для кабинета, авторизации и служебных маршрутов (noindex).
- * Публичные /, /owners, /business, /business/*, /blog, /blog/*, /pitch, /policy, /terms, /d/*, /share/*
+ * Публичные /, /owners, /business, /business/*, /blog, /blog/*, /policy, /terms, /d/*, /share/*
  * задают свой <Seo> на странице — их нужно исключать здесь, иначе одновременно монтируются два <Seo>
  * и результат (noindex/index) зависит от порядка рендера, а не от намеренной настройки страницы.
  */
@@ -15,7 +15,6 @@ export function CabinetRouteSeo() {
     pathname === '/' ||
     pathname === '/owners' ||
     pathname === '/business' ||
-    pathname === '/pitch' ||
     pathname === '/blog' ||
     pathname === '/policy' ||
     pathname === '/terms'

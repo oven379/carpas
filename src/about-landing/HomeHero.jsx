@@ -1,14 +1,13 @@
 import { Bell, FileText, Layers, ShieldCheck } from 'lucide-react'
 import { LandingAuthLink } from './LandingAuthLink.tsx'
-import avatarsSrc from '../assets/hero-users-avatars.webp'
 import heroSrc from '../assets/home-mountain-honda.webp'
 import heroMobileSrc from '../assets/home-mountain-honda-small.webp'
 
 const benefits = [
-  { icon: ShieldCheck, title: 'История автомобиля', text: 'Визиты, пробег и фото' },
-  { icon: Layers, title: 'Учёт обслуживания', text: 'ТО, ремонты и замена деталей' },
-  { icon: Bell, title: 'Напоминания', text: 'О предстоящем ТО' },
-  { icon: FileText, title: 'Документы под рукой', text: 'VIN, госномер и файлы' },
+  { icon: ShieldCheck, title: 'История автомобиля', text: 'Обслуживание, пробег и фото' },
+  { icon: Layers, title: 'Записи из разных мест', text: 'Ваши и подключённых сервисов' },
+  { icon: Bell, title: 'Напоминания', text: 'О масле, техосмотре и мойке' },
+  { icon: FileText, title: 'Документы', text: 'Чеки и заказ-наряды' },
 ]
 
 function HeroCallout({ title, text, position, href }) {
@@ -31,20 +30,12 @@ export function HomeHero() {
               <span className="homeHero__accent">в одном сервисе</span>
             </h1>
             <p className="homeHero__description">
-              Ведите историю, отслеживайте обслуживание и храните ключевые данные автомобиля.
+              КарПас — цифровая история автомобиля, объединяющая владельца и сервисы, которые его обслуживают.
             </p>
             <div className="homeHero__actions">
               <LandingAuthLink className="al-btnPrimarySolid">
                 Начать пользоваться
               </LandingAuthLink>
-              <p className="homeHero__platforms">
-                <span className="homeHero__avatars" aria-hidden="true">
-                  <img className="homeHero__avatar" src={avatarsSrc} alt="" width="44" height="44" />
-                  <img className="homeHero__avatar" src={avatarsSrc} alt="" width="44" height="44" />
-                  <img className="homeHero__avatar" src={avatarsSrc} alt="" width="44" height="44" />
-                </span>
-                <span><strong>7&#8239;345+</strong>{' '}<small>Пользователей</small></span>
-              </p>
             </div>
           </div>
 
