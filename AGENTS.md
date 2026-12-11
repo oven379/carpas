@@ -30,6 +30,7 @@
 - `npm test` — тесты фронта (`node --test`, только `src/**/*.test.js`).
 - `npm run lint` — ESLint.
 - `npm run build` — Vite + обязательный пререндер через Chrome + sitemap + SEO-проверка. Нужен Chrome (`CHROME_PATH`).
+- `npm run e2e` — сценарии в браузере (Playwright, локальный Docker API и Chrome); `npm run e2e:ui` — по шагам. Как писать — `e2e/README.md`.
 - `npm run verify` — lint + test + build, то же, что CI (`.github/workflows/ci.yml`).
 - `npm run test:backend` — тесты Laravel в Docker; в CI идут на SQLite в памяти.
 

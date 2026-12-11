@@ -313,7 +313,7 @@ class OwnerCarController extends Controller
         );
 
         // Карточка уходит в личный гараж, но сервис, который её завёл, остаётся с ней связан.
-        CarGarageMerge::linkCabinets($car, [$car->detailing_id]);
+        CarGarageMerge::rememberHomeCabinet($car, $car->detailing_id);
         $car->owner_id = $owner->id;
         $car->detailing_id = null;
         $car->pending_owner_email = null;

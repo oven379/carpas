@@ -2,6 +2,7 @@
 
 namespace App\Application\Cars;
 
+use App\Http\Support\CarGarageMerge;
 use App\Http\Support\MediaStorage;
 use App\Http\Support\PendingOwnerPool;
 use App\Models\Car;
@@ -37,6 +38,7 @@ final class RemoveCarFromOwnerGarage
 
             $files = self::deletePrivateData($owner, $locked);
             $locked->owner_id = null;
+            $locked->detailing_id ??= CarGarageMerge::formerHomeId($locked);
             $locked->pending_owner_email = null;
             $locked->save();
 

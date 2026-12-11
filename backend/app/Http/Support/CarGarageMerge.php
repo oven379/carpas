@@ -85,6 +85,19 @@ final class CarGarageMerge
         }
     }
 
+    /** Запомнить домашний сервис карточки: если владелец уберёт авто, она вернётся к нему с контактами клиента. */
+    public static function rememberHomeCabinet(Car $car, ?int $detailingId): void
+    {
+        if ($detailingId) {
+            $car->detailingsWithCabinetLink()->syncWithoutDetaching([$detailingId => ['was_home' => true]]);
+        }
+    }
+
+    public static function formerHomeId(Car $car): ?int
+    {
+        return $car->detailingsWithCabinetLink()->wherePivot('was_home', true)->value('detailings.id');
+    }
+
     /**
      * Карточка-донор удаляется: сохраняем связь с её сервисами и контакты клиента.
      * Контакты переносим только целиком, чтобы не смешать данные двух людей.
@@ -106,6 +119,11 @@ final class CarGarageMerge
             $into->{$f} = (string) $from->{$f};
         }
         $into->save();
+
+        // Контакты принадлежат одному сервису — только он и вернёт себе карточку.
+        if (trim($into->client_name.$into->client_phone.$into->client_email) !== '') {
+            self::rememberHomeCabinet($into, $from->detailing_id ?? self::formerHomeId($from));
+        }
     }
 
     private static function fillEmptyScalars(Car $into, Car $from): void

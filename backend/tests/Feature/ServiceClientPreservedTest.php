@@ -90,8 +90,30 @@ class ServiceClientPreservedTest extends FeatureTestCase
         $this->deleteJson('/api/owners/cars/'.$car->id)->assertOk();
 
         Sanctum::actingAs($studio);
-        $this->getJson('/api/detailings/crm/clients')->assertOk()->assertJsonPath('items.0.id', (string) $car->id);
+        $this->getJson('/api/detailings/crm/clients')->assertOk()->assertJsonPath('items.0.id', (string) $car->id)
+            ->assertJsonPath('items.0.client.name', 'Иван')
+            ->assertJsonPath('items.0.client.phone', '+79990001122');
         $this->assertDatabaseHas('cars', ['id' => $car->id, 'client_phone' => '+79990001122']);
+    }
+
+    public function test_other_linked_service_does_not_get_client_contacts(): void
+    {
+        $home = $this->detailing();
+        $other = $this->detailing();
+        $car = $this->serviceCar($home);
+        $car->detailingsWithCabinetLink()->attach($other->id);
+
+        Sanctum::actingAs($this->owner());
+        $this->postJson('/api/owners/cars/attach-existing', ['carId' => $car->id])->assertOk();
+        $this->deleteJson('/api/owners/cars/'.$car->id)->assertOk();
+
+        $this->assertDatabaseHas('cars', ['id' => $car->id, 'detailing_id' => $home->id]);
+        Sanctum::actingAs($other);
+        $this->getJson('/api/detailings/crm/clients')
+            ->assertOk()
+            ->assertJsonPath('items.0.id', (string) $car->id)
+            ->assertJsonPath('items.0.client.name', '')
+            ->assertJsonPath('items.0.client.phone', '');
     }
 
     public function test_owner_delete_removes_purely_personal_car(): void
