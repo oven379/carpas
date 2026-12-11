@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Application\Crm\BackfillServiceClients;
 use App\Http\Support\MediaStorage;
 use App\Models\AppNotification;
 use App\Models\Car;
@@ -339,6 +340,9 @@ class DemoCrmOwnersSeeder extends Seeder
         if ($this->command) {
             $this->command->info('CRM-демо готово: owner1@demo.car … owner15@demo.car, пароль 1111.');
         }
+
+        // Клиенты CRM живут отдельно от авто — собрать их из демо-карточек.
+        (new BackfillServiceClients)->run();
     }
 
     private function storeDemoAsset(string $sourcePath, string $targetPath): ?string

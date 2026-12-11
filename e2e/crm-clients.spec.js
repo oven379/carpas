@@ -33,13 +33,14 @@ test('владелец удалил авто — визит и клиент ос
 
   const service = await openAs('service')
   await service.goto('/detailing/clients')
+  await expect(clientRow(service, accounts.client.name)).toContainText('Раньше: BMW X5')
   await expect(clientRow(service, accounts.client.name)).toContainText('Полировка кузова')
   await service.goto(`/car/${serviceCar.id}/history`)
   await expect(service.getByText('Полировка кузова').first()).toBeVisible()
   await expect(service.getByText('Моя личная запись')).toHaveCount(0)
 })
 
-test('клиент без визитов возвращается в CRM после удаления авто владельцем', async ({ openAs, accounts, serviceCar }) => {
+test('клиент без визитов остаётся в CRM после удаления авто владельцем', async ({ openAs, accounts, serviceCar }) => {
   const owner = await openAs('client')
   await attachCarByVin(owner, serviceCar.vin)
   await deleteCar(owner, serviceCar.id)
@@ -79,25 +80,69 @@ test('сервису при удалении авто не обещают сох
   expect(message).not.toContain('останутся в истории')
 })
 
-/** Известные дыры: test.fail ждёт падения и стоит прямо перед проверкой,
- * чтобы сбой подготовки не сошёл за дыру. Когда дыру исправят, тест «покраснеет» — уберите test.fail. */
-test.describe('этап 2', () => {
-  test('клиент без визитов виден в CRM, пока авто у владельца', async ({ openAs, accounts, serviceCar }) => {
-    await attachCarByVin(await openAs('client'), serviceCar.vin)
-    const service = await openAs('service')
-    await service.goto('/detailing/clients')
-    test.fail()
-    await expect(clientRow(service, accounts.client.name)).toBeVisible()
-  })
+test('клиент без визитов виден, пока авто у владельца, а доступ можно запросить', async ({ openAs, accounts, serviceCar }) => {
+  await attachCarByVin(await openAs('client'), serviceCar.vin)
+  const service = await openAs('service')
+  await service.goto('/detailing/clients')
+  await expect(clientRow(service, accounts.client.name)).toContainText('BMW X5')
+  await service.getByRole('button', { name: 'Запросить доступ к авто' }).click()
+  await service.getByRole('button', { name: 'Проверить VIN и продолжить' }).click()
+  await service.getByRole('button', { name: 'Запросить добавление' }).click()
+  await expect(service.getByRole('status')).toContainText('Запрос отправлен')
+})
 
-  test('заметка о клиенте видна после того, как он завёл аккаунт', async ({ openAs, accounts, serviceCar }) => {
-    await addVisit(accounts.service, serviceCar)
-    await api(accounts.service, 'PATCH', `detailings/crm/clients/${serviceCar.id}/note`, { note: 'Звонить после 18:00', discountPercent: 10 })
-    await attachCarByVin(await openAs('client'), serviceCar.vin)
-    const service = await openAs('service')
-    await service.goto('/detailing/clients')
-    await expect(clientRow(service, accounts.client.name)).toBeVisible()
-    test.fail()
-    await expect(service.getByText('Звонить после 18:00')).toBeVisible()
-  })
+test('заметка и скидка остаются после того, как клиент завёл аккаунт', async ({ openAs, accounts, serviceCar }) => {
+  await addVisit(accounts.service, serviceCar)
+  const service = await openAs('service')
+  await service.goto('/detailing/clients')
+  await service.getByRole('button', { name: 'Добавить', exact: true }).click()
+  await service.getByLabel('Скидка в процентах').fill('10')
+  await service.getByLabel('Заметка о клиенте').fill('Звонить после 18:00')
+  await service.getByRole('button', { name: 'Сохранить' }).click()
+  await expect(service.getByRole('button', { name: 'Изменить' })).toBeVisible()
+
+  await attachCarByVin(await openAs('client'), serviceCar.vin)
+  await service.reload()
+  await expect(clientRow(service, accounts.client.name)).toBeVisible()
+  await expect(service.getByText('Звонить после 18:00')).toBeVisible()
+  await expect(service.getByText('−10%')).toBeVisible()
+})
+
+test('авто завёл другой человек — клиент прежний, чужих контактов сервис не видит', async ({ openAs, accounts, serviceCar }) => {
+  await addVisit(accounts.service, serviceCar)
+  await attachCarByVin(await openAs('buyer'), serviceCar.vin)
+
+  const service = await openAs('service')
+  for (const path of ['/detailing/clients', `/car/${serviceCar.id}`]) {
+    await service.goto(path)
+    await expect(service.getByText(accounts.client.name).first()).toBeVisible()
+    const html = await service.content()
+    expect(html).not.toContain(accounts.buyer.email)
+    expect(html).not.toContain(accounts.buyer.name)
+  }
+})
+
+test('клиенту без авто можно добавить новое или удалить его', async ({ openAs, accounts, serviceCar }) => {
+  const service = await openAs('service')
+  await deleteCar(service, serviceCar.id)
+  await service.goto('/detailing/clients')
+  await expect(clientRow(service, accounts.client.name)).toContainText('Раньше: BMW X5')
+
+  await service.getByRole('button', { name: 'Добавить авто', exact: true }).click()
+  await service.getByLabel('VIN', { exact: true }).fill(randomVin())
+  await service.getByRole('button', { name: 'Проверить VIN и продолжить' }).click()
+  await expect(service.getByLabel('Имя', { exact: true })).toHaveValue(accounts.client.name)
+  await service.getByLabel('Марка', { exact: true }).fill('Kia')
+  await service.getByLabel('Модель', { exact: true }).fill('K5')
+  await service.getByRole('checkbox').check()
+  await service.getByRole('button', { name: 'Добавить автомобиль' }).click()
+  await expect(service).toHaveURL(/\/car\/\d+/)
+  await service.goto('/detailing/clients')
+  await expect(clientRow(service, accounts.client.name)).toHaveCount(1)
+  await expect(clientRow(service, accounts.client.name)).toContainText('Kia K5')
+
+  service.once('dialog', (dialog) => void dialog.accept())
+  await service.getByRole('button', { name: 'Удалить клиента' }).click()
+  await expect(clientRow(service, accounts.client.name)).toHaveCount(0)
+  await expect(clientRow(service, 'Kia K5')).toContainText('Контакт не указан')
 })

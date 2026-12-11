@@ -27,7 +27,7 @@ class ServiceClientPreservedTest extends FeatureTestCase
 
     private function serviceCar(Detailing $studio): Car
     {
-        return Car::query()->create([
+        $car = Car::query()->create([
             'detailing_id' => $studio->id,
             'vin' => self::VIN,
             'make' => 'BMW',
@@ -37,6 +37,9 @@ class ServiceClientPreservedTest extends FeatureTestCase
             'client_phone' => '+79990001122',
             'client_email' => 'ivan@example.test',
         ]);
+        $this->linkClients();
+
+        return $car;
     }
 
     private function event(Car $car, array $attributes): CarEvent

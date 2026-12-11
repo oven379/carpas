@@ -2,21 +2,19 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Application\Crm\ServiceClientList;
+use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
-use App\Http\Support\ApiResources;
 use App\Http\Support\DetailingCarAccess;
 use App\Models\Car;
-use App\Models\CarDoc;
-use App\Models\CarEvent;
-use App\Models\DevicePushToken;
 use App\Models\Detailing;
-use App\Models\DetailingClientNote;
-use App\Models\ServiceBookingRequest;
+use App\Models\DetailingClient;
+use App\Models\DevicePushToken;
 use App\Services\FcmV1Client;
 use App\Services\InternalNotificationService;
 use App\Services\PushSettings;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class DetailingCrmController extends Controller
@@ -27,218 +25,76 @@ class DetailingCrmController extends Controller
         private readonly InternalNotificationService $notifications,
     ) {}
 
-    public function clients(Request $request)
+    public function clients(Request $request, ServiceClientList $list)
     {
         /** @var Detailing $d */
         $d = $request->user();
 
-        $cars = DetailingCarAccess::cabinetCarsQuery($d)
-            ->with(['owner', 'detailing'])
-            ->withCount([
-                'events as service_visits_count' => fn ($q) => $q
-                    ->where('detailing_id', $d->id)
-                    ->where('source', 'service'),
-                'docs as docs_count',
-            ])
-            ->orderByDesc('updated_at')
-            ->get();
-        $cars->loadMax(['events as finalized_mileage_max' => fn ($q) => $q->where('is_draft', false)], 'mileage_km');
-
-        $ids = $cars->modelKeys();
-
-        $lastEvents = CarEvent::query()
-            ->where('detailing_id', $d->id)
-            ->where('source', 'service')
-            ->whereIn('car_id', $ids)
-            ->orderByDesc('at')
-            ->orderByDesc('created_at')
-            ->get()
-            ->groupBy('car_id')
-            ->map(fn ($group) => $group->first());
-
-        $docsByEvent = CarDoc::query()
-            ->whereIn('event_id', $lastEvents->pluck('id')->filter()->values())
-            ->whereNotNull('url')
-            ->where('url', '!=', '')
-            ->orderByDesc('created_at')
-            ->get()
-            ->groupBy('event_id');
-
-        $bookingRequests = ServiceBookingRequest::query()
-            ->with(['owner', 'car', 'event'])
-            ->where('detailing_id', $d->id)
-            ->whereIn('car_id', $ids)
-            ->whereIn('status', [ServiceBookingRequest::STATUS_NEW, ServiceBookingRequest::STATUS_IN_WORK])
-            ->orderByDesc('created_at')
-            ->get()
-            ->groupBy('car_id');
-
-        $noteKeys = $cars
-            ->map(fn (Car $car) => self::clientNoteKey($car))
-            ->filter()
-            ->unique()
-            ->values();
-        $clientNotes = DetailingClientNote::query()
-            ->where('detailing_id', $d->id)
-            ->whereIn('client_key', $noteKeys)
-            ->get()
-            ->keyBy('client_key');
-
-        $rows = $cars->map(function (Car $car) use ($d, $lastEvents, $docsByEvent, $bookingRequests, $clientNotes) {
-            $last = $lastEvents->get($car->id);
-            $clientNoteKey = self::clientNoteKey($car);
-            $clientNote = $clientNoteKey ? $clientNotes->get($clientNoteKey) : null;
-            $requests = $bookingRequests
-                ->get($car->id, collect())
-                ->map(fn (ServiceBookingRequest $request) => ServiceBookingRequestController::resource($request))
-                ->values()
-                ->all();
-            $lastAt = $last?->at ? Carbon::parse($last->at) : ($last?->created_at ? Carbon::parse($last->created_at) : null);
-            $nextAt = $last?->next_contact_at
-                ? Carbon::parse($last->next_contact_at)
-                : null;
-            $daysUntilNext = $nextAt ? now()->startOfDay()->diffInDays($nextAt->copy()->startOfDay(), false) : null;
-            $needsReminder = $daysUntilNext !== null && $daysUntilNext <= 5;
-            $isNew = (int) ($car->service_visits_count ?? 0) === 0;
-            $canViewContacts = DetailingCarAccess::detailingOwnsCarRow($d, $car) || ! $isNew;
-
-            return [
-                'id' => (string) $car->id,
-                'car' => ApiResources::carForDetailing($car, $canViewContacts),
-                'client' => [
-                    'name' => $canViewContacts ? trim((string) ($car->client_name ?: $car->owner?->name ?: '')) : '',
-                    'phone' => $canViewContacts ? trim((string) ($car->client_phone ?: $car->owner?->phone ?: $car->owner_phone ?: '')) : '',
-                    'email' => $canViewContacts ? trim((string) ($car->client_email ?: $car->owner?->email ?: '')) : '',
-                    'note' => trim((string) ($clientNote?->note ?? '')),
-                    'discountPercent' => $clientNote?->discount_percent !== null ? (int) $clientNote->discount_percent : null,
-                    'isRegisteredOwner' => $car->owner_id !== null,
-                    'garageSlug' => trim((string) ($car->owner?->garage_slug ?? '')),
-                ],
-                'lastVisit' => $last ? [
-                    'id' => (string) $last->id,
-                    'title' => trim((string) ($last->title ?: 'Визит')),
-                    'at' => optional($lastAt)->toISOString(),
-                    'mileageKm' => $last->mileage_km,
-                    'internalNote' => $last->internal_note ?? '',
-                    'nextContactAt' => optional($last->next_contact_at)->toISOString(),
-                    'services' => array_values(array_filter(array_merge(
-                        is_array($last->services) ? $last->services : [],
-                        is_array($last->maintenance_services) ? $last->maintenance_services : [],
-                    ))),
-                    'photos' => $docsByEvent
-                        ->get($last->id, collect())
-                        ->take(8)
-                        ->map(fn (CarDoc $doc) => ApiResources::doc($doc))
-                        ->values()
-                        ->all(),
-                ] : null,
-                'nextReminder' => $nextAt ? [
-                    'at' => $nextAt->toISOString(),
-                    'daysLeft' => $daysUntilNext,
-                    'label' => $needsReminder ? 'Пора напомнить' : 'Запланировано',
-                    'recommendedAction' => $needsReminder
-                        ? 'Отправить клиенту напоминание о повторном уходе'
-                        : 'Контроль состояния после визита',
-                ] : null,
-                'stats' => [
-                    'visitsCount' => (int) ($car->service_visits_count ?? 0),
-                    'docsCount' => $canViewContacts ? (int) ($car->docs_count ?? 0) : 0,
-                ],
-                'bookingRequests' => $requests,
-                'bookingRequestsCount' => count($requests),
-                'latestBookingRequest' => $requests[0] ?? null,
-                'flags' => [
-                    'needsReminder' => $needsReminder,
-                    'isNew' => $isNew,
-                    'hasVisits' => (int) ($car->service_visits_count ?? 0) > 0,
-                    'vip' => false,
-                ],
-                'updatedAt' => optional($car->updated_at)->toISOString(),
-            ];
-        })
-            ->sort(function (array $a, array $b) {
-                $aVisit = ! empty($a['lastVisit']['at']);
-                $bVisit = ! empty($b['lastVisit']['at']);
-                if ($aVisit !== $bVisit) {
-                    return $aVisit ? -1 : 1;
-                }
-
-                $aTime = (string) ($a['lastVisit']['at'] ?? $a['updatedAt'] ?? '');
-                $bTime = (string) ($b['lastVisit']['at'] ?? $b['updatedAt'] ?? '');
-
-                return strcmp($bTime, $aTime);
-            })
-            ->values();
-
-        return response()->json([
-            'items' => $rows,
-            'stats' => [
-                'clients' => $rows->map(fn ($row) => mb_strtolower($row['client']['email'] ?: $row['client']['phone'] ?: $row['id']))->unique()->count(),
-                'cars' => $rows->count(),
-                'visitsThisMonth' => CarEvent::query()
-                    ->where('detailing_id', $d->id)
-                    ->where('source', 'service')
-                    ->where('at', '>=', now()->startOfMonth())
-                    ->count(),
-                'remindersDue' => $rows->filter(fn ($row) => $row['flags']['needsReminder'])->count(),
-                'withVisits' => $rows->filter(fn ($row) => $row['flags']['hasVisits'])->count(),
-            ],
-        ]);
+        return response()->json($list->build($d));
     }
 
+    /** Заметка из строки авто, у которого ещё нет клиента: создаём клиента без контактов. */
     public function updateClientNote(Request $request, $carId)
     {
         /** @var Detailing $d */
         $d = $request->user();
-        $car = DetailingCarAccess::findCarForDetailingOrFail($d, (int) $carId);
+        $client = ServiceClients::currentLink($d->id, (int) $carId)?->client;
+        if (! $client) {
+            $car = DetailingCarAccess::cabinetCarsQuery($d)->findOrFail((int) $carId);
+        }
+        $data = $this->validateNote($request);
 
-        $data = $request->validate([
+        return $this->saveNote($client ?? ServiceClients::forCar($d, $car), $data);
+    }
+
+    public function updateClient(Request $request, $clientId)
+    {
+        return $this->saveNote($this->findClient($request, $clientId), $this->validateNote($request));
+    }
+
+    /** Удаляет контакты, заметку и связи с авто. Визиты остаются в истории авто без клиента. */
+    public function destroyClient(Request $request, $clientId)
+    {
+        $client = $this->findClient($request, $clientId);
+
+        DB::transaction(static function () use ($client) {
+            // Старые поля авто ещё читает поиск дублей — в них контакты удалённого клиента тоже не нужны.
+            Car::query()
+                ->where('detailing_id', $client->detailing_id)
+                ->whereIn('id', $client->cars()->whereNotNull('car_id')->select('car_id'))
+                ->update(['client_name' => '', 'client_phone' => '', 'client_email' => '']);
+            $client->delete();
+        });
+
+        return response()->json(['ok' => true]);
+    }
+
+    private function findClient(Request $request, $clientId): DetailingClient
+    {
+        return DetailingClient::query()->where('detailing_id', $request->user()->id)->findOrFail((int) $clientId);
+    }
+
+    private function validateNote(Request $request): array
+    {
+        return $request->validate([
             'note' => ['nullable', 'string', 'max:1000'],
             'discountPercent' => ['nullable', 'integer', 'min:0', 'max:100'],
         ]);
-
-        $key = self::clientNoteKey($car);
-        $noteText = trim((string) ($data['note'] ?? ''));
-
-        $values = [
-            'owner_id' => $car->owner_id,
-            'note' => $noteText,
-        ];
-        if (array_key_exists('discountPercent', $data)) {
-            $values['discount_percent'] = $data['discountPercent'] !== null ? (int) $data['discountPercent'] : null;
-        }
-
-        $note = DetailingClientNote::query()->updateOrCreate(
-            [
-                'detailing_id' => $d->id,
-                'client_key' => $key,
-            ],
-            $values,
-        );
-
-        return response()->json([
-            'clientNote' => trim((string) $note->note),
-            'discountPercent' => $note->discount_percent !== null ? (int) $note->discount_percent : null,
-        ]);
     }
 
-    private static function clientNoteKey(Car $car): string
+    private function saveNote(DetailingClient $client, array $data)
     {
-        if ($car->owner_id) {
-            return 'owner:'.(string) $car->owner_id;
+        $client->note = trim((string) ($data['note'] ?? ''));
+        if (array_key_exists('discountPercent', $data)) {
+            $client->discount_percent = $data['discountPercent'];
         }
+        $client->save();
 
-        $email = mb_strtolower(trim((string) $car->client_email));
-        if ($email !== '') {
-            return 'email:'.$email;
-        }
-
-        $phone = preg_replace('/\D+/', '', (string) ($car->client_phone ?: $car->owner_phone));
-        if ($phone !== '') {
-            return 'phone:'.$phone;
-        }
-
-        return 'car:'.(string) $car->id;
+        return response()->json([
+            'clientId' => (string) $client->id,
+            'clientNote' => $client->note,
+            'discountPercent' => $client->discount_percent,
+        ]);
     }
 
     public function sendOwnerPush(Request $request, $carId)

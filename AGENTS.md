@@ -48,7 +48,8 @@
 
 - Актуальные: `README.md` (запуск), `DEPLOY.md`, `MOBILE_RELEASE.md`, `SEO_INTERNAL.md`, `backend/MEDIA_STORAGE.md`, `design-system/FIGMA.md`.
 - Пути владельца, сервиса и авто, состояния карточки и известные дыры в логике — `docs/FLOWS.md`. Обновлять при изменении привязки, заявок, ссылок или пробега.
-- Клиенты CRM отдельно от авто (согласованное решение, сделан этап 1 из 4) — `docs/CRM_CLIENTS.md`.
+- Клиенты CRM отдельно от авто (сделаны этапы 1–2 из 4) — `docs/CRM_CLIENTS.md`. Связь клиента с авто менять только через
+  `backend/app/Application/Crm/ServiceClients.php`; поля `cars.client_*` устаревшие.
 - Идея продукта и формулировки — `docs/CARPAS_IDEA.md`; структура и тексты страниц для бизнеса — `docs/BUSINESS_PAGES.md`.
   Прочитать перед правкой любых текстов о КарПас; сами файлы не редактировать.
 - Журналы редизайна: `AUDIT.md`, `CHANGES.md`.

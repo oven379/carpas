@@ -13,6 +13,7 @@ class CarEvent extends Model
 
     protected $fillable = [
         'detailing_id',
+        'detailing_client_id',
         'service_partner_name',
         'service_partner_logo',
         'car_id',
@@ -56,6 +57,11 @@ class CarEvent extends Model
     public function detailing(): BelongsTo
     {
         return $this->belongsTo(Detailing::class, 'detailing_id');
+    }
+
+    public function detailingClient(): BelongsTo
+    {
+        return $this->belongsTo(DetailingClient::class, 'detailing_client_id');
     }
 
     public function docs(): HasMany

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Application\Cars\RemoveCarFromOwnerGarage;
+use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ApiResources;
 use App\Http\Support\CarGarageMerge;
@@ -142,6 +143,7 @@ class OwnerCarController extends Controller
         }
 
         CarGarageMerge::mergeOrphanStudioCarsByVinIntoOwnerCar($car->fresh());
+        ServiceClients::syncCarOwner($car, $owner);
 
         $carLabel = trim("{$car->make} {$car->model}") ?: 'Авто';
         app(TelegramNotifier::class)->send(
@@ -245,6 +247,7 @@ class OwnerCarController extends Controller
         $car->save();
 
         CarGarageMerge::mergeOrphanStudioCarsByVinIntoOwnerCar($car->fresh());
+        ServiceClients::syncCarOwner($car, $owner);
 
         return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
     }
@@ -321,6 +324,7 @@ class OwnerCarController extends Controller
 
         CarGarageMerge::mergeOrphanStudioCarsByVinIntoOwnerCar($car->fresh());
         CarGarageMerge::mergeOwnerPersonalDuplicatesIntoCar($car->fresh(), $owner);
+        ServiceClients::syncCarOwner($car, $owner);
 
         return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
     }
@@ -334,6 +338,7 @@ class OwnerCarController extends Controller
         $owner = $request->user();
         $car = Car::query()->where('owner_id', $owner->id)->findOrFail($id);
 
+        ServiceClients::releaseOwner($car, (int) $owner->id);
         $car->owner_id = null;
         $car->pending_owner_email = null;
         $car->save();

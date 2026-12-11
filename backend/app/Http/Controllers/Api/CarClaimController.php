@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ApiResources;
 use App\Http\Support\CarGarageMerge;
@@ -134,6 +135,7 @@ class CarClaimController extends Controller
             $owner = Owner::query()->find($claim->owner_id);
             if ($owner) {
                 CarGarageMerge::mergeOwnerPersonalDuplicatesIntoCar($car, $owner);
+                ServiceClients::connectOwner((int) $d->id, $car, $owner);
             }
 
             $carLabel = trim("{$car->make} {$car->model}") ?: 'Авто';
@@ -179,6 +181,7 @@ class CarClaimController extends Controller
             }
             $car->detailing_id = $claim->detailing_id;
             $car->save();
+            ServiceClients::connectOwner((int) $claim->detailing_id, $car, $owner);
         }
 
         $claim->load('owner');

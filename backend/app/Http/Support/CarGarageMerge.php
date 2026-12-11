@@ -2,6 +2,7 @@
 
 namespace App\Http\Support;
 
+use App\Application\Crm\ServiceClients;
 use App\Models\Car;
 use App\Models\CarDoc;
 use App\Models\CarEvent;
@@ -104,6 +105,7 @@ final class CarGarageMerge
      */
     private static function keepServiceClient(Car $into, Car $from): void
     {
+        ServiceClients::moveCar($from, $into);
         self::linkCabinets($into, [
             $from->detailing_id,
             ...$from->detailingsWithCabinetLink()->pluck('detailings.id')->all(),

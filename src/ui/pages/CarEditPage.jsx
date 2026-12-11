@@ -54,6 +54,16 @@ import { useAsyncActionLock } from '../useAsyncActionLock.js'
 import { getPathAfterCarRemovedFromScope } from '../navAfterCarRemoved.js'
 import { resolveEffectiveMileageKm, resolveMinMileageKmForVisitForm } from '../../lib/carMileage.js'
 
+/** Контакты клиента из ссылки «Добавить авто» в CRM. */
+function clientContactsFromQuery(sp) {
+  const get = (key) => String(sp.get(key) || '').trim()
+  return {
+    clientName: get('clientName'),
+    clientPhone: get('clientPhone') ? formatPhoneRuInput(get('clientPhone')) : '',
+    clientEmail: get('clientEmail'),
+  }
+}
+
 function emptyDraft() {
   return {
     vin: '',
@@ -243,16 +253,13 @@ export default function CarEditPage({ mode }) {
     if (who !== 'owner') {
       const plate = String(sp.get('plate') || '').trim()
       const plateRegion = String(sp.get('plateRegion') || '').trim()
-      const clientPhone = String(sp.get('clientPhone') || '').trim()
-      const clientEmail = String(sp.get('clientEmail') || '').trim()
       if (plate) {
         const parsed = parsePlateFull(plate)
         base.plate = normPlateBaseUi(parsed.plate)
         base.plateRegion = parsed.plateRegion
       }
       if (plateRegion) base.plateRegion = normPlateRegion(plateRegion)
-      if (clientPhone) base.clientPhone = formatPhoneRuInput(clientPhone)
-      if (clientEmail) base.clientEmail = clientEmail
+      Object.assign(base, clientContactsFromQuery(sp))
     }
     setDraft(base)
     setCarLegalConsent(false)
@@ -409,7 +416,7 @@ export default function CarEditPage({ mode }) {
         || matches.find((car) => car.canAddToDetailing)
         || matches[0]
       if (!match && checkedDetailingVinRef.current !== vin) {
-        setDraft({ ...emptyDraft(), vin })
+        setDraft({ ...emptyDraft(), vin, ...clientContactsFromQuery(sp) })
         setCarLegalConsent(false)
       }
       checkedDetailingVinRef.current = vin

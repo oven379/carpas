@@ -28,11 +28,31 @@ const MONTH_IN_PREPOSITIONAL = ['январе', 'феврале', 'марте', 
 
 function carTitle(row) {
   const c = row?.car || {}
-  return [c.make, c.model].filter(Boolean).join(' ').trim() || 'Автомобиль'
+  const name = [c.make, c.model].filter(Boolean).join(' ').trim()
+  if (row?.isFormerCar) return name ? `Раньше: ${name}` : 'Без авто'
+  return name || 'Автомобиль'
 }
 
 function clientName(row) {
   return String(row?.client?.name || row?.client?.email || row?.client?.phone || 'Клиент').trim()
+}
+
+/** Главная кнопка профиля: что сервис может сделать с этим клиентом сейчас. */
+function clientAction(row, from) {
+  const q = new URLSearchParams({ from })
+  if (row.isFormerCar) {
+    const { name, phone, email } = row.client || {}
+    if (name) q.set('clientName', name)
+    if (phone) q.set('clientPhone', phone)
+    if (email) q.set('clientEmail', email)
+    return { label: 'Добавить авто', to: `/create?${q}` }
+  }
+  if (!row.carAccessible) {
+    if (row.car?.vin) q.set('vin', row.car.vin)
+    return { label: 'Запросить доступ к авто', to: `/create?${q}` }
+  }
+  q.set('new', '1')
+  return { label: 'Добавить визит', to: `/car/${row.car.id}/history?${q}` }
 }
 
 function rowSearchText(row) {
@@ -264,10 +284,10 @@ export default function DetailingClientsPage() {
     const discountNum = discountRaw === '' ? null : Math.min(100, Math.max(0, parseInt(discountRaw, 10) || 0))
     setClientNoteBusy(true)
     try {
-      const res = await r.updateDetailingClientNote(selected.id, {
-        note: clientNoteDraft,
-        discountPercent: discountNum,
-      })
+      const body = { note: clientNoteDraft, discountPercent: discountNum }
+      const res = selected.clientId
+        ? await r.updateDetailingClient(selected.clientId, body)
+        : await r.updateDetailingClientNote(selected.id, body)
       const note = String(res?.clientNote ?? clientNoteDraft ?? '').trim()
       const discount = res?.discountPercent != null ? res.discountPercent : discountNum
       const refreshed = await r.detailingCrmClients()
@@ -278,6 +298,25 @@ export default function DetailingClientsPage() {
       setClientNoteDraft(note)
       setClientDiscountDraft(discount != null ? String(discount) : '')
       setClientNoteEditing(false)
+    } catch (e) {
+      alert(formatHttpErrorMessage(e))
+    } finally {
+      setClientNoteBusy(false)
+    }
+  }
+
+  async function deleteClient() {
+    if (!selected?.clientId || clientNoteBusy) return
+    const ok = confirm(
+      `Удалить клиента «${clientName(selected)}»?\n\n` +
+        'Контакты, заметка и скидка удалятся безвозвратно. Визиты останутся в истории авто.',
+    )
+    if (!ok) return
+    setClientNoteBusy(true)
+    try {
+      await r.deleteDetailingClient(selected.clientId)
+      const refreshed = await r.detailingCrmClients()
+      setData({ items: refreshed?.items || [], stats: refreshed?.stats || {} })
     } catch (e) {
       alert(formatHttpErrorMessage(e))
     } finally {
@@ -315,6 +354,7 @@ export default function DetailingClientsPage() {
   const selectedClient = selected?.client || {}
   const phone = displayRuPhone(selectedClient.phone)
   const from = `/detailing/clients${sp.toString() ? `?${sp.toString()}` : ''}`
+  const profileAction = selected ? clientAction(selected, from) : null
 
   return (
     <div className="container detCrm">
@@ -493,15 +533,15 @@ export default function DetailingClientsPage() {
                       )}
                     </div>
                   </div>
-                  <Link
+                  {selected.carAccessible ? <Link
                     className="btn detCrmProfile__profileLink"
                     data-variant="ghost"
-                    to={`/car/${selected.id}?from=${encodeURIComponent(from)}`}
+                    to={`/car/${selectedCar.id}?from=${encodeURIComponent(from)}`}
                     aria-label="Перейти в профиль"
                     title="Перейти в профиль"
                   >
                     <ChevronRight size={18} aria-hidden="true" />
-                  </Link>
+                  </Link> : null}
                 </div>
 
                 <div className="detCrmProfile__car">
@@ -510,6 +550,11 @@ export default function DetailingClientsPage() {
                   <div className="muted small">
                     {[selectedCar.year ? `${selectedCar.year} г` : '', selectedCar.mileageKm ? fmtKm(selectedCar.mileageKm) : '', fmtPlateFull(selectedCar.plate, selectedCar.plateRegion)].filter(Boolean).join(' · ') || 'Данные авто не заполнены'}
                   </div>
+                  {!selected.isFormerCar && !selected.carAccessible ? (
+                    <div className="muted small">
+                      Авто в гараже владельца. Карточка и новые визиты — после его согласия.
+                    </div>
+                  ) : null}
                 </div>
 
                 <div className="detCrmProfile__clientNote">
@@ -599,9 +644,9 @@ export default function DetailingClientsPage() {
                   type="button"
                   className="btn detCrmProfile__visitBtn"
                   data-variant="primary"
-                  onClick={() => nav(`/car/${selected.id}/history?new=1&from=${encodeURIComponent(from)}`)}
+                  onClick={() => nav(profileAction.to)}
                 >
-                  Добавить визит
+                  {profileAction.label}
                 </button>
 
                 <div className="detCrmProfile__block">
@@ -637,6 +682,14 @@ export default function DetailingClientsPage() {
                     <div className="muted small">Истории визитов пока нет.</div>
                   )}
                 </div>
+
+                {selected.clientId ? (
+                  <div className="detCrmProfile__block">
+                    <button type="button" className="detCrmProfile__textAction" disabled={clientNoteBusy} onClick={() => void deleteClient()}>
+                      Удалить клиента
+                    </button>
+                  </div>
+                ) : null}
               </Card>
             </aside>
           ) : null}

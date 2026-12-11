@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Application\Cars\RemoveCarFromDetailingCabinet;
+use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ApiResources;
 use App\Http\Support\CarGarageMerge;
@@ -15,7 +16,7 @@ use App\Http\Support\VinPlateValidator;
 use App\Models\Car;
 use App\Models\CarClaim;
 use App\Models\Detailing;
-use App\Models\Owner;
+use App\Models\DetailingClientCar;
 use App\Services\InternalNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,18 +32,16 @@ class CarController extends Controller
         $d = $request->user();
         $cars = DetailingCarAccess::cabinetCarsQuery($d)
             ->with(['owner', 'detailing'])
-            ->withExists(['events as has_service_history' => fn ($events) => $events
-                ->where('detailing_id', $d->id)
-                ->where('source', 'service')])
             ->orderByDesc('updated_at')
             ->get();
 
         $cars->loadMax(['events as finalized_mileage_max' => fn ($q) => $q->where('is_draft', false)], 'mileage_km');
 
-        return response()->json($cars->map(fn (Car $car) => ApiResources::carForDetailing(
-            $car,
-            DetailingCarAccess::detailingOwnsCarRow($d, $car) || $car->has_service_history,
-        ))->values());
+        $links = DetailingClientCar::query()->current()->where('detailing_id', $d->id)->with('client')->get()->keyBy('car_id');
+
+        return response()->json($cars->map(
+            fn (Car $car) => ApiResources::carForDetailing($car, $d, $links->get($car->id)?->client)
+        )->values());
     }
 
     public function show(Request $request, $id)
@@ -50,9 +49,8 @@ class CarController extends Controller
         /** @var Detailing $d */
         $d = $request->user();
         $car = DetailingCarAccess::findCarForDetailingOrFail($d, (int) $id);
-        // «Сетевая» карточка без владельца открыта любому партнёру для ведения визитов, но контакты клиента другой студии
-        // (имя, телефон, email) видит только студия, которой карточка принадлежит или у которой есть визиты по этому авто.
-        return response()->json(ApiResources::carForDetailing($car, DetailingCarAccess::detailingMayEditCarScalars($d, $car)));
+        // «Сетевая» карточка без владельца открыта любому партнёру для ведения визитов, но контакты он видит только свои.
+        return response()->json(ApiResources::carForDetailing($car, $d));
     }
 
     public function addExisting(Request $request)
@@ -193,7 +191,7 @@ class CarController extends Controller
             ], 404);
         }
 
-        return response()->json(ApiResources::car($candidate->load('owner')));
+        return response()->json(ApiResources::carForDetailing($candidate->load('owner'), $d));
     }
 
     /**
@@ -285,7 +283,13 @@ class CarController extends Controller
             $car->save();
         }
 
-        return response()->json(ApiResources::car($car->fresh()->load('owner')));
+        ServiceClients::saveContacts($d, $car, [
+            'name' => $data['clientName'] ?? '',
+            'phone' => $data['clientPhone'] ?? '',
+            'email' => $data['clientEmail'] ?? '',
+        ]);
+
+        return response()->json(ApiResources::carForDetailing($car->fresh()->load('owner'), $d));
     }
 
     public function update(Request $request, $id)
@@ -364,14 +368,16 @@ class CarController extends Controller
         if (array_key_exists('ownerPhone', $data)) {
             $car->owner_phone = trim((string) $data['ownerPhone']);
         }
-        if (array_key_exists('clientName', $data)) {
-            $car->client_name = trim((string) $data['clientName']);
-        }
-        if (array_key_exists('clientPhone', $data)) {
-            $car->client_phone = trim((string) $data['clientPhone']);
-        }
-        if (array_key_exists('clientEmail', $data)) {
-            $car->client_email = trim((string) $data['clientEmail']);
+        $contactFields = ['name' => 'clientName', 'phone' => 'clientPhone', 'email' => 'clientEmail'];
+        $contacts = array_map(static fn (string $key) => trim((string) ($data[$key] ?? '')), array_filter(
+            $contactFields,
+            static fn (string $key) => array_key_exists($key, $data),
+        ));
+        // Поля авто пока читают поиск дублей и админка; писать в них может только домашний сервис.
+        if (DetailingCarAccess::detailingOwnsCarRow($d, $car)) {
+            foreach ($contacts as $field => $value) {
+                $car->{'client_'.$field} = $value;
+            }
         }
         if (array_key_exists('hero', $data) && (! $ownerLinked || trim((string) ($car->hero ?? '')) === '')) {
             $raw = is_string($data['hero'] ?? null) ? trim((string) $data['hero']) : '';
@@ -389,19 +395,13 @@ class CarController extends Controller
                 (int) $car->id,
             );
         }
-        if (array_key_exists('ownerEmail', $data)) {
-            $em = mb_strtolower(trim((string) $data['ownerEmail']));
-            if ($em === '') {
-                $car->owner_id = null;
-            } else {
-                $owner = Owner::query()->where('email', $em)->first();
-                $car->owner_id = $owner?->id;
-            }
+        $car->save();
+        if ($contacts !== []) {
+            $client = ServiceClients::currentLink($d->id, $car->id)?->client;
+            ServiceClients::saveContacts($d, $car, $contacts + ($client?->only(['name', 'phone', 'email']) ?? []));
         }
 
-        $car->save();
-
-        return response()->json(ApiResources::car($car->fresh()->load('owner')));
+        return response()->json(ApiResources::carForDetailing($car->fresh()->load('owner'), $d));
     }
 
     public function destroy(Request $request, $id, RemoveCarFromDetailingCabinet $removeFromDetailingCabinet)
@@ -454,7 +454,8 @@ class CarController extends Controller
         }
 
         CarGarageMerge::attachPersonalGarageCarToDetailing($car, (int) $d->id);
+        ServiceClients::connectOwner((int) $d->id, $car, $car->owner);
 
-        return response()->json(ApiResources::car($car->fresh()->load('owner')));
+        return response()->json(ApiResources::carForDetailing($car->fresh()->load('owner'), $d));
     }
 }

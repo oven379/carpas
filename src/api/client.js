@@ -202,6 +202,20 @@ export function createApiClient() {
       return await req('detailings/crm/clients', { token: dTok() })
     },
 
+    /** Клиент сервиса: заметка и скидка. */
+    async updateDetailingClient(clientId, body) {
+      return await req(`detailings/crm/clients/${encodeURIComponent(String(clientId))}`, {
+        method: 'PATCH',
+        body,
+        token: dTok(),
+      })
+    },
+
+    async deleteDetailingClient(clientId) {
+      return await req(`detailings/crm/clients/${encodeURIComponent(String(clientId))}`, { method: 'DELETE', token: dTok() })
+    },
+
+    /** Заметка к авто, у которого клиент ещё не указан: сервер создаст клиента. */
     async updateDetailingClientNote(carId, body) {
       return await req(`detailings/crm/clients/${encodeURIComponent(String(carId))}/note`, {
         method: 'PATCH',

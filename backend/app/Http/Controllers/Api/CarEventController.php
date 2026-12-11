@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ApiResources;
 use App\Http\Support\CareTips;
@@ -163,6 +164,7 @@ class CarEventController extends Controller
 
         $evt = CarEvent::query()->create([
             'detailing_id' => $d->id,
+            'detailing_client_id' => ServiceClients::currentLink($d->id, $car->id)?->detailing_client_id,
             'car_id' => $carId,
             'owner_id' => null,
             'source' => 'service',

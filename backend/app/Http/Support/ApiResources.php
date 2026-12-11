@@ -2,10 +2,12 @@
 
 namespace App\Http\Support;
 
+use App\Application\Crm\ServiceClients;
 use App\Models\Car;
 use App\Models\CarDoc;
 use App\Models\CarEvent;
 use App\Models\Detailing;
+use App\Models\DetailingClient;
 use App\Models\Owner;
 
 class ApiResources
@@ -204,13 +206,31 @@ class ApiResources
         ];
     }
 
-    public static function carForDetailing(Car $car, bool $canViewContacts): array
+    /**
+     * Авто для сервиса: контакты — только его собственного клиента. Аккаунт владельца виден, если владелец подключён
+     * к сервису (домашний кабинет) или сам является этим клиентом.
+     *
+     * @param  DetailingClient|false|null  $client  текущий клиент авто; false — найти здесь
+     */
+    public static function carForDetailing(Car $car, Detailing $detailing, DetailingClient|false|null $client = false): array
     {
-        $data = self::car($car);
-        if (! $canViewContacts) {
-            return array_diff_key($data, array_flip([
-                'clientName', 'clientPhone', 'clientEmail', 'ownerPhone', 'ownerEmail', 'ownerName', 'ownerAccountPhone',
-            ]));
+        if ($client === false) {
+            $client = ServiceClients::currentLink($detailing->id, $car->id)?->client;
+        }
+        $data = array_diff_key(self::car($car), array_flip(['clientName', 'clientPhone', 'clientEmail']));
+        if ($client) {
+            $data += [
+                'clientId' => (string) $client->id,
+                'clientName' => $client->name,
+                'clientPhone' => $client->phone,
+                'clientEmail' => $client->email,
+            ];
+        }
+        $ownerIsKnown = $car->owner_id !== null && (
+            (int) $car->detailing_id === (int) $detailing->id || (int) $client?->owner_id === (int) $car->owner_id
+        );
+        if (! $ownerIsKnown) {
+            $data = array_filter($data, static fn (string $key) => ! str_starts_with($key, 'owner'), ARRAY_FILTER_USE_KEY);
         }
 
         return $data;

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Application\Cars\RemoveCarFromOwnerGarage;
 use App\Http\Controllers\Controller;
 use App\Http\Support\AccountPhoneUniqueness;
 use App\Http\Support\ApiResources;
@@ -9,6 +10,7 @@ use App\Http\Support\GarageSlug;
 use App\Http\Support\MediaStorage;
 use App\Http\Support\PendingOwnerCars;
 use App\Http\Support\TextFormat;
+use App\Models\Car;
 use App\Models\Owner;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -317,27 +319,17 @@ class OwnerAuthController extends Controller
         return response()->json(['owner' => ApiResources::owner($o->fresh())]);
     }
 
-    public function destroyMe(Request $request)
+    public function destroyMe(Request $request, RemoveCarFromOwnerGarage $removeCar)
     {
         /** @var Owner $o */
         $o = $request->user();
         $ownerId = (int) $o->id;
 
-        DB::transaction(function () use ($o, $ownerId) {
+        DB::transaction(function () use ($o, $removeCar) {
             $o->tokens()->delete();
 
-            $o->cars()
-                ->whereNull('detailing_id')
-                ->get()
-                ->each
-                ->delete();
-
-            $o->cars()
-                ->whereNotNull('detailing_id')
-                ->update([
-                    'owner_id' => null,
-                    'owner_phone' => '',
-                ]);
+            // Как при удалении авто: личное стираем, визиты и клиентов сервисов оставляем.
+            $o->cars()->get()->each(static fn (Car $car) => $removeCar->handle($o, $car));
 
             $o->delete();
         });

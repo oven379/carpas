@@ -27,7 +27,9 @@ import { resolveEffectiveMileageKm } from '../../lib/carMileage.js'
 import { useVisibleAutoRefresh } from '../useVisibleAutoRefresh.js'
 import { showToast } from '../toast.jsx'
 
-function crmClientKey({ car, client }) {
+function crmClientKey({ car, client, clientId, isFormerCar, carAccessible }) {
+  if (isFormerCar || !carAccessible) return null
+  if (clientId) return `client:${clientId}`
   const garageSlug = client?.garageSlug?.trim()
   if (garageSlug) return `garage:${garageSlug}`
   if (client?.isRegisteredOwner) {

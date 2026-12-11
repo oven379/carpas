@@ -2,6 +2,7 @@
 
 namespace App\Application\Cars;
 
+use App\Application\Crm\ServiceClients;
 use App\Models\Car;
 use App\Models\CarDoc;
 use App\Models\CarEvent;
@@ -24,6 +25,8 @@ final class RemoveCarFromDetailingCabinet
             if (! $isHome && $removedLink === 0) {
                 throw (new ModelNotFoundException)->setModel(Car::class, [$carId]);
             }
+
+            ServiceClients::releaseService($detailing, $car);
 
             if ($isHome && $car->owner_id === null && ! $car->detailingsWithCabinetLink()->exists()) {
                 $car->delete();
@@ -49,6 +52,7 @@ final class RemoveCarFromDetailingCabinet
             ->where('detailing_id', $detailing->id)
             ->update([
                 'detailing_id' => null,
+                'detailing_client_id' => null,
                 'service_partner_name' => $partnerName !== '' ? $partnerName : null,
                 'service_partner_logo' => $partnerLogo,
             ]);

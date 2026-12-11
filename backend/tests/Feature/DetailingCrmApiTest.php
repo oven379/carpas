@@ -6,7 +6,6 @@ use App\Models\Car;
 use App\Models\CarDoc;
 use App\Models\CarEvent;
 use App\Models\DevicePushToken;
-use App\Models\DetailingClientNote;
 use App\Models\Owner;
 use App\Services\FcmV1Client;
 use Illuminate\Support\Facades\Hash;
@@ -51,7 +50,7 @@ class DetailingCrmApiTest extends FeatureTestCase
             'email' => 'owner-'.uniqid('', true).'@example.test',
             'password' => Hash::make('secret'),
             'name' => 'Владелец',
-            'phone' => '+7 999 000 11 22',
+            'phone' => '+7 999 111 22 33',
             'garage_slug' => 'owner-garage',
         ]);
 
@@ -71,6 +70,7 @@ class DetailingCrmApiTest extends FeatureTestCase
             'make' => 'Volkswagen',
             'model' => 'Polo',
             'owner_id' => null,
+            'client_phone' => '+7 999 444 55 66',
             'client_email' => 'no-visit@example.test',
             'updated_at' => now(),
         ]);
@@ -135,6 +135,7 @@ class DetailingCrmApiTest extends FeatureTestCase
             'note' => null,
         ]);
 
+        $this->linkClients();
         Sanctum::actingAs($d);
 
         $this->getJson('/api/detailings/crm/clients')
@@ -207,16 +208,8 @@ class DetailingCrmApiTest extends FeatureTestCase
             ->assertOk()
             ->assertJsonPath('clientNote', 'Звонить после 18:00. Просит фото до/после.');
 
-        $this->assertDatabaseHas('detailing_client_notes', [
-            'detailing_id' => $d->id,
-            'owner_id' => $owner->id,
-            'client_key' => 'owner:'.$owner->id,
-        ]);
-
         $this->getJson('/api/detailings/crm/clients')
             ->assertOk()
             ->assertJsonPath('items.0.client.note', 'Звонить после 18:00. Просит фото до/после.');
-
-        DetailingClientNote::query()->where('detailing_id', $d->id)->delete();
     }
 }
