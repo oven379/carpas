@@ -216,6 +216,12 @@ class ApiResources
         return $data;
     }
 
+    /** Авто для его владельца: контакты, которые сервис записал о своём клиенте, могут принадлежать прежнему владельцу. */
+    public static function carForOwner(Car $car): array
+    {
+        return array_diff_key(self::car($car), array_flip(['clientName', 'clientPhone', 'clientEmail', 'ownerPhone']));
+    }
+
     public static function event(CarEvent $e, bool $includePrivateCrmFields = false): array
     {
         $e->loadMissing(['detailing']);

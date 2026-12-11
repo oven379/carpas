@@ -67,7 +67,7 @@ class OwnerCarController extends Controller
 
         $cars->loadMax(['events as finalized_mileage_max' => fn ($q) => $q->where('is_draft', false)], 'mileage_km');
 
-        return response()->json($cars->map(fn ($c) => ApiResources::car($c))->values());
+        return response()->json($cars->map(fn ($c) => ApiResources::carForOwner($c))->values());
     }
 
     public function show(Request $request, $id)
@@ -76,7 +76,7 @@ class OwnerCarController extends Controller
         $owner = $request->user();
         $car = Car::query()->where('owner_id', $owner->id)->with('owner')->findOrFail($id);
 
-        return response()->json(ApiResources::car($car));
+        return response()->json(ApiResources::carForOwner($car));
     }
 
     public function store(Request $request)
@@ -148,7 +148,7 @@ class OwnerCarController extends Controller
             "🚗 Добавлено авто\n{$carLabel}".($car->year ? ", {$car->year}" : '')
         );
 
-        return response()->json(ApiResources::car($car->fresh()->load('owner')));
+        return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
     }
 
     public function update(Request $request, $id)
@@ -246,7 +246,7 @@ class OwnerCarController extends Controller
 
         CarGarageMerge::mergeOrphanStudioCarsByVinIntoOwnerCar($car->fresh());
 
-        return response()->json(ApiResources::car($car->fresh()->load('owner')));
+        return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
     }
 
     /**
@@ -312,6 +312,8 @@ class OwnerCarController extends Controller
             null,
         );
 
+        // Карточка уходит в личный гараж, но сервис, который её завёл, остаётся с ней связан.
+        CarGarageMerge::linkCabinets($car, [$car->detailing_id]);
         $car->owner_id = $owner->id;
         $car->detailing_id = null;
         $car->pending_owner_email = null;
@@ -320,7 +322,7 @@ class OwnerCarController extends Controller
         CarGarageMerge::mergeOrphanStudioCarsByVinIntoOwnerCar($car->fresh());
         CarGarageMerge::mergeOwnerPersonalDuplicatesIntoCar($car->fresh(), $owner);
 
-        return response()->json(ApiResources::car($car->fresh()->load('owner')));
+        return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
     }
 
     /**
@@ -336,7 +338,7 @@ class OwnerCarController extends Controller
         $car->pending_owner_email = null;
         $car->save();
 
-        return response()->json(ApiResources::car($car->fresh()->load('owner')));
+        return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
     }
 
     public function destroy(Request $request, $id, RemoveCarFromOwnerGarage $removeFromOwnerGarage)

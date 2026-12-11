@@ -66,8 +66,8 @@ class ServiceBookingRequestController extends Controller
 
         if ($requestRow->wasRecentlyCreated) {
             $carName = trim(implode(' ', array_filter([(string) $car->make, (string) $car->model]))) ?: 'автомобиль';
-            $ownerName = trim((string) ($owner->name ?: $car->client_name ?: 'Клиент'));
-            $ownerPhone = trim((string) ($owner->phone ?: $car->client_phone ?: $car->owner_phone ?: ''));
+            $ownerName = trim((string) ($owner->name ?: 'Клиент'));
+            $ownerPhone = trim((string) $owner->phone);
             $this->notifications->createForOwner(
                 $owner,
                 'Заявка отправлена',
@@ -108,7 +108,9 @@ class ServiceBookingRequestController extends Controller
 
         return response()->json([
             'ok' => true,
-            'item' => $this->resource($requestRow->fresh(['owner', 'car', 'event'])),
+            'item' => array_merge($this->resource($requestRow->fresh(['owner', 'car', 'event'])), [
+                'car' => ApiResources::carForOwner($car),
+            ]),
             'message' => $requestRow->wasRecentlyCreated
                 ? 'Заявка отправлена. Менеджер сервиса свяжется с вами.'
                 : 'Заявка уже есть в CRM сервиса.',

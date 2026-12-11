@@ -68,11 +68,44 @@ final class CarGarageMerge
                     ->whereNull('detailing_id')
                     ->update(['detailing_id' => $target->detailing_id]);
                 self::fillEmptyScalars($target, $dup);
+                self::keepServiceClient($target, $dup);
                 CarMileageSync::bumpCarMileageFromEvents($target->fresh());
                 Car::withoutEvents(static fn () => $dup->delete());
             });
             $target->refresh();
         }
+    }
+
+    /** Связать карточку с кабинетами сервисов; пустые id и повторы пропускаются. */
+    public static function linkCabinets(Car $car, iterable $detailingIds): void
+    {
+        $ids = collect($detailingIds)->filter()->map(fn ($id) => (int) $id)->unique()->values()->all();
+        if ($ids !== []) {
+            $car->detailingsWithCabinetLink()->syncWithoutDetaching($ids);
+        }
+    }
+
+    /**
+     * Карточка-донор удаляется: сохраняем связь с её сервисами и контакты клиента.
+     * Контакты переносим только целиком, чтобы не смешать данные двух людей.
+     */
+    private static function keepServiceClient(Car $into, Car $from): void
+    {
+        self::linkCabinets($into, [
+            $from->detailing_id,
+            ...$from->detailingsWithCabinetLink()->pluck('detailings.id')->all(),
+        ]);
+
+        $fields = ['client_name', 'client_phone', 'client_email'];
+        foreach ($fields as $f) {
+            if (trim((string) $into->{$f}) !== '') {
+                return;
+            }
+        }
+        foreach ($fields as $f) {
+            $into->{$f} = (string) $from->{$f};
+        }
+        $into->save();
     }
 
     private static function fillEmptyScalars(Car $into, Car $from): void
@@ -139,6 +172,7 @@ final class CarGarageMerge
                 CarEvent::query()->where('car_id', $dup->id)->update(['car_id' => $target->id]);
                 CarDoc::query()->where('car_id', $dup->id)->update(['car_id' => $target->id]);
                 self::fillEmptyScalars($target, $dup);
+                self::keepServiceClient($target, $dup);
                 CarMileageSync::bumpCarMileageFromEvents($target->fresh());
                 Car::withoutEvents(static fn () => $dup->delete());
             });
