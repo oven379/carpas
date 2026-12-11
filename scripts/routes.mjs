@@ -54,4 +54,5 @@ export const ROUTES = [
   '/blog/bortovoj-zhurnal-avtomobilya-v-telefone/',
   '/blog/istoriya-obsluzhivaniya-i-cena-avto-pri-prodazhe/',
   '/blog/carpas-crm-i-gotovyj-lending-dlya-detejlinga/',
+  '/blog/carpas-ne-tolko-crm-istoriya-avtomobilya/',
 ]
