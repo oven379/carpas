@@ -166,8 +166,6 @@
   font-size: var(--font-size-caption);
   font-weight: 800;
   color: var(--accent);
-  letter-spacing: .13em;
-  text-transform: uppercase;
 }
 
 .al-hero__h1 {
@@ -219,8 +217,6 @@
   margin: 0 0 10px;
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-heading);
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -292,8 +288,6 @@
 
 .al-appDlBtn__top {
   font-size: var(--font-size-caption);
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 
@@ -424,8 +418,6 @@
   margin-bottom: 8px;
   font-size: var(--font-size-caption);
   color: var(--text-muted);
-  letter-spacing: 2px;
-  text-transform: uppercase;
 }
 
 .al-det__title {

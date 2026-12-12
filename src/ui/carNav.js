@@ -15,21 +15,21 @@ export function resolveCarListReturnPath(mode, fromParam) {
   const raw = String(fromParam || '').trim()
   if (!raw) return garage
   let decoded = raw
-  try {
-    decoded = decodeURIComponent(raw)
-  } catch {
-    return garage
+  if (!raw.startsWith('/')) {
+    try {
+      decoded = decodeURIComponent(raw)
+    } catch {
+      return garage
+    }
   }
-  if (!decoded.startsWith('/') || decoded.startsWith('//')) return garage
-  if (decoded.includes('..')) return garage
 
+  const pathname = decoded.split('?')[0]
   if (mode === 'detailing') {
-    if (decoded === '/detailing' || decoded.startsWith('/detailing?')) return decoded
-    if (decoded === '/requests' || decoded.startsWith('/requests?')) return decoded
+    if (['/detailing', '/detailing/clients', '/requests'].includes(pathname)) return decoded
     return garage
   }
-  if (decoded === '/garage' || decoded.startsWith('/garage?')) return decoded
-  if (decoded === '/cars' || decoded.startsWith('/cars?')) return '/garage'
+  if (pathname === '/garage') return decoded
+  if (pathname === '/cars') return '/garage'
   return garage
 }
 

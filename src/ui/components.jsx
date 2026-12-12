@@ -539,7 +539,7 @@ function PartnerToolsMenu({ open, onClose, onLogout }) {
       {onLogout ? (
         <>
           <div className="partnerToolsMenu__sep" />
-          <button type="button" className="partnerToolsMenu__item partnerToolsMenu__item--muted" role="menuitem" onClick={() => { onClose(); onLogout() }}>
+          <button type="button" className="partnerToolsMenu__item partnerToolsMenu__item--logout" role="menuitem" onClick={() => { onClose(); onLogout() }}>
             Выйти
           </button>
         </>
@@ -731,15 +731,17 @@ export function TopNav() {
               <>
                 {!detailingOnboarding ? (
                   <>
-                    <NavLink
-                      to="/detailing/clients"
-                      className="btn nav__clientsLink"
-                      data-variant="outline"
-                      aria-label="Клиенты"
-                      title="Клиенты"
-                    >
-                      Клиенты
-                    </NavLink>
+                    {loc.pathname.replace(/\/$/, '') !== '/detailing/clients' ? (
+                      <NavLink
+                        to="/detailing/clients"
+                        className="btn nav__clientsLink"
+                        data-variant="outline"
+                        aria-label="Клиенты"
+                        title="Клиенты"
+                      >
+                        Клиенты
+                      </NavLink>
+                    ) : null}
                     <button
                       type="button"
                       className={`nav__notifyLink nav__activityButton${partnerActivityActive ? ' is-active' : ''}`}

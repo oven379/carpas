@@ -51,7 +51,7 @@ export function HomeHero() {
               fetchPriority="high"
             />
             <div className="homeHero__vehicleLabel" aria-hidden="true">
-              <span>HONDA PRELUDE</span>
+              <span>Honda Prelude</span>
               <small>Цифровая карточка авто</small>
             </div>
             <svg className="homeHero__sceneLines" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">

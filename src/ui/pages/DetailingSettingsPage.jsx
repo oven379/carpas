@@ -1,3 +1,4 @@
+import { Plus, Trash2, X } from 'lucide-react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -7,6 +8,7 @@ import {
   CityComboBox,
   ComboBox,
   Field,
+  IconButton,
   Input,
   PhoneRuInput,
   PageLoadSpinner,
@@ -81,7 +83,8 @@ export default function DetailingSettingsPage() {
   const r = useRepo()
   const { detailingId, mode, detailing, loading, applyDetailingSnapshot } = useDetailing()
   const [customOfferInput, setCustomOfferInput] = useState('')
-  const [customCatInputs, setCustomCatInputs] = useState({})
+  const [showCategoryErrors, setShowCategoryErrors] = useState(false)
+  const nextCustomFieldId = useRef(0)
 
   const [draft, setDraft] = useState(() => ({
     name: '',
@@ -113,7 +116,14 @@ export default function DetailingSettingsPage() {
       businessType: detailing.businessType || 'detailing',
       servicesOffered: Array.isArray(detailing.servicesOffered) ? detailing.servicesOffered : [],
       customServiceCategories: Array.isArray(detailing.customServiceCategories)
-        ? detailing.customServiceCategories.map((c, i) => ({ ...c, _id: String(i) }))
+        ? detailing.customServiceCategories.map((category, index) => ({
+          id: String(index),
+          title: category.title || '',
+          services: (category.services || []).map((title, serviceIndex) => ({
+            id: `${index}-${serviceIndex}`,
+            title,
+          })),
+        }))
         : [],
       phone: formatPhoneRuInput(detailing.phone || ''),
       city: detailing.city || '',
@@ -196,53 +206,65 @@ export default function DetailingSettingsPage() {
     (s) => !catalogOfferSet.has(s),
   )
 
+  function focusCustomCategoryControl(id) {
+    requestAnimationFrame(() => document.getElementById(id)?.focus())
+  }
+
+  function newCustomField() {
+    nextCustomFieldId.current += 1
+    return { id: `new-${nextCustomFieldId.current}`, title: '' }
+  }
+
   function addCustomCategory() {
-    const _id = String(Date.now())
+    const category = { ...newCustomField(), services: [newCustomField()] }
     setDraft((d) => ({
       ...d,
-      customServiceCategories: [...(d.customServiceCategories || []), { _id, title: '', services: [] }],
+      customServiceCategories: [...d.customServiceCategories, category],
     }))
+    focusCustomCategoryControl(`det-category-${category.id}`)
   }
 
-  function removeCustomCategory(_id) {
+  function removeCustomCategory(id) {
     setDraft((d) => ({
       ...d,
-      customServiceCategories: (d.customServiceCategories || []).filter((c) => c._id !== _id),
+      customServiceCategories: d.customServiceCategories.filter((category) => category.id !== id),
     }))
-    setCustomCatInputs((prev) => { const n = { ...prev }; delete n[_id]; return n })
+    focusCustomCategoryControl('det-add-category')
   }
 
-  function updateCategoryTitle(_id, title) {
+  function updateCustomCategory(id, update) {
     setDraft((d) => ({
       ...d,
-      customServiceCategories: (d.customServiceCategories || []).map((c) =>
-        c._id === _id ? { ...c, title } : c,
+      customServiceCategories: d.customServiceCategories.map((category) =>
+        category.id === id ? update(category) : category,
       ),
     }))
   }
 
-  function addServiceToCategory(_id) {
-    const val = String(customCatInputs[_id] || '').trim().slice(0, DETAILING_CUSTOM_OFFER_INPUT_MAX_LEN)
-    if (!val) return
-    setDraft((d) => ({
-      ...d,
-      customServiceCategories: (d.customServiceCategories || []).map((c) => {
-        if (c._id !== _id) return c
-        const existing = Array.isArray(c.services) ? c.services : []
-        if (existing.includes(val)) return c
-        return { ...c, services: [...existing, val] }
-      }),
+  function addServiceToCategory(categoryId) {
+    const service = newCustomField()
+    updateCustomCategory(categoryId, (category) => ({
+      ...category,
+      services: [...category.services, service],
     }))
-    setCustomCatInputs((prev) => ({ ...prev, [_id]: '' }))
+    focusCustomCategoryControl(`det-service-${service.id}`)
   }
 
-  function removeServiceFromCategory(_id, svc) {
-    setDraft((d) => ({
-      ...d,
-      customServiceCategories: (d.customServiceCategories || []).map((c) =>
-        c._id === _id ? { ...c, services: (c.services || []).filter((s) => s !== svc) } : c,
-      ),
+  function updateCategoryService(categoryId, serviceId, title) {
+    updateCustomCategory(categoryId, (category) => ({
+      ...category,
+      services: category.services.map((service) => service.id === serviceId ? { ...service, title } : service),
     }))
+  }
+
+  function removeServiceFromCategory(category, serviceIndex) {
+    const serviceId = category.services[serviceIndex].id
+    const nextService = category.services[serviceIndex + 1] ?? category.services[serviceIndex - 1]
+    updateCustomCategory(category.id, (current) => ({
+      ...current,
+      services: current.services.filter((service) => service.id !== serviceId),
+    }))
+    focusCustomCategoryControl(nextService ? `det-service-${nextService.id}` : `det-add-service-${category.id}`)
   }
 
 
@@ -462,81 +484,78 @@ export default function DetailingSettingsPage() {
               </div>
             ) : null}
           </div>
-          <div className="field field--full">
-            <div className="field__top">
-              <span className="field__label">Свои категории услуг</span>
-            </div>
-            {(draft.customServiceCategories || []).map((cat) => (
-              <div key={cat._id} className="detCustomCat">
-                <div className="detCustomCat__head">
-                  <Input
-                    className="input detCustomCat__titleInput"
-                    value={cat.title}
-                    placeholder="Название категории"
-                    aria-label="Название категории"
-                    maxLength={60}
-                    onChange={(e) => updateCategoryTitle(cat._id, e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="btn detCustomCat__removeBtn"
-                    data-variant="danger"
-                    onClick={() => removeCustomCategory(cat._id)}
+          <section className="field field--full detCustomCategories" aria-labelledby="det-custom-categories">
+            <h3 id="det-custom-categories" className="field__label detCustomCategories__title">Свои категории услуг</h3>
+            {draft.customServiceCategories.map((category, categoryIndex) => (
+              <div
+                key={category.id}
+                className="detCustomCat"
+                role="group"
+                aria-label={category.title.trim() || `Категория ${categoryIndex + 1}`}
+              >
+                <div className="detCustomCat__row">
+                  <Field
+                    label="Название категории"
+                    insetLabel
+                    error={showCategoryErrors && !category.title.trim() && category.services.some((service) => service.title.trim())
+                      ? 'Укажите название категории, чтобы сохранить её услуги.'
+                      : undefined}
                   >
-                    Удалить
-                  </button>
-                </div>
-                <div className="detailingCustomOfferRow">
-                  <Input
-                    className="input"
-                    value={customCatInputs[cat._id] || ''}
-                    maxLength={DETAILING_CUSTOM_OFFER_INPUT_MAX_LEN}
-                    placeholder="Добавить услугу в категорию"
-                    aria-label="Название услуги для категории"
-                    autoComplete="off"
-                    onChange={(e) => setCustomCatInputs((prev) => ({ ...prev, [cat._id]: e.target.value }))}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') { e.preventDefault(); addServiceToCategory(cat._id) }
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className="btn detailingCustomOfferAddBtn"
-                    data-variant="outline"
-                    aria-label="Добавить услугу"
-                    onClick={() => addServiceToCategory(cat._id)}
+                    <Input
+                      id={`det-category-${category.id}`}
+                      value={category.title}
+                      maxLength={60}
+                      onChange={(e) => {
+                        const title = e.target.value
+                        updateCustomCategory(category.id, (current) => ({ ...current, title }))
+                      }}
+                    />
+                  </Field>
+                  <IconButton
+                    variant="danger"
+                    label="Удалить категорию"
+                    onClick={() => removeCustomCategory(category.id)}
                   >
-                    +
-                  </button>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </IconButton>
                 </div>
-                {(cat.services || []).length > 0 ? (
-                  <div className="row gap wrap" style={{ marginTop: 8 }}>
-                    {(cat.services || []).map((svc) => (
-                      <button
-                        key={svc}
-                        type="button"
-                        className="pill"
-                        data-tone="neutral"
-                        title="Убрать услугу"
-                        onClick={() => removeServiceFromCategory(cat._id, svc)}
-                      >
-                        {svc}
-                        <span aria-hidden="true"> ×</span>
-                      </button>
-                    ))}
+                {category.services.map((service, index) => (
+                  <div className="detCustomCat__row" key={service.id}>
+                    <Field label="Название услуги" insetLabel>
+                      <Input
+                        id={`det-service-${service.id}`}
+                        aria-label={`Название услуги ${index + 1}`}
+                        value={service.title}
+                        maxLength={DETAILING_CUSTOM_OFFER_INPUT_MAX_LEN}
+                        onChange={(e) => updateCategoryService(category.id, service.id, e.target.value)}
+                      />
+                    </Field>
+                    <IconButton label={`Удалить услугу ${index + 1}`} onClick={() => removeServiceFromCategory(category, index)}>
+                      <X size={16} aria-hidden="true" />
+                    </IconButton>
                   </div>
-                ) : null}
+                ))}
+                <Button
+                  id={`det-add-service-${category.id}`}
+                  className="detCustomCat__add"
+                  variant="text"
+                  onClick={() => addServiceToCategory(category.id)}
+                >
+                  <Plus size={18} aria-hidden="true" />
+                  Добавить услугу
+                </Button>
               </div>
             ))}
-            <button
-              type="button"
-              className="btn detCustomCat__addBtn"
-              data-variant="outline"
+            <Button
+              id="det-add-category"
+              className="detCustomCat__add"
+              variant="secondary"
               onClick={addCustomCategory}
             >
-              + Добавить категорию
-            </button>
-          </div>
+              <Plus size={18} aria-hidden="true" />
+              Добавить категорию
+            </Button>
+          </section>
 
           <div className="field field--full serviceHint__fieldWrap" id="detailing-settings-services">
             <div className="field__top serviceHint__fieldTop">
@@ -702,10 +721,21 @@ export default function DetailingSettingsPage() {
                 alert('Выберите хотя бы одну услугу')
                 return
               }
+              const unnamedCategory = draft.customServiceCategories.find(
+                (category) => !category.title.trim() && category.services.some((service) => service.title.trim()),
+              )
+              if (unnamedCategory) {
+                setShowCategoryErrors(true)
+                focusCustomCategoryControl(`det-category-${unnamedCategory.id}`)
+                return
+              }
               try {
-                const customServiceCategories = (draft.customServiceCategories || [])
-                  .filter((c) => String(c.title || '').trim())
-                  .map(({ _id, ...rest }) => rest)
+                const customServiceCategories = draft.customServiceCategories
+                  .filter((category) => category.title.trim())
+                  .map(({ title, services }) => ({
+                    title: title.trim(),
+                    services: [...new Set(services.map((service) => service.title.trim()).filter(Boolean))],
+                  }))
                 const res = await r.updateDetailingMe({ ...draft, customServiceCategories, profileCompleted: true })
                 if (res?.detailing) {
                   applyDetailingSnapshot(res.detailing)

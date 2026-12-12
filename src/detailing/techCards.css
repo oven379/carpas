@@ -71,8 +71,6 @@
 
 .techCard__fieldTitle {
   font-size: var(--font-size-caption);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--accent);
   margin-bottom: 7px;
 }

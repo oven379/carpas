@@ -103,10 +103,10 @@ export function HomeShowcaseScreens() {
     <svg className="homeShowcase__screens" viewBox="0 0 1672 941" aria-hidden="true">
       <defs>
         <clipPath id={carClip}>
-          <path d="M874 177 1125 151 1130 720Q1130 758 1095 766L906 757Q862 756 861 720Z" />
+          <path d="M877 177 1123 151 1128 720Q1128 766 1088 766L902 756Q863 753 864 720Z" />
         </clipPath>
         <clipPath id={historyClip}>
-          <path d="M1181 239 1395 261 1417 697Q1418 731 1390 739L1232 751Q1197 754 1191 718Z" />
+          <path d="M1182 239 1393 261 1414 697Q1415 732 1389 736L1230 748Q1199 751 1194 716Z" />
         </clipPath>
       </defs>
       <g clipPath={`url(#${carClip})`}>

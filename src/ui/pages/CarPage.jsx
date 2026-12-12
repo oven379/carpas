@@ -1,3 +1,4 @@
+import { DetailingClientNote } from '../DetailingClientNote.jsx'
 import { CarDocumentCards } from '../CarDocumentCards.jsx'
 import CarWishlist from '../CarWishlist.jsx'
 import { CarHistoryTable } from '../CarHistoryTable.jsx'
@@ -123,13 +124,23 @@ export default function CarPage({ vehicleSwitch }) {
     return () => { cancelled = true }
   }, [mode, detailingId, r, refreshTick])
 
-  const clientCars = useMemo(() => {
-    if (mode !== 'detailing' || !crm || crm.detailingId !== detailingId) return []
-    // Переключатель между авто одного клиента: только те, чьи карточки сервису открыты.
-    const current = crm.rows.find(row => (row.cars || []).some(c => String(c.id) === id))
-    return current && !current.isFormerCar ? current.cars.filter(c => c.accessible) : []
-  }, [crm, detailingId, id, mode])
+  const crmRows = mode === 'detailing' && crm?.detailingId === detailingId ? crm.rows : null
+  const crmRow = crmRows?.find(row => row.cars?.some(car => car.accessible && String(car.id) === id))
+  const clientCars = useMemo(() => crmRow?.cars.filter(car => car.accessible) ?? [], [crmRow])
   const carIndex = clientCars.findIndex(row => String(row.id) === id)
+
+  function updateClientNote(note) {
+    setCrm(current => current?.detailingId === detailingId && current
+      ? {
+          ...current,
+          rows: current.rows.map(row => row.id === crmRow?.id
+            ? { ...row, client: { ...row.client, ...note } }
+            : row),
+        }
+      : current)
+    setRefreshTick(tick => tick + 1)
+  }
+
   const hasCarSwitcher = carIndex >= 0 && clientCars.length > 1
 
   useLayoutEffect(() => {
@@ -196,6 +207,8 @@ export default function CarPage({ vehicleSwitch }) {
   }
 
   const listReturn = resolveCarListReturnPath(mode, fromParam)
+  const clientProfileQuery = new URLSearchParams(listReturn.startsWith('/detailing/clients?') ? listReturn.split('?')[1] : '')
+  if (crmRow?.clientId) clientProfileQuery.set('id', crmRow.id)
   const backTitle =
     mode === 'detailing'
       ? 'К кабинету'
@@ -341,6 +354,12 @@ export default function CarPage({ vehicleSwitch }) {
               </div>
             </div>
           )}
+          {crmRow?.client ? (
+            <DetailingClientNote key={crmRow.id} carId={id} clientId={crmRow.clientId} client={crmRow.client} onSaved={updateClientNote} />
+          ) : null}
+          {crmRow?.clientId ? (
+            <Link className="btn" data-variant="text" to={`/detailing/clients?${clientProfileQuery}`}>Управление клиентом</Link>
+          ) : null}
         </Card>
       ) : null}
 

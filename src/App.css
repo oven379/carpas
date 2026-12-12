@@ -605,7 +605,7 @@ button.nav__action { text-align: center; }
 .carPage__historyServiceAvatar {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
+  border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
   background: color-mix(in oklab, var(--bg) 92%, var(--code-bg) 8%);
@@ -1175,10 +1175,6 @@ button.nav__notifyLink {
   outline: none;
 }
 
-.partnerToolsMenu__item--muted {
-  color: var(--text-muted);
-}
-
 .partnerToolsMenu__sep {
   height: 1px;
   margin: 4px 6px;
@@ -1254,6 +1250,7 @@ button.nav__notifyLink {
   background: var(--surface-2);
 }
 
+.partnerToolsMenu__item--logout,
 .navProfileDialog__item--logout {
   color: var(--danger);
 }
@@ -2008,8 +2005,6 @@ a.heroCoverStat--link:focus-visible {
 .heroCoverStat__label {
   font-size: var(--font-size-caption);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   opacity: 0.86;
   margin-top: 0;
   max-width: 11rem;
@@ -2101,7 +2096,7 @@ a.heroCoverStat--link:focus-visible {
 
 /* Главная: баннер с вордмарком и слоганом как в шапке */
 
-/* Аватар в блоке «Информация» на главной (портрет, заполняет скруглённый квадрат) */
+/* Аватар в блоке «Информация» на главной */
 
 .detPublicInfoCard__logo--homeImg {
   display: flex !important;
@@ -2206,7 +2201,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 .detPublicInfoCard__logo {
   width: 72px;
   height: 72px;
-  border-radius: var(--radius-lg);
+  border-radius: 50%;
   overflow: hidden;
   background: color-mix(in oklab, var(--bg) 58%, var(--code-bg));
   box-shadow: none;
@@ -2360,36 +2355,46 @@ summary.carPage__recsSelect::-webkit-details-marker {
   font-weight: 600;
 }
 
+.detCustomCategories {
+  gap: var(--space-3);
+}
+
+.detCustomCategories__title {
+  margin: 0;
+}
+
 .detCustomCat {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  margin-bottom: 10px;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
   border-radius: var(--radius-md);
-  background: color-mix(in oklab, var(--bg-surface) 60%, transparent);
+  background: var(--bg-row-hover);
 }
 
-.detCustomCat__head {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+.detCustomCat__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-2);
 }
 
-.detCustomCat__titleInput {
-  flex: 1;
-  min-width: 0;
+.detCustomCat__row .ui-icon-button {
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  margin-top: var(--space-2);
 }
 
-.detCustomCat__removeBtn {
-  flex-shrink: 0;
-  color: var(--text-muted);
-  font-size: var(--font-size-label);
+.detCustomCat__row .ui-icon-button::before {
+  /* Keep the touch target at 44px around the smaller button. */
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-1));
 }
 
-.detCustomCat__addBtn {
-  margin-top: 4px;
+.detCustomCat__add {
   align-self: flex-start;
+  justify-self: start;
 }
 
 .steps {
@@ -2516,7 +2521,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 .eventCardServiceAvatar__inner {
   width: 48px;
   height: 48px;
-  border-radius: var(--radius-primary-button);
+  border-radius: 50%;
   overflow: hidden;
   background: color-mix(in oklab, var(--code-bg) 88%, var(--bg));
   display: flex;
@@ -2785,7 +2790,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
   box-sizing: border-box;
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
+  border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
   display: flex;
@@ -2848,7 +2853,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
   box-sizing: border-box;
   width: 52px;
   height: 52px;
-  border-radius: var(--radius-primary-button);
+  border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
   margin-inline-start: auto;
@@ -3133,7 +3138,7 @@ a.rowItem__ownerGarageMainTap {
 .requestsCard__ownerAvatar {
   width: 56px;
   height: 56px;
-  border-radius: var(--radius-lg);
+  border-radius: 50%;
   overflow: hidden;
   background: color-mix(in oklab, var(--bg) 82%, var(--code-bg));
   display: flex;
@@ -3195,7 +3200,7 @@ a.requestsCard__ownerAvatar--link:focus-visible {
   .requestsCard__ownerAvatar {
     width: 44px;
     height: 44px;
-    border-radius: var(--radius-md);
+    border-radius: 50%;
   }
 
   .requestsCard__ownerAvatarFallback {
@@ -3380,6 +3385,10 @@ a.requestsCard__ownerAvatar--link:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.historyPage__titleBar + .historyPage__mainStack--formOpen {
+  margin-block-start: 16px;
 }
 
 .historyPage__mainStack--formOpen .historyPage__formCol {
@@ -3694,7 +3703,7 @@ a.backNav {
   flex-shrink: 0;
   width: 56px;
   height: 56px;
-  border-radius: var(--radius-lg);
+  border-radius: 50%;
   overflow: hidden;
   background: color-mix(in oklab, var(--surface-2) 70%, var(--border));
 }
@@ -4012,7 +4021,7 @@ a.backNav {
   bottom: 14px;
   width: 56px;
   height: 56px;
-  border-radius: var(--radius-lg);
+  border-radius: 50%;
   background: color-mix(in oklab, var(--bg) 82%, var(--code-bg));
   display: flex;
   align-items: center;
@@ -4077,6 +4086,7 @@ a.backNav {
 /* Плейсхолдер аватара: буква (email → fallback), вписывается в те же контейнеры, что и img */
 .defaultAvatarImg {
   display: flex;
+  border-radius: 50%;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
@@ -4092,10 +4102,6 @@ a.backNav {
 
 .detCrmRow__avatar .defaultAvatarImg {
   font-size: var(--font-size-body);
-}
-
-.detCrmProfile__avatar .defaultAvatarImg {
-  font-size: var(--font-size-title-sm);
 }
 
 .detHero__logo span {
@@ -4365,7 +4371,7 @@ a.backNav {
 .garageDash__serviceLogo {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
   background: var(--surface-3);
@@ -6514,8 +6520,6 @@ a.thumbCard__fileDoc {
   font-size: var(--font-size-caption);
   font-weight: 700;
   line-height: 1.35;
-  text-transform: uppercase;
-  letter-spacing: .04em;
 }
 
 .formActions,
@@ -7798,7 +7802,7 @@ a.btn.carPage__recsAddVisitFull,
     bottom: 12px;
     width: 48px;
     height: 48px;
-    border-radius: var(--radius-primary-button);
+    border-radius: 50%;
   }
 
   /* Две метрики — логотип выше, иначе наезжает на подписи (узкий экран) */
@@ -8357,8 +8361,6 @@ a.btn.carPage__recsAddVisitFull,
 .adminStatDashHighlightLabel {
   font-size: var(--font-size-caption);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 6px;
 }
@@ -8548,8 +8550,6 @@ a.btn.carPage__recsAddVisitFull,
   color: var(--muted);
   font-size: var(--font-size-caption);
   font-weight: 700;
-  letter-spacing: 0;
-  text-transform: uppercase;
 }
 
 .adminOpsMetric strong {
@@ -8952,8 +8952,6 @@ a.btn.carPage__recsAddVisitFull,
 .supportAdminReply__label {
   font-size: var(--font-size-caption);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--accent);
 }
 
@@ -9106,8 +9104,6 @@ a.btn.carPage__recsAddVisitFull,
 .adminSupportCard__label {
   font-size: var(--font-size-caption);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--muted);
   margin-bottom: 6px;
 }
@@ -9127,7 +9123,6 @@ a.btn.carPage__recsAddVisitFull,
   margin-bottom: 14px;
 }
 
-/* Разделы страницы клиентов. Видимый заголовок только у «Клиентов»; статистика и карточка клиента без заголовков. */
 .detCrm__section {
   margin-bottom: 28px;
 }
@@ -9209,28 +9204,29 @@ a.btn.carPage__recsAddVisitFull,
   pointer-events: none;
 }
 
-.detCrm__layout {
-  display: grid;
+.detCrm__results {
   margin-top: 20px;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-}
-
-.detCrm__layout--withProfile {
-  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.85fr);
 }
 
 .detCrm__listCard {
-  overflow: hidden;
+  --det-crm-action-width: 132px;
+}
+
+.detCrm__listHead,
+.detCrmRow,
+.detCrm__columns {
+  display: grid;
+  gap: 12px;
+  align-items: center;
 }
 
 .detCrm__listHead,
 .detCrmRow {
-  display: grid;
-  grid-template-columns: minmax(180px, 1.1fr) minmax(170px, 1fr) minmax(140px, 0.8fr);
-  gap: 12px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) var(--det-crm-action-width);
+}
+
+.detCrm__columns {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(96px, .55fr);
 }
 
 .detCrm__listHead {
@@ -9248,28 +9244,37 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .detCrmRow {
-  width: 100%;
+  position: relative;
   padding: 14px 16px;
-  border: 0;
   border-bottom: 1px solid var(--border);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
-.detCrmRow:last-child {
+.detCrmRow:where(:last-child) {
   border-bottom: 0;
+  border-end-start-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
 }
 
-.detCrmRow:hover,
-.detCrmRow.is-selected {
-  background: color-mix(in oklab, var(--accent) 8%, transparent);
+.detCrmRow__profile {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
 }
 
-.detCrmRow.is-selected {
-  box-shadow: inset 3px 0 0 var(--accent);
+.detCrmRow__profile:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.detCrmRow__action {
+  position: relative;
+  z-index: 2;
+  justify-self: end;
+  white-space: nowrap;
 }
 
 .detCrmRow__client {
@@ -9279,25 +9284,20 @@ a.btn.carPage__recsAddVisitFull,
   min-width: 0;
 }
 
-.detCrmRow__avatar,
-.detCrmProfile__avatar {
+.detCrmRow__avatar {
   position: relative;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: var(--radius-primary-button);
+  border-radius: 50%;
   background: color-mix(in oklab, var(--accent) 10%, var(--card));
-}
-
-.detCrmRow__avatar {
   width: 42px;
   height: 42px;
 }
 
-.detCrmRow__avatar img,
-.detCrmProfile__avatar img {
+.detCrmRow__avatar img {
   width: 100%;
   height: 100%;
   border-radius: inherit;
@@ -9312,6 +9312,51 @@ a.btn.carPage__recsAddVisitFull,
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.detCrmRow__name {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.detCrmRow__noteIcon {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--accent);
+  background: transparent;
+  cursor: pointer;
+}
+
+.detCrmRow__noteIcon:is(:hover, :focus-visible) {
+  background: var(--accent-dim);
+}
+
+.detCrmRow__noteTooltip {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  width: min(300px, calc(100vw - 120px));
+  max-height: 12rem;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: var(--font-size-label);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .detCrmRow strong {
@@ -9332,20 +9377,15 @@ a.btn.carPage__recsAddVisitFull,
   white-space: nowrap;
 }
 
-.detCrmRow__visitDate,
-.detCrmProfile__lastVisitDate {
+.detCrmRow__visitDate {
   color: color-mix(in oklab, var(--text) 90%, var(--text-h));
   font-size: var(--font-size-label);
   line-height: 1.25;
   font-weight: 560;
 }
 
-.detCrmRow__visitDate {
-  align-self: stretch;
-  text-align: left;
-}
-
 .detCrmRow__visitTitle {
+  max-inline-size: min(100%, 192px);
   color: color-mix(in oklab, var(--text) 78%, var(--muted));
   font-size: var(--font-size-label);
   font-weight: var(--font-weight-heading);
@@ -9421,110 +9461,6 @@ a.btn.carPage__recsAddVisitFull,
   margin-left: auto;
 }
 
-.detCrm__side {
-  position: sticky;
-  top: 72px;
-  max-height: calc(100svh - 84px);
-  overflow-y: auto;
-}
-
-.detCrmProfile {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.detCrmProfile__top {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-
-.detCrmProfile__identity {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.detCrmProfile__avatar {
-  width: 58px;
-  height: 58px;
-  border-radius: var(--radius-lg);
-}
-
-.detCrmProfile__title {
-  margin: 0;
-  font-size: var(--font-size-title);
-  line-height: 1.1;
-}
-
-/* Телефон сразу под именем клиента: мелкая подпись «тел:» и номер без подчёркивания. */
-.detCrmProfile__phoneLine {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  margin-top: 6px;
-}
-
-.detCrmProfile__phoneLabel {
-  color: var(--muted);
-  font-size: var(--font-size-caption);
-}
-
-.detCrmProfile__phone {
-  color: var(--text-primary);
-  font-size: var(--font-size-body);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  text-decoration: none;
-}
-
-a.detCrmProfile__phone:hover {
-  color: var(--accent);
-}
-
-.detCrmProfile__phone.is-empty {
-  color: var(--muted);
-  font-weight: 400;
-}
-
-.detCrmProfile__profileLink.btn {
-  flex: 0 0 var(--button-height);
-  align-self: center;
-  padding: 0;
-}
-
-.detCrmProfile__visitBtn.btn {
-  width: 100%;
-  justify-content: center;
-  border-radius: var(--radius-primary-button);
-}
-
-.detCrmProfile__car,
-.detCrmProfile__block {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-}
-
-.detCrmProfile__otherCar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  align-items: baseline;
-}
-
-.detCrmProfile__otherCar a {
-  color: var(--text-h);
-  font-weight: var(--font-weight-heading);
-}
-
-.detCrmProfile__carTitle {
-  color: var(--text-h);
-  font-weight: var(--font-weight-heading);
-}
-
 /* Подзаголовок блока в карточке клиента: тот же стиль, что у заголовков колонок списка. */
 .detCrmProfile__blockTitle {
   margin: 0;
@@ -9532,17 +9468,10 @@ a.detCrmProfile__phone:hover {
   font-size: var(--font-size-caption);
   font-weight: 700;
   line-height: 1.35;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-}
-
-.detCrmProfile__chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 .detCrmProfile__clientNote {
+  margin-top: 16px;
   padding: 12px;
   border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--code-bg) 46%, var(--bg));
@@ -9555,27 +9484,15 @@ a.detCrmProfile__phone:hover {
   gap: 8px;
 }
 
-.detCrmProfile__clientNoteHead {
-  justify-content: space-between;
-}
-
-.detCrmProfile__textAction {
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font: inherit;
-  font-size: var(--font-size-label);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.detCrmProfile__textAction:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.detCrmProfile__noteEdit.btn {
+  width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border-radius: var(--radius-sm);
 }
 
 .detCrmProfile__clientNoteText {
-  margin: 8px 0 0;
+  margin: 4px 0 0;
   color: color-mix(in oklab, var(--text) 92%, var(--text-h));
   font-size: var(--font-size-label);
   line-height: 1.45;
@@ -9602,12 +9519,6 @@ a.detCrmProfile__phone:hover {
   color: var(--accent);
   font-size: var(--font-size-label);
   font-weight: 700;
-}
-
-.detCrmProfile__discountRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .detCrmProfile__discountInput {
@@ -9682,67 +9593,6 @@ a.detCrmProfile__phone:hover {
   margin-top: 10px;
 }
 
-.detCrmProfile__block {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.detCrmProfile__privateLine,
-.detCrmProfile__privateNote {
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  background: color-mix(in oklab, var(--accent) 7%, var(--bg));
-  color: color-mix(in oklab, var(--text) 92%, var(--text-h));
-  font-size: var(--font-size-label);
-  line-height: 1.4;
-}
-
-.detCrmProfile__privateLine span,
-.detCrmProfile__privateNote span {
-  color: color-mix(in oklab, var(--text) 88%, var(--text-h));
-  font-weight: 560;
-}
-
-.detCrmVisitPhotos {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.detCrmVisitPhotos__item {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  padding: 0;
-  cursor: pointer;
-}
-
-.detCrmVisitPhotos__item img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-}
-
-.detCrmVisitPhotos__more {
-  position: absolute;
-  inset: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in oklab, black 56%, transparent);
-  color: var(--on-media);
-  font-size: var(--font-size-title-sm);
-  font-weight: 800;
-  line-height: 1;
-}
-
 @media (max-width: 960px) {
   .detCrm {
     padding-bottom: 18px;
@@ -9756,15 +9606,9 @@ a.detCrmProfile__phone:hover {
     font-size: var(--font-size-title);
   }
 
-  .detCrm__layout--withProfile {
-    grid-template-columns: minmax(0, 1fr);
-  }
+}
 
-  .detCrm__side {
-    position: static;
-    order: -1;
-  }
-
+@media (max-width: 640px) {
   .detCrm__listHead {
     display: none;
   }
@@ -9781,16 +9625,17 @@ a.detCrmProfile__phone:hover {
   }
 
   .detCrmRow {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 9px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
     padding: 12px;
     border-bottom: 0;
     border-radius: var(--radius-md);
     background: color-mix(in oklab, var(--card) 88%, var(--bg));
   }
 
-  .detCrmRow.is-selected {
-    box-shadow: inset 3px 0 0 var(--accent);
+  .detCrmRow__details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
   }
 
   .detCrmRow__client {
@@ -9800,29 +9645,14 @@ a.detCrmProfile__phone:hover {
   .detCrmRow__avatar {
     width: 38px;
     height: 38px;
-    border-radius: var(--radius-md);
   }
 
   .detCrmRow__car,
-  .detCrmRow__visit {
+  .detCrmRow__visit,
+  .detCrmRow__visitDate {
     padding-left: 48px;
   }
 
-  .detCrmProfile {
-    gap: 14px;
-  }
-
-  .detCrmProfile__top {
-    align-items: flex-start;
-  }
-
-  .detCrmProfile__title {
-    font-size: var(--font-size-title-sm);
-  }
-
-  .detCrmVisitPhotos {
-    gap: 6px;
-  }
 }
 
 @media (max-width: 520px) {
@@ -9854,13 +9684,6 @@ a.detCrmProfile__phone:hover {
   .detCrmRow small,
   .detCrmRow__visitDate {
     white-space: normal;
-  }
-
-  .detCrmRow__visitTitle {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
   }
 }
 
@@ -10061,7 +9884,8 @@ a.detCrmProfile__phone:hover {
   border-radius: var(--radius-md);
 }
 
-:is(.garageDash__visitLink, .detCrmRow:not(.is-selected), .navProfileDialog__item, .partnerToolsMenu__item):is(:hover, :focus-visible) {
+:is(.garageDash__visitLink, .navProfileDialog__item, .partnerToolsMenu__item):is(:hover, :focus-visible),
+.detCrmRow:has(.detCrmRow__profile:is(:hover, :focus-visible)) {
   background: var(--bg-row-hover);
 }
 

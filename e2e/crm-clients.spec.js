@@ -2,7 +2,8 @@ import { addVisit, api, attachCarByVin, deleteCar, expect, phoneDigits, randomVi
 
 /** Клиент сервиса не должен теряться из-за действий владельца авто. Правила — docs/CRM_CLIENTS.md. */
 
-const clientRow = (page, name) => page.getByRole('tabpanel').getByRole('button').filter({ hasText: name })
+const clientRow = (page, name) => page.getByRole('tabpanel').locator('.detCrmRow').filter({ hasText: name })
+const openClientProfile = (page, name) => clientRow(page, name).getByLabel(/^Профиль клиента:/).click()
 
 test('сервис добавляет авто с контактами — клиент появляется в CRM', async ({ openAs }) => {
   const page = await openAs('service')
@@ -48,7 +49,8 @@ test('клиент без визитов остаётся в CRM после уд
   const service = await openAs('service')
   await service.goto('/detailing/clients')
   await expect(clientRow(service, accounts.client.name)).toBeVisible()
-  await expect(service.locator(`a[href*="${phoneDigits(accounts.client.phone)}"]`)).toBeVisible()
+  await openClientProfile(service, accounts.client.name)
+  await expect(service.getByRole('dialog').locator(`a[href*="${phoneDigits(accounts.client.phone)}"]`)).toBeVisible()
 })
 
 test('новый владелец не получает контакты прежнего клиента', async ({ openAs, accounts, serviceCar }) => {
@@ -85,7 +87,7 @@ test('клиент без визитов виден, пока авто у вла
   const service = await openAs('service')
   await service.goto('/detailing/clients')
   await expect(clientRow(service, accounts.client.name)).toContainText('BMW X5')
-  await service.getByRole('button', { name: 'Запросить доступ к авто' }).click()
+  await clientRow(service, accounts.client.name).getByRole('link', { name: /^Запросить доступ к авто/ }).click()
   await service.getByRole('button', { name: 'Проверить VIN и продолжить' }).click()
   await service.getByRole('button', { name: 'Запросить добавление' }).click()
   await expect(service.getByRole('status')).toContainText('Запрос отправлен')
@@ -95,15 +97,16 @@ test('заметка и скидка остаются после того, ка�
   await addVisit(accounts.service, serviceCar)
   const service = await openAs('service')
   await service.goto('/detailing/clients')
-  await service.getByRole('button', { name: 'Добавить', exact: true }).click()
+  await openClientProfile(service, accounts.client.name)
+  await service.getByRole('button', { name: 'Добавить заметку' }).click()
   await service.getByLabel('Скидка в процентах').fill('10')
   await service.getByLabel('Заметка о клиенте').fill('Звонить после 18:00')
   await service.getByRole('button', { name: 'Сохранить' }).click()
-  await expect(service.getByRole('button', { name: 'Изменить' })).toBeVisible()
+  await expect(service.getByRole('button', { name: 'Изменить заметку' })).toBeVisible()
 
   await attachCarByVin(await openAs('client'), serviceCar.vin)
-  await service.reload()
-  await expect(clientRow(service, accounts.client.name)).toBeVisible()
+  await service.goto('/detailing/clients')
+  await openClientProfile(service, accounts.client.name)
   await expect(service.getByText('Звонить после 18:00')).toBeVisible()
   await expect(service.getByText('−10%')).toBeVisible()
 })
@@ -128,7 +131,7 @@ test('клиенту без авто можно добавить новое ил
   await service.goto('/detailing/clients')
   await expect(clientRow(service, accounts.client.name)).toContainText('Раньше: BMW X5')
 
-  await service.getByRole('button', { name: 'Добавить авто', exact: true }).click()
+  await clientRow(service, accounts.client.name).getByRole('link', { name: /^Добавить авто/ }).click()
   await service.getByLabel('VIN', { exact: true }).fill(randomVin())
   await service.getByRole('button', { name: 'Проверить VIN и продолжить' }).click()
   await expect(service.getByLabel('Имя', { exact: true })).toHaveValue(accounts.client.name)
@@ -141,6 +144,8 @@ test('клиенту без авто можно добавить новое ил
   await expect(clientRow(service, accounts.client.name)).toHaveCount(1)
   await expect(clientRow(service, accounts.client.name)).toContainText('Kia K5')
 
+  await openClientProfile(service, accounts.client.name)
+  await service.getByRole('link', { name: 'Управление клиентом' }).click()
   service.once('dialog', (dialog) => void dialog.accept())
   await service.getByRole('button', { name: 'Удалить клиента' }).click()
   await expect(clientRow(service, accounts.client.name)).toHaveCount(0)
