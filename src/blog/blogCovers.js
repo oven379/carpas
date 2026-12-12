@@ -15,6 +15,7 @@ import cover13 from '../assets/home-road-honda.webp?url'
 import cover14 from '../assets/home-app-showcase-honda.webp?url'
 import cover15 from '../assets/partner-landing-light.webp?url'
 import cover16 from '../assets/light-pilot-car-screen.webp?url'
+import cover17 from '../assets/light-pilot-automotive.webp?url'
 
 export const BLOG_CATEGORIES = [
   {
@@ -83,6 +84,7 @@ const covers = {
   'bortovoj-zhurnal-avtomobilya-v-telefone': { src: cover14, alt: "Интерфейс бортового журнала карпас", category: 'maintenance' },
   'istoriya-obsluzhivaniya-i-cena-avto-pri-prodazhe': { src: cover2, alt: "История обслуживания для владельца автомобиля", category: 'used' },
   'carpas-crm-i-gotovyj-lending-dlya-detejlinga': { src: cover15, alt: "Публичная страница сервиса в карпас", category: 'business' },
+  'carpas-ne-tolko-crm-istoriya-avtomobilya': { src: cover17, alt: "Автомобиль у современного здания — иллюстрация к статье об истории автомобиля", category: 'business' },
 }
 
 export function getBlogCover(slug) { return covers[slug] }

@@ -14,7 +14,22 @@ export function buildBreadcrumbJsonLd(items) {
   }
 }
 
-export function buildSoftwareJsonLd({ path, name, description, audience }) {
+const FREE_OFFER = { '@type': 'Offer', price: '0', priceCurrency: 'RUB' }
+
+/** Стоимость для бизнеса: 3 000 ₽ в месяц (та же цифра — в текстах /business и /partner/consultation). */
+export const BUSINESS_OFFER = {
+  '@type': 'Offer',
+  price: '3000',
+  priceCurrency: 'RUB',
+  priceSpecification: {
+    '@type': 'UnitPriceSpecification',
+    price: '3000',
+    priceCurrency: 'RUB',
+    unitText: 'месяц',
+  },
+}
+
+export function buildSoftwareJsonLd({ path, name, description, audience, offer = FREE_OFFER }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -25,7 +40,7 @@ export function buildSoftwareJsonLd({ path, name, description, audience }) {
     url: absoluteUrl(path),
     description,
     audience: audience ? { '@type': 'Audience', audienceType: audience } : undefined,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'RUB' },
+    offers: offer,
     publisher: { '@type': 'Organization', name: SITE_NAME },
   }
 }

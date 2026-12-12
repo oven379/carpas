@@ -1,12 +1,11 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { PartnerAuthLink } from '../../about-landing/PartnerAuthLink.tsx'
 import { Seo } from '../../seo/Seo.jsx'
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildSoftwareJsonLd } from '../../seo/marketingJsonLd.js'
+import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildSoftwareJsonLd, BUSINESS_OFFER } from '../../seo/marketingJsonLd.js'
 import { LandingNav } from '../../about-landing/LandingNav.tsx'
 import { LandingFooter } from '../../about-landing/LandingFooter.tsx'
 import { FadeSection } from '../../about-landing/FadeSection.tsx'
 import { HowStep, FaqAccordion } from '../../about-landing/LandingPrimitives.tsx'
-import { AppDownload } from '../../about-landing/AppDownload.tsx'
 import { getCityBySlug, businessCities } from './businessCities.js'
 import '../../about-landing/AboutLanding.css'
 // .blogCrumbs (хлебные крошки) определён в Blog.css: подключаем явно, иначе при ленивой загрузке блога стили пропадают.
@@ -20,21 +19,26 @@ export default function BusinessGeoPage() {
 
   const { name, inCity } = city
   const title = `CRM для детейлинга и СТО ${inCity} — КарПас`
-  const description = `КарПас — CRM и программа для детейлинга, тюнинга, автомоек и СТО ${inCity}: клиенты, история визитов, фотоотчёты и напоминания. Публичная страница сервиса и бесплатное подключение на этапе запуска.`
+  const description = `КарПас для детейлинга, тюнинга, автомоек и СТО ${inCity}: база автомобилей и клиентов, история работ с фото и связь с клиентом после визита.`
 
   const faqItems = [
     {
       question: `Работает ли КарПас ${inCity}?`,
-      answer: `Да. КарПас работает по всей России, включая ${name}. Подключение и настройка — онлайн, приезжать никуда не нужно. Ваша публичная страница сервиса помогает клиентам ${inCity} найти вас по ссылке, в соцсетях и на картах.`,
+      answer: `Да. КарПас работает по всей России, включая ${name}. Демонстрация, подключение и настройка проходят онлайн.`,
     },
     {
       question: `Каким сервисам ${inCity} подходит КарПас?`,
-      answer: `Детейлинг-центрам, тюнинг-ателье, студиям оклейки и автозвука, автомойкам, СТО и автосервисам ${inCity} — всем, кому нужна база клиентов, история обслуживания автомобилей и фотоотчёты.`,
+      answer: `Детейлинг-центрам, тюнинг-ателье, студиям оклейки и автозвука, автомойкам, СТО и автосервисам ${inCity} — всем, кому важно сохранить результат работы и связь с клиентом.`,
     },
     {
       question: 'Сколько стоит подключение?',
       answer:
-        'На этапе запуска подключение бесплатное: помощь с настройкой и публичная страница-лендинг сервиса включены. От вас — внести первых клиентов и попробовать.',
+        '3 000 рублей в месяц. Условия тестового периода и подключения уточняются при демонстрации.',
+    },
+    {
+      question: 'КарПас заменит нашу CRM?',
+      answer:
+        'Не обязательно. КарПас может работать самостоятельно или дополнять вашу CRM: он ведёт историю автомобиля, которой пользуются и сервис, и владелец.',
     },
   ]
 
@@ -49,6 +53,7 @@ export default function BusinessGeoPage() {
       name: `КарПас — CRM для детейлинга и СТО ${inCity}`,
       description,
       audience: `Детейлинг, тюнинг, автомойки, СТО и автосервисы ${inCity}`,
+      offer: BUSINESS_OFFER,
     }),
     buildFaqJsonLd(faqItems),
   ]
@@ -71,56 +76,54 @@ export default function BusinessGeoPage() {
             </div>
             <h1 className="al-hero__h1">CRM для детейлинга, тюнинга и СТО {inCity}</h1>
             <p className="al-hero__sub">
-              Ведите клиентов и историю их автомобилей, показывайте фотоотчёты «до/после» и возвращайте клиентов{' '}
-              {inCity}. Публичная страница сервиса помогает клиентам {inCity} найти вас — по ссылке, в соцсетях и на
-              картах.
+              Ваш клиент уехал. Отношения с ним — нет. КарПас помогает сохранять историю выполненных работ, показывать
+              результат клиентам и поддерживать связь после обслуживания.
             </p>
             <div className="al-hero__ctaRow">
-              <PartnerAuthLink to="/auth/partner/apply" className="al-btnPrimarySolid">
-                Подключить сервис
-              </PartnerAuthLink>
+              <Link to="/partner/consultation" className="al-btnPrimarySolid">
+                Записаться на демонстрацию
+              </Link>
               <Link to="/business" className="al-btnOutline">
-                Подробнее о CRM
+                Как работает КарПас
               </Link>
             </div>
             <p className="al-heroNote">
-              Подключение и настройка — онлайн. На этапе запуска бесплатно, лендинг сервиса в подарок.
+              Демонстрация и подключение — онлайн. Стоимость — 3 000 рублей в месяц.
             </p>
-            <AppDownload />
           </FadeSection>
 
           <FadeSection className="al-how">
             <h2 className="al-sectionTitle">
               Что даёт КарПас сервисам {inCity}
             </h2>
-            <p className="al-sectionSub">Инструмент для доверия клиентов и повторных визитов {inCity}.</p>
+            <p className="al-sectionSub">Вся работа с автомобилем и клиентом — в одной истории.</p>
             <div className="al-benefits">
               <article className="al-benefitCard">
                 <h3 className="al-benefitCard__title">Клиенты и автомобили</h3>
                 <p className="al-benefitCard__text">
-                  База клиентов и авто {inCity}: поиск за секунды по имени, телефону, VIN и госномеру, история
-                  обслуживания и фото последнего визита.
+                  Единая база с поиском по имени, телефону, VIN и госномеру. Перед визитом видно, какие работы вы уже
+                  выполняли.
                 </p>
               </article>
               <article className="al-benefitCard">
-                <h3 className="al-benefitCard__title">Фотоотчёты и доверие</h3>
+                <h3 className="al-benefitCard__title">Фотоотчёты</h3>
                 <p className="al-benefitCard__text">
-                  Фото «до/после» показывают качество работ и остаются у клиента в приложении — это портфолио и реклама
-                  одновременно.
+                  Фотографии до и после привязаны к автомобилю, а не остаются в телефоне мастера. Клиент видит результат
+                  вашего труда.
                 </p>
               </article>
               <article className="al-benefitCard">
-                <h3 className="al-benefitCard__title">Локальное продвижение {inCity}</h3>
+                <h3 className="al-benefitCard__title">Страница вашего бизнеса</h3>
                 <p className="al-benefitCard__text">
-                  Публичная страница-витрина помогает клиентам {inCity} найти ваш детейлинг, тюнинг-ателье или СТО — по
-                  ссылке, на картах и в соцсетях.
+                  Услуги, адрес, режим работы и контакты на публичной странице. Ссылку можно указать на картах и в
+                  соцсетях, чтобы клиенты {inCity} вас нашли.
                 </p>
               </article>
               <article className="al-benefitCard">
-                <h3 className="al-benefitCard__title">Напоминания и повторные визиты</h3>
+                <h3 className="al-benefitCard__title">Связь после визита</h3>
                 <p className="al-benefitCard__text">
-                  Фильтр «Давно не были» и запись в один тап: клиент нажимает «Записаться» — вы получаете уведомление и
-                  возвращаете его без скидок.
+                  Планируйте следующий контакт и смотрите, кто давно не приезжал. Клиент может сам отправить заявку на
+                  запись.
                 </p>
               </article>
             </div>
@@ -128,24 +131,24 @@ export default function BusinessGeoPage() {
 
           <FadeSection className="al-timeline">
             <h2 className="al-sectionTitle">Как подключиться {inCity}</h2>
-            <p className="al-sectionSub">Три шага — и клиенты видят ваш сервис в истории своих авто.</p>
+            <p className="al-sectionSub">От демонстрации до первого визита.</p>
             <div className="al-how__list">
               <HowStep
                 n="01"
-                title="Оставьте заявку на партнёрство"
-                desc={`Расскажите о сервисе ${inCity} — подключим и настроим публичную страницу.`}
+                title="Запишитесь на демонстрацию"
+                desc="Покажем КарПас со стороны бизнеса и глазами клиента, ответим на вопросы."
                 showStem
               />
               <HowStep
                 n="02"
-                title="Привяжите автомобили клиентов"
-                desc="Отправьте заявку на привязку по данным авто — клиент подтверждает в один клик."
+                title="Добавьте автомобили клиентов"
+                desc="Создайте карточки по VIN или госномеру. Если машина уже есть в гараже владельца, он подтвердит заявку."
                 showStem
               />
               <HowStep
                 n="03"
-                title="Ведите историю прозрачно"
-                desc="Визиты, фото и напоминания — клиент видит качество работы и возвращается."
+                title="Фиксируйте работы"
+                desc="Услуги, фото и рекомендации сохраняются в истории автомобиля — для вас и для клиента."
                 showStem={false}
               />
             </div>
@@ -161,13 +164,16 @@ export default function BusinessGeoPage() {
 
           <FadeSection className="al-final">
             <div className="al-final__line" aria-hidden />
-            <h2 className="al-final__h2">Подключите сервис {inCity}</h2>
-            <p className="al-final__sub">Бесплатно на этапе запуска. Лендинг сервиса — в подарок.</p>
+            <h2 className="al-final__h2">Покажем КарПас вашему сервису {inCity}</h2>
+            <p className="al-final__sub">Оставьте заявку — свяжемся и договоримся об удобном времени.</p>
             <div className="al-hero__ctaRow" style={{ justifyContent: 'center' }}>
-              <PartnerAuthLink to="/auth/partner/apply" className="al-btnPrimarySolid">
-                Подключить сервис
-              </PartnerAuthLink>
+              <Link to="/partner/consultation" className="al-btnPrimarySolid">
+                Получить демонстрацию
+              </Link>
             </div>
+            <p className="al-final__note">
+              Уже решили? <PartnerAuthLink to="/auth/partner/apply">Подключить сервис</PartnerAuthLink>
+            </p>
           </FadeSection>
 
           <FadeSection className="geoCities">

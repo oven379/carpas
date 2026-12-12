@@ -42,3 +42,24 @@ test('trackHit отправляет хит сразу, когда заголов
     delete globalThis.document
   }
 })
+
+test('счётчик консультаций получает только просмотры лендинга и его цель', () => {
+  const calls = []
+  globalThis.window = { ym: (...args) => calls.push(args) }
+  globalThis.document = { title: 'карпас' }
+  try {
+    for (const path of ['/blog', '/partner/consultation?utm_source=direct', '/', '/partner/consultation/']) {
+      trackHit({ url: 'https://carpasss.ru' + path, referer: '', maxWaitMs: 0 })
+    }
+    reachGoal(GOALS.partnerApplySubmit)
+    reachGoal(GOALS.consultationSubmit)
+    const consultationCalls = calls.filter(([id]) => id === 114929350)
+    assert.deepEqual(consultationCalls.map(([, method]) => method), ['init', 'hit', 'hit', 'reachGoal'])
+    assert.match(consultationCalls[1][2], /utm_source=direct/)
+    assert.equal(consultationCalls[3][2], 'consultation_submit')
+    assert.equal(calls.filter(([id]) => id === 113104738).length, 6)
+  } finally {
+    delete globalThis.window
+    delete globalThis.document
+  }
+})

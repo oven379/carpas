@@ -1,5 +1,4 @@
 import { Link, useParams } from 'react-router-dom'
-import { PartnerAuthLink } from '../about-landing/PartnerAuthLink.tsx'
 import { Seo } from '../seo/Seo.jsx'
 import { buildBreadcrumbJsonLd } from '../seo/marketingJsonLd.js'
 import { buildArticleJsonLd } from './blogJsonLd.js'
@@ -30,8 +29,8 @@ export default function BlogArticlePage() {
   const jsonLd = [
     buildBreadcrumbJsonLd([
       { name: 'Главная', path: '/' },
-      { name: 'Блог', path: '/blog' },
-      { name: post.title, path: `/blog/${post.slug}` },
+      { name: 'Блог', path: '/blog/' },
+      { name: post.title, path: `/blog/${post.slug}/` },
     ]),
     buildArticleJsonLd(post),
   ]
@@ -45,7 +44,7 @@ export default function BlogArticlePage() {
       <Seo
         title={`${post.seoTitle || post.title} — карпас`}
         description={post.description}
-        canonicalPath={`/blog/${post.slug}`}
+        canonicalPath={`/blog/${post.slug}/`}
         ogType="article"
         ogImage={post.ogImage || `/og/${post.slug}.jpg`}
         jsonLd={jsonLd}
@@ -56,7 +55,7 @@ export default function BlogArticlePage() {
         <div className="al-shell">
           <article className="blogArticle">
             <nav className="blogCrumbs" aria-label="Хлебные крошки">
-              <Link to="/">Главная</Link> · <Link to="/blog">Блог</Link>
+              <Link to="/">Главная</Link> · <Link to="/blog/">Блог</Link>
             </nav>
             <h1 className="blogArticle__title">{post.title}</h1>
             <p className="blogArticle__meta">
@@ -71,32 +70,33 @@ export default function BlogArticlePage() {
             <aside className="blogCta">
               {post.cta === 'business' ? (
                 <>
-                  <h2 className="blogCta__title">Подключите сервис к карпас</h2>
+                  <h2 className="blogCta__title">Ваш клиент уехал. Отношения с ним — нет.</h2>
                   <p className="blogCta__sub">
-                    Актуальные условия подключения и возможности CRM — в разделе для бизнеса.
+                    карпас помогает сохранять историю работ с фотографиями и поддерживать связь с клиентами после
+                    обслуживания. Покажем, как это выглядит на практике.
                   </p>
                   <div className="blogCta__row">
-                    <PartnerAuthLink
-                      to="/auth/partner/apply"
+                    <Link
+                      to="/partner/consultation"
                       className="al-btnPrimarySolid"
                       onClick={() => reachGoal(GOALS.blogCtaBusiness, { article: post.slug })}
                     >
-                      Подключить сервис
-                    </PartnerAuthLink>
+                      Записаться на демонстрацию
+                    </Link>
                     <Link to="/business" className="al-btnOutline">
-                      Подробнее о CRM
+                      Как работает карпас
                     </Link>
                   </div>
                 </>
               ) : (
                 <>
-                  <h2 className="blogCta__title">Заведите электронную сервисную книжку</h2>
+                  <h2 className="blogCta__title">Сохраните историю своего автомобиля</h2>
                   <p className="blogCta__sub">
-                    Начните бесплатно: добавьте свои автомобили и сохраняйте визиты, фото и документы в телефоне.
+                    карпас — цифровой бортовой журнал: обслуживание, фотографии, документы и важные события. Для владельцев бесплатно.
                   </p>
                   <div className="blogCta__row">
                     <Link
-                      to="/auth/owner"
+                      to={post.ownerRegistration ? "/auth/owner?register=1" : "/auth/owner"}
                       className="al-btnPrimarySolid"
                       onClick={() => reachGoal(GOALS.blogCtaOwner, { article: post.slug })}
                     >
@@ -125,7 +125,7 @@ export default function BlogArticlePage() {
               <div className="blogList">
                 {others.map((p) => (
                   <article className="blogCard" key={p.slug}>
-                    <Link to={`/blog/${p.slug}`} className="blogCard__link">
+                    <Link to={`/blog/${p.slug}/`} className="blogCard__link">
                       <img className="blogCard__cover" src={getBlogCover(p.slug).src} alt={getBlogCover(p.slug).alt} width="1200" height="675" loading="lazy" decoding="async" />
                       <h3 className="blogCard__title">{p.title}</h3>
                       <p className="blogCard__desc">{p.description}</p>

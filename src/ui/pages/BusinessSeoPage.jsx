@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { PartnerAuthLink } from '../../about-landing/PartnerAuthLink.tsx'
 import { Seo } from '../../seo/Seo.jsx'
-import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildSoftwareJsonLd } from '../../seo/marketingJsonLd.js'
+import { buildBreadcrumbJsonLd, buildFaqJsonLd, buildSoftwareJsonLd, BUSINESS_OFFER } from '../../seo/marketingJsonLd.js'
 import { LandingNav } from '../../about-landing/LandingNav.tsx'
 import { LandingFooter } from '../../about-landing/LandingFooter.tsx'
 import { FadeSection } from '../../about-landing/FadeSection.tsx'
@@ -9,52 +9,80 @@ import { HowStep, FaqAccordion } from '../../about-landing/LandingPrimitives.tsx
 import { AppDownload } from '../../about-landing/AppDownload.tsx'
 import crmPanelSrc from '../../assets/crm-panel-light.webp?url'
 import partnerLandingSrc from '../../assets/partner-landing-light.webp?url'
-import { businessCities } from './businessCities.js'
+import productOverviewSrc from '../../assets/product-overview-light.webp?url'
 import '../../about-landing/AboutLanding.css'
 
-const title = 'CRM для детейлинга, тюнинга и СТО — КарПас'
+// Структура и тексты страницы — docs/BUSINESS_PAGES.md.
+
+const title = 'CRM для детейлинга, СТО и автосервисов — КарПас'
 const description =
-  'КарПас — CRM и программа для детейлинга, тюнинг-ателье, автомоек, СТО и автосервисов: клиенты, автомобили, история визитов, фотоотчёты и напоминания.'
+  'КарПас помогает детейлингу и СТО вести базу автомобилей и клиентов, сохранять историю работ с фото и поддерживать связь после обслуживания.'
+
+const features = [
+  {
+    title: 'База автомобилей и клиентов',
+    text: 'Храните информацию о клиентах и их автомобилях. Находите нужную запись по имени, телефону, VIN или госномеру.',
+  },
+  {
+    title: 'История визитов',
+    text: 'Фиксируйте каждое обращение: выполненные услуги, пробег, заметки и рекомендации.',
+  },
+  {
+    title: 'Фотоотчёты',
+    text: 'Сохраняйте фотографии до и после и показывайте клиенту результат вашего труда.',
+  },
+  {
+    title: 'Напоминания',
+    text: 'Планируйте следующий контакт и находите через фильтр «Давно не были» клиентов, которым пора предложить обслуживание.',
+  },
+  {
+    title: 'Заявки и обращения',
+    text: 'Клиент нажимает «Записаться» в истории автомобиля — вы получаете заявку и связываетесь с ним.',
+  },
+  {
+    title: 'Страница вашего бизнеса',
+    text: 'Расскажите о компании, услугах и контактах на публичной странице. Она входит в подключение.',
+  },
+]
 
 const faqItems = [
   {
-    question: 'Для каких сервисов подходит CRM КарПас?',
+    question: 'КарПас заменяет нашу CRM?',
     answer:
-      'Сервис подходит для детейлинг-центров, тюнинг-ателье, студий оклейки и автозвука, автомоек, СТО и автосервисов — всем, кому нужна история клиентов и автомобилей с фотоотчётами.',
+      'Не обязательно. КарПас может быть самостоятельным инструментом или дополнять вашу CRM. Его основная задача — вести историю автомобиля и объединять информацию бизнеса и владельца. Складской и бухгалтерский учёт он не заменяет.',
   },
   {
-    question: 'Подходит ли КарПас тюнинг-ателье и студиям оклейки?',
+    question: 'Сколько стоит КарПас?',
     answer:
-      'Да. Тюнинг, оклейка плёнкой, детейлинг, автозвук — это визуальные работы, которые важно показывать. В КарПас каждый проект сохраняется с фото «до/после» и остаётся у клиента, а история сборки помогает объяснить покупателю выполненные доработки.',
+      'Стоимость подключения для бизнеса — 3 000 рублей в месяц. Условия тестового периода и подключения уточняются при демонстрации.',
   },
   {
-    question: 'Чем КарПас полезен пригонщикам и автоподбору?',
+    question: 'Нужно ли клиенту устанавливать приложение?',
     answer:
-      'Пригонщик заводит пригнанное авто в КарПас — осмотр, проверка, работы перед выдачей, фото — и передаёт клиенту машину с готовой прозрачной историей. Это отстраивает от конкурентов, повышает доверие и помогает клиенту показать выполненные работы при продаже.',
+      'Вести базу и визиты вы можете и без этого. Чтобы видеть историю своего автомобиля, клиенту нужен аккаунт в приложении или на сайте. Лучше всего рассказать об этом при выдаче автомобиля, когда есть что показать: фото, список работ и рекомендации.',
   },
   {
-    question: 'КарПас — это программа для автосервиса?',
-    answer:
-      'КарПас — это CRM-часть программы для автосервиса: клиентская база, история обслуживания, фотоотчёты и напоминания. Он не заменяет учётные системы с заказ-нарядами и складом (1С и подобные), а дополняет их клиентской историей и приложением для клиента, где тот видит работы и записывается сам.',
+    question: 'Можем ли мы добавлять фотографии и выполненные работы?',
+    answer: 'Да. Подключённый бизнес фиксирует визиты, работы и фотоотчёты в карточке автомобиля — с телефона или компьютера.',
   },
   {
-    question: 'Можно ли отправлять клиенту уведомление о готовности машины?',
-    answer: 'Да. В CRM предусмотрены push-уведомления и сценарии напоминаний после визита клиента.',
-  },
-  {
-    question: 'Что если у клиента уже есть гараж в КарПас, а мой сервис ещё не подключён?',
+    question: 'Может ли клиент видеть все записи по автомобилю?',
     answer:
-      'Владельцы могут вести историю своих автомобилей в КарПас самостоятельно, без вашего участия. Подключившись, вы отправляете заявку на привязку к автомобилю клиента — после одобрения ваши визиты и фотоотчеты добавляются в ту же историю, а ваше имя и логотип видны в ней как подтверждённый сервис.',
+      'В личной истории владелец видит свои записи и визиты подключённых сервисов — они отображаются отдельно, с указанием источника. По публичной ссылке доступны только записи владельца и прикреплённые к ним документы.',
   },
   {
     question: 'Как связать автомобиль клиента с моим сервисом?',
     answer:
-      'В разделе «Заявки» вы отправляете запрос на привязку по данным автомобиля клиента; после одобрения владельцем визиты синхронизируются автоматически.',
+      'Создайте карточку автомобиля. Если машина уже есть в личном гараже владельца, КарПас отправит ему заявку: после одобрения вы сможете добавлять визиты в историю этого автомобиля.',
   },
   {
-    question: 'Чем подтверждённая история полезна клиенту?',
+    question: 'Для каких компаний подходит КарПас?',
     answer:
-      'В истории видно, какой сервис добавил визит. Клиент может посмотреть работы, фото и рекомендации мастера, а при продаже — подготовить документы о выполненном обслуживании.',
+      'Для детейлинг-центров, автосервисов и СТО, автомоек, тюнинг-ателье, студий оклейки и компаний по пригону авто — всем, кому важно сохранить результат работы и связь с клиентом.',
+  },
+  {
+    question: 'Как начать пользоваться?',
+    answer: 'Оставьте заявку. Мы покажем систему, поможем подключиться и объясним основные сценарии работы.',
   },
 ]
 
@@ -66,9 +94,10 @@ export default function BusinessSeoPage() {
     ]),
     buildSoftwareJsonLd({
       path: '/business',
-      name: 'КарПас CRM для детейлинга и СТО',
+      name: 'КарПас для детейлинга и СТО',
       description,
       audience: 'Детейлинг-центры, СТО, автосервисы',
+      offer: BUSINESS_OFFER,
     }),
     buildFaqJsonLd(faqItems),
   ]
@@ -82,44 +111,120 @@ export default function BusinessSeoPage() {
         <div className="al-shell">
           <FadeSection className="al-hero">
             <div className="al-eyebrow">
-              <span className="al-eyebrow__text">КарПас для бизнеса</span>
+              <span className="al-eyebrow__text">CRM для детейлинга, СТО и автосервисов</span>
             </div>
-            <h1 className="al-hero__h1">CRM для детейлинга, СТО и автосервисов</h1>
+            <h1 className="al-hero__h1">Ваш клиент уехал. Отношения с ним — нет.</h1>
             <p className="al-hero__sub">
-              Ведите клиентов и автомобили, сохраняйте историю визитов, показывайте фотоотчеты до/после и
-              возвращайте клиентов через напоминания.
+              КарПас — платформа цифровой истории автомобиля, которая помогает детейлинг-центрам и автосервисам
+              сохранять историю выполненных работ, показывать результат клиентам и поддерживать связь после
+              обслуживания.
             </p>
             <div className="al-hero__ctaRow">
-              <PartnerAuthLink to="/auth/partner/apply" className="al-btnPrimarySolid">
-                Подключить сервис
-              </PartnerAuthLink>
-              <Link to="/owners" className="al-hero__scrollLink">
-                Для владельцев авто
+              <Link to="/partner/consultation" className="al-btnPrimarySolid">
+                Записаться на демонстрацию
               </Link>
+              <a href="#how-it-works" className="al-btnOutline">
+                Как работает КарПас
+              </a>
             </div>
             <p className="al-heroNote">
-              Работайте с системой где удобно: <b>мобильное приложение</b>, <b>веб</b> и <b>мобильная версия</b>.
-              Визит и фотоотчёт можно добавить прямо с телефона в сервисе.
+              Для детейлингов, автосервисов и других компаний автомобильной сферы.
             </p>
-            <AppDownload />
           </FadeSection>
 
           <FadeSection className="al-timeline">
             <h2 className="al-sectionTitle">
-              Публичная страница — <b>в подарок</b>
+              Работа выполнена. <b>А что остаётся после визита?</b>
             </h2>
-            <p className="al-sectionSub">Готовый лендинг сервиса — сразу после подключения.</p>
-            <div className="al-showcase al-showcase--wide">
+            <p className="al-sectionSub">
+              Фотографии хранятся в телефоне мастера. Информация об услугах теряется в переписках. Рекомендации
+              забываются, а следующий контакт с клиентом зависит от администратора.
+            </p>
+            <div className="al-showcase al-showcase--wide al-showcase--reverse">
               <div className="al-showcase__text">
                 <p className="al-showcase__lead">
-                  Вам не нужен отдельный сайт: КарПас даёт публичную страницу сервиса, которую можно указать
-                  в соцсетях, на картах и в визитке.
+                  КарПас помогает собрать эту информацию в единую систему и сохранить её в истории автомобиля.
                 </p>
                 <ul className="al-featureList">
-                  <li>Баннер, логотип и описание вашего бренда</li>
-                  <li>Список услуг и режим работы</li>
-                  <li>Галерея фото работ</li>
-                  <li>Кнопка «Позвонить» и контакты — клиент звонит в один тап</li>
+                  <li>История выполненных работ не теряется в переписках</li>
+                  <li>Фотоотчёты остаются привязаны к автомобилю</li>
+                  <li>Информация о клиентах и визитах доступна бизнесу</li>
+                  <li>У клиента появляется удобная история обслуживания своей машины</li>
+                </ul>
+              </div>
+              <div className="al-frame">
+                <div className="al-frame__bar" aria-hidden="true">
+                  <span className="al-frame__dot" />
+                  <span className="al-frame__dot" />
+                  <span className="al-frame__dot" />
+                </div>
+                <img
+                  className="al-frame__img"
+                  src={crmPanelSrc}
+                  alt="Панель сервиса КарПас: список клиентов и автомобилей с поиском и карточкой клиента"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </FadeSection>
+
+          <FadeSection id="how-it-works" className="al-timeline">
+            <h2 className="al-sectionTitle">
+              От первого визита <b>до следующего обращения</b>
+            </h2>
+            <p className="al-sectionSub">Как работает КарПас.</p>
+            <div className="al-how__list">
+              <HowStep
+                n="01"
+                title="Добавьте автомобиль"
+                desc="Создайте карточку автомобиля и привяжите её к клиенту. Используйте VIN, госномер и другие доступные данные."
+                showStem
+              />
+              <HowStep
+                n="02"
+                title="Зафиксируйте выполненные работы"
+                desc="Сохраняйте услуги, фотографии до и после, заметки, рекомендации и документы."
+                showStem
+              />
+              <HowStep
+                n="03"
+                title="Передайте информацию клиенту"
+                desc="Клиент сохраняет историю своего автомобиля в КарПас и возвращается к информации о выполненных работах."
+                showStem
+              />
+              <HowStep
+                n="04"
+                title="Продолжайте общение"
+                desc="Используйте историю визитов, заметки и напоминания, чтобы не терять контакт и вовремя предлагать дальнейшее обслуживание."
+                showStem={false}
+              />
+            </div>
+          </FadeSection>
+
+          <FadeSection className="al-how">
+            <h2 className="al-sectionTitle">
+              Всё необходимое <b>для работы с автомобилями и клиентами</b>
+            </h2>
+            <p className="al-sectionSub">В приложении, на сайте и в мобильной версии — данные везде одни.</p>
+            <div className="al-benefits">
+              {features.map((feature) => (
+                <article className="al-benefitCard" key={feature.title}>
+                  <h3 className="al-benefitCard__title">{feature.title}</h3>
+                  <p className="al-benefitCard__text">{feature.text}</p>
+                </article>
+              ))}
+            </div>
+            <div className="al-showcase al-showcase--wide al-shot">
+              <div className="al-showcase__text">
+                <p className="al-showcase__lead">
+                  Публичная страница рассказывает о вашей компании. Ссылку можно указать в соцсетях, на картах и в
+                  визитке.
+                </p>
+                <ul className="al-featureList">
+                  <li>Логотип, баннер и описание</li>
+                  <li>Услуги, адрес и режим работы</li>
+                  <li>Фото работ из визитов, которые вы разрешили публиковать</li>
+                  <li>Телефон, сайт и соцсети</li>
                 </ul>
               </div>
               <div className="al-frame">
@@ -140,153 +245,85 @@ export default function BusinessSeoPage() {
 
           <FadeSection className="al-timeline">
             <h2 className="al-sectionTitle">
-              Все клиенты и авто — <b>в одном месте</b>
+              Клиент получает не просто услугу. <b>Он сохраняет историю своего автомобиля.</b>
             </h2>
-            <p className="al-sectionSub">Панель сервиса: база клиентов, история и заявки на запись.</p>
+            <p className="al-sectionSub">
+              После посещения вашего центра клиент может вести цифровую историю машины. Она продолжается и после
+              визитов в другие сервисы.
+            </p>
             <div className="al-showcase al-showcase--wide al-showcase--reverse">
               <div className="al-showcase__text">
+                <p className="al-showcase__lead">В ней можно хранить:</p>
                 <ul className="al-featureList">
-                  <li>
-                    <b>Поиск за 3 секунды.</b> По имени, телефону, VIN-коду и госномеру.
-                  </li>
-                  <li>
-                    <b>Фильтр «Давно не были».</b> Видно, кого не было больше 15 дней — кому напомнить.
-                  </li>
-                  <li>
-                    <b>Карточка клиента с заметкой.</b> Предпочтения и важные детали под рукой.
-                  </li>
-                  <li>
-                    <b>Заявки на запись.</b> Клиент нажал «Записаться» — приходит уведомление, вы перезваниваете.
-                  </li>
+                  <li>Историю обслуживания</li>
+                  <li>Фотографии выполненных работ</li>
+                  <li>Пробег и важные события</li>
+                  <li>Документы и рекомендации</li>
+                  <li>Другие посещения и работы, которые владелец добавляет сам</li>
                 </ul>
               </div>
-              <div className="al-frame">
-                <div className="al-frame__bar" aria-hidden="true">
-                  <span className="al-frame__dot" />
-                  <span className="al-frame__dot" />
-                  <span className="al-frame__dot" />
-                </div>
-                <img
-                  className="al-frame__img"
-                  src={crmPanelSrc}
-                  alt="Панель сервиса КарПас: список клиентов и автомобилей с поиском и карточкой клиента"
-                  loading="lazy"
-                />
-              </div>
+              <img
+                className="al-frame__img"
+                src={productOverviewSrc}
+                alt="Приложение КарПас: гараж клиента, карточка автомобиля и история визитов"
+                loading="lazy"
+              />
             </div>
+            <AppDownload title="Приложение КарПас" />
           </FadeSection>
 
           <FadeSection className="al-how">
             <h2 className="al-sectionTitle">
-              Что даёт <b>КарПас</b>
+              Не просто CRM. <b>История автомобиля, которая остаётся с владельцем.</b>
             </h2>
-            <p className="al-sectionSub">Инструмент для доверия клиентов и повторных визитов.</p>
+            <p className="al-sectionSub">
+              CRM обычно помогает компании управлять собственной клиентской базой. КарПас объединяет два сценария.
+            </p>
             <div className="al-benefits">
               <article className="al-benefitCard">
-                <h3 className="al-benefitCard__title">Клиенты и автомобили</h3>
+                <h3 className="al-benefitCard__title">Для бизнеса</h3>
                 <p className="al-benefitCard__text">
-                  В карточке клиента видно авто, пробег, дату последнего визита, историю обслуживания и фото
-                  последнего визита.
+                  Управление клиентами, автомобилями, визитами и выполненными работами.
                 </p>
               </article>
               <article className="al-benefitCard">
-                <h3 className="al-benefitCard__title">Фотоотчеты и доверие</h3>
+                <h3 className="al-benefitCard__title">Для владельца</h3>
                 <p className="al-benefitCard__text">
-                  Фото до/после помогают показать качество работ и сохранить понятную историю ухода за
-                  автомобилем.
-                </p>
-              </article>
-              <article className="al-benefitCard">
-                <h3 className="al-benefitCard__title">Локальное продвижение</h3>
-                <p className="al-benefitCard__text">
-                  Публичная страница сервиса помогает клиентам найти детейлинг или СТО в Москве, Воронеже,
-                  Ростове-на-Дону и других крупных городах.
-                </p>
-              </article>
-              <article className="al-benefitCard">
-                <h3 className="al-benefitCard__title">Клиенты уже могут быть в КарПас</h3>
-                <p className="al-benefitCard__text">
-                  Владельцы ведут историю своих автомобилей самостоятельно, даже если ваш сервис ещё не
-                  подключён. Это готовая аудитория, а не конкурент вашей CRM.
-                </p>
-              </article>
-              <article className="al-benefitCard">
-                <h3 className="al-benefitCard__title">Заявки на привязку авто</h3>
-                <p className="al-benefitCard__text">
-                  В разделе «Заявки» вы находите автомобиль клиента и отправляете запрос на привязку. После
-                  одобрения визиты синхронизируются автоматически.
-                </p>
-              </article>
-              <article className="al-benefitCard">
-                <h3 className="al-benefitCard__title">Ценность для клиента</h3>
-                <p className="al-benefitCard__text">
-                  Ваше имя и логотип видны у добавленных вами визитов. Клиенту проще найти историю работ,
-                  вспомнить рекомендации мастера и обратиться к вам повторно.
+                  Хранение истории автомобиля, фотографий, документов и информации об обслуживании.
                 </p>
               </article>
             </div>
-          </FadeSection>
-
-          <FadeSection className="al-timeline">
-            <h2 className="al-sectionTitle">
-              Как <b>подключиться</b>
-            </h2>
-            <p className="al-sectionSub">Три шага — и клиенты видят ваш сервис в истории своих авто.</p>
-            <div className="al-how__list">
-              <HowStep
-                n="01"
-                title="Оставьте заявку на партнёрство"
-                desc="Расскажите о сервисе — подключим и настроим публичную страницу."
-                showStem
-              />
-              <HowStep
-                n="02"
-                title="Привяжите автомобили клиентов"
-                desc="Отправьте заявку на привязку по данным авто — клиент подтверждает в один клик."
-                showStem
-              />
-              <HowStep
-                n="03"
-                title="Ведите историю прозрачно"
-                desc="Визиты, фото и напоминания — клиент видит качество работы и возвращается."
-                showStem={false}
-              />
-            </div>
+            <p className="al-heroNote">
+              В центре КарПас — не отдельная компания, а сам автомобиль. Поэтому его история может быть полезна
+              владельцу на протяжении многих лет и при посещении разных сервисов.
+            </p>
           </FadeSection>
 
           <FadeSection className="al-how">
             <h2 className="al-sectionTitle">
               Частые <b>вопросы</b>
             </h2>
-            <p className="al-sectionSub">Коротко о подключении и синхронизации истории.</p>
+            <p className="al-sectionSub">О стоимости, подключении и доступе к записям.</p>
             <FaqAccordion items={faqItems} />
-          </FadeSection>
-
-          <FadeSection className="geoCities">
-            <h2 className="al-sectionTitle">
-              CRM для детейлинга и СТО <b>по городам</b>
-            </h2>
-            <p className="al-sectionSub">Подключение онлайн — КарПас работает по всей России.</p>
-            <div className="geoCities__list">
-              {businessCities.map((c) => (
-                <Link key={c.slug} to={`/business/${c.slug}`} className="geoCities__link">
-                  {c.name}
-                </Link>
-              ))}
-            </div>
           </FadeSection>
 
           <FadeSection className="al-final">
             <div className="al-final__line" aria-hidden />
             <h2 className="al-final__h2">
-              Начните вести <b>клиентов прозрачно.</b>
+              Начните вести цифровую историю автомобилей <b>уже сегодня</b>
             </h2>
-            <p className="al-final__sub">Бесплатный лендинг сервиса — в подарок при подключении.</p>
-            <PartnerAuthLink to="/auth/partner/apply" className="al-btnPrimarySolid">
-              Подключить сервис
-            </PartnerAuthLink>
+            <p className="al-final__sub">
+              Мы покажем работу КарПас, поможем разобраться с основными инструментами и ответим на вопросы.
+            </p>
+            <Link to="/partner/consultation" className="al-btnPrimarySolid">
+              Получить демонстрацию
+            </Link>
             <p className="al-final__note">
-              Уже есть аккаунт? <PartnerAuthLink to="/auth/partner">Войти</PartnerAuthLink>
+              Оставьте заявку — мы свяжемся с вами и договоримся об удобном времени.
+            </p>
+            <p className="al-final__note">
+              Уже решили? <PartnerAuthLink to="/auth/partner/apply">Подключить сервис</PartnerAuthLink> · Есть
+              аккаунт? <PartnerAuthLink to="/auth/partner">Войти</PartnerAuthLink>
             </p>
           </FadeSection>
 

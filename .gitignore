@@ -59,3 +59,8 @@ ssl.txt
 
 # Экспорт из Dockerfile.frontend
 frontend-release/
+
+# Сборки мобильного приложения (APK для сайта лежит на сервере в backend/storage/app)
+*.apk
+*.aab
+*.ipa

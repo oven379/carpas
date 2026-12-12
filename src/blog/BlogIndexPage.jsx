@@ -27,13 +27,13 @@ export default function BlogIndexPage() {
   const jsonLd = [
     buildBreadcrumbJsonLd([
       { name: 'Главная', path: '/' },
-      { name: 'Блог', path: '/blog' },
+      { name: 'Блог', path: '/blog/' },
     ]),
   ]
 
   return (
     <div className="aboutLanding">
-      <Seo title={title} description={description} canonicalPath="/blog" jsonLd={jsonLd} />
+      <Seo title={title} description={description} canonicalPath="/blog/" jsonLd={jsonLd} />
       <LandingNav />
 
       <div className="al-main">
@@ -56,7 +56,7 @@ export default function BlogIndexPage() {
           <section className="blogList">
             {visiblePosts.map((post, index) => (
               <article className="blogCard" key={post.slug}>
-                <Link to={`/blog/${post.slug}`} className="blogCard__link">
+                <Link to={`/blog/${post.slug}/`} className="blogCard__link">
                   <img className="blogCard__cover" src={getBlogCover(post.slug).src} alt={getBlogCover(post.slug).alt} width="1200" height="675" loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
                   <span className="blogCard__category">{BLOG_CATEGORIES.find(item => item.id === getBlogCover(post.slug).category)?.label}</span>
                   <h2 className="blogCard__title">{post.title}</h2>

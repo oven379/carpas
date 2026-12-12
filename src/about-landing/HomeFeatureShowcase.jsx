@@ -5,10 +5,10 @@ import { AppDownload } from './AppDownload.tsx'
 import '../design/home-app-showcase.css'
 
 const features = [
-  { position: 'history', icon: CarFront, title: 'История авто', text: 'Пробег, визиты, документы' },
+  { position: 'history', icon: CarFront, title: 'История авто', text: 'Пробег, визиты, фото' },
   { position: 'service', icon: Wrench, title: 'Обслуживание', text: 'ТО, ремонты, замена деталей' },
   { position: 'reminders', icon: Bell, title: 'Напоминания', text: 'ТО и важные события' },
-  { position: 'expenses', icon: Database, title: 'Расходы', text: 'Чеки и документы' },
+  { position: 'expenses', icon: Database, title: 'Документы', text: 'Чеки и файлы' },
 ]
 
 export function HomeFeatureShowcase() {
@@ -16,12 +16,12 @@ export function HomeFeatureShowcase() {
     <div className="homeShowcase">
       <div className="homeShowcase__copy">
         <h2 className="homeSection__title">
-          <span>Контролируйте</span>{' '}
-          <span>автомобиль</span>{' '}
-          <em>каждый день</em>
+          <span>Цифровой</span>{' '}
+          <span>бортовой журнал</span>{' '}
+          <em>автомобиля</em>
         </h2>
         <p className="homeSection__intro homeShowcase__intro">
-          Вся информация о вашем авто всегда под рукой: история, обслуживание, расходы и важные напоминания.
+          История обслуживания, фотографии, документы и важные события вашего автомобиля — в одном приложении.
         </p>
         <div className="homeShowcase__actions">
           <AppDownload title={null} storeBadges />

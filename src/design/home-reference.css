@@ -149,46 +149,6 @@ body:has(.homeLight) {
   font-weight: var(--font-weight-control);
 }
 
-.homeHero__platforms {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  font-size: var(--font-size-label);
-  line-height: 1.33;
-}
-
-.homeHero__avatars {
-  display: flex;
-  flex: 0 0 auto;
-}
-
-.homeHero__avatar {
-  box-sizing: border-box;
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--bg-base);
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.homeHero__avatar:first-child { object-position: left; }
-.homeHero__avatar:last-child { object-position: right; }
-.homeHero__avatar + .homeHero__avatar {
-  margin-inline-start: -14px;
-}
-
-.homeHero__platforms strong,
-.homeHero__platforms small {
-  display: block;
-}
-
-.homeHero__platforms small {
-  color: var(--text-secondary);
-  font-size: var(--font-size-label);
-  margin-top: 4px;
-}
-
 .homeHero__scene {
   position: absolute;
   top: 0;
@@ -276,7 +236,6 @@ body:has(.homeLight) {
 }
 
 .homeHero__calloutCopy strong,
-.homeHero__platforms strong,
 .homeHeroBenefits strong {
   font-weight: var(--font-weight-heading);
 }
@@ -406,7 +365,6 @@ body:has(.homeLight) {
   .homeHero__inner { padding-top: 29px; }
   .homeHero__description { font-size: var(--font-size-body); }
   .homeLight .homeHero__actions .al-btnPrimarySolid { padding-inline: 10px; }
-  .homeHero__platforms { font-size: var(--font-size-label); }
   .homeHero__vehicleLabel { display: none; }
   .homeHero__scene { width: calc(100% + 2 * var(--home-gutter)); margin-inline: calc(-1 * var(--home-gutter)); }
   .homeHero__callout--history { left: var(--home-gutter); }

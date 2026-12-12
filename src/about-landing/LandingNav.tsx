@@ -59,7 +59,7 @@ export function LandingNav({ sections }: { sections?: readonly { id: string; lab
               <NavLink to="/business" className={navLinkClass}>
                 Бизнесу
               </NavLink>
-              <NavLink to="/blog" className={navLinkClass}>
+              <NavLink to="/blog/" className={navLinkClass}>
                 Блог
               </NavLink>
             </>}

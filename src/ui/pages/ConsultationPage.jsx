@@ -46,23 +46,23 @@ export default function ConsultationPage() {
     }
   }
 
-  const button = <button type="button" className="btn" data-variant="primary" onClick={openForm}>Получить консультацию</button>
+  const button = <button type="button" className="btn" data-variant="primary" onClick={openForm}>Записаться на демонстрацию</button>
   return (
     <div className="aboutLanding consultationLanding">
-      <Seo title="карпас — консультация для бизнеса" noindex />
+      <Seo title="КарПас для бизнеса — демонстрация" noindex />
       <LandingNav />
       <main className="al-main"><div className="al-shell">
         <section className="al-hero">
-          <div className="al-eyebrow"><span className="al-eyebrow__text">карпас для бизнеса</span></div>
-          <h1 className="al-hero__h1">CRM для детейлинга и СТО с бортжурналом для клиента</h1>
-          <p className="al-hero__sub">Вы сохраняете работы и фотографии в карточке визита. Владелец привязанного автомобиля видит в бортжурнале, когда он у вас был и что вы сделали.</p>
-          {button}<p className="al-heroNote">Первый месяц бесплатно. Далее — 3 000 ₽ в месяц.</p>
+          <div className="al-eyebrow"><span className="al-eyebrow__text">КарПас для детейлинга и СТО</span></div>
+          <h1 className="al-hero__h1">Ваш клиент уехал. Отношения с ним — нет.</h1>
+          <p className="al-hero__sub">КарПас помогает сохранять историю выполненных работ, показывать результат клиентам и поддерживать связь после обслуживания.</p>
+          {button}<p className="al-heroNote">Стоимость — 3 000 рублей в месяц. Условия тестового периода расскажем на демонстрации.</p>
         </section>
-        <section className="al-hero"><h2>«А можно посмотреть, каким был кузов до полировки?»</h2><p>Добавьте два снимка — до и после работы. Даже через несколько месяцев клиент сможет открыть этот визит и сравнить результат.</p></section>
-        <section className="al-hero"><h2>«В прошлый раз мы у вас только масло меняли?»</h2><p>Перед повторным визитом мастер открывает историю автомобиля и сразу видит, какие работы выполнили в сервисе и когда.</p></section>
-        <section className="al-hero"><h2>Покажем, как оформить первый визит в карпас</h2><p>На онлайн-встрече добавим работы и фотографии, а затем покажем запись глазами клиента.</p>{button}</section>
+        <section className="al-hero"><h2>Работа выполнена. А что остаётся после визита?</h2><p>Фотографии — в телефоне мастера, список услуг — в переписке, рекомендации забыты. КарПас собирает всё это в истории автомобиля: через несколько месяцев и вы, и клиент сможете открыть визит и сравнить фото до и после.</p></section>
+        <section className="al-hero"><h2>Не просто CRM. История автомобиля, которая остаётся с владельцем</h2><p>У вас — база клиентов и автомобилей, визиты, заметки и напоминания о следующем контакте. У клиента — история его машины с фотографиями, работами и рекомендациями. Если у вас уже есть CRM, КарПас может её дополнить.</p></section>
+        <section className="al-hero"><h2>Покажем КарПас на практике</h2><p>На онлайн-встрече оформим визит с работами и фотографиями, а затем покажем запись глазами клиента. Поможем разобраться с инструментами и ответим на вопросы.</p>{button}</section>
       </div></main>
-      <AppDialog className="consultationDialog" ref={dialog} title="Консультация по карпас" dismissDisabled={status === 'sending'}>
+      <AppDialog className="consultationDialog" ref={dialog} title="Демонстрация КарПас" dismissDisabled={status === 'sending'}>
         {status === 'success' ? <p role="status">Заявка принята. Мы позвоним вам, чтобы договориться о времени показа.</p> :
           <form onSubmit={submit} aria-busy={status === 'sending'}>
             <p>Оставьте номер. Мы позвоним и договоримся об удобном времени для показа.</p>
