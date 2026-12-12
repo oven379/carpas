@@ -218,7 +218,7 @@ export default function NotificationsPage() {
       if (carId) nav(`/car/${encodeURIComponent(carId)}?from=%2Fgarage`)
       return
     }
-    if (n?.kind === 'owner_booking_request_sent' && hasOwnerSession()) {
+    if (['service_visit_added', 'owner_booking_request_sent'].includes(n?.kind) && hasOwnerSession()) {
       const carId = String(n?.data?.carId || '').trim()
       const eventId = String(n?.data?.eventId || '').trim()
       if (carId) {

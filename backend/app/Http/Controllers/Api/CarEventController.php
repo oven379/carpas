@@ -11,6 +11,8 @@ use App\Http\Support\DetailingCarAccess;
 use App\Models\Car;
 use App\Models\CarEvent;
 use App\Models\Detailing;
+use App\Services\InternalNotificationService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -96,6 +98,11 @@ class CarEventController extends Controller
     }
 
     public function store(Request $request, $carId)
+    {
+        return DB::transaction(fn () => $this->storeVisit($request, $carId));
+    }
+
+    private function storeVisit(Request $request, $carId)
     {
         /** @var Detailing $d */
         $d = $request->user();
@@ -184,11 +191,7 @@ class CarEventController extends Controller
         ]);
 
         if (! $isDraft) {
-            CarMileageSync::recalculate($car->fresh());
-            if (! $evt->order_number) {
-                $evt->order_number = 'ЗН-'.$evt->id;
-                $evt->save();
-            }
+            $this->finishVisit($evt, $car, $d, true);
         }
 
         return response()->json(ApiResources::event($evt, true));
@@ -196,9 +199,14 @@ class CarEventController extends Controller
 
     public function update(Request $request, $id)
     {
+        return DB::transaction(fn () => $this->updateVisit($request, $id));
+    }
+
+    private function updateVisit(Request $request, $id)
+    {
         /** @var Detailing $d */
         $d = $request->user();
-        $evt = CarEvent::query()->where('detailing_id', $d->id)->findOrFail($id);
+        $evt = CarEvent::query()->where('detailing_id', $d->id)->lockForUpdate()->findOrFail($id);
         DetailingCarAccess::findCarForDetailingOrFail($d, (int) $evt->car_id);
 
         $wasDraft = (bool) $evt->is_draft;
@@ -277,15 +285,34 @@ class CarEventController extends Controller
         $evt->save();
 
         if ($willBeFinalized) {
-            CarMileageSync::recalculate($car->fresh());
-            $evt->refresh();
-            if (! $evt->order_number) {
-                $evt->order_number = 'ЗН-'.$evt->id;
-                $evt->save();
-            }
+            $this->finishVisit($evt, $car, $d, $wasDraft);
         }
 
         return response()->json(ApiResources::event($evt->fresh(), true));
+    }
+
+    private function finishVisit(CarEvent $evt, Car $car, Detailing $detailing, bool $newlyPublished): void
+    {
+        $car = Car::query()->lockForUpdate()->findOrFail($car->id);
+        CarMileageSync::recalculate($car);
+        if ($evt->order_number) {
+            return;
+        }
+        $evt->order_number = 'ЗН-'.$evt->id;
+        $evt->save();
+        if ($newlyPublished && $car->owner_id) {
+            app(InternalNotificationService::class)->createForOwner(
+                (int) $car->owner_id,
+                'Добавлен новый визит',
+                $detailing->name.' · '.$evt->title,
+                'service_visit_added',
+                [
+                    'carId' => (string) $car->id,
+                    'eventId' => (string) $evt->id,
+                    'carName' => trim($car->make.' '.$car->model),
+                ]
+            );
+        }
     }
 
     public function destroy(Request $request, $id)

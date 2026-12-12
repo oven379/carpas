@@ -5,7 +5,7 @@ import { fmtDate } from '../lib/format.js'
 import { buildCarSubRoutePath } from './carNav.js'
 import { calcWorkItemsTotal } from './WorkItemsEditor.jsx'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 15
 const money = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 2, minimumFractionDigits: 0 })
 
 const sorts = [
@@ -124,12 +124,21 @@ export function CarHistoryTable({ events, carId, fromParam }) {
         <>
           <table className="carHistoryTable" aria-label="История визитов автомобиля">
             <thead>
-              <tr><th scope="col" aria-sort={sort.key === 'date' ? sort.direction : undefined}>Дата</th><th scope="col">Визит</th><th scope="col" aria-sort={sort.key === 'cost' ? sort.direction : undefined} className="carHistoryTable__costHeading">Стоимость услуг</th><th scope="col"><span className="srOnly">Действия</span></th></tr>
+              <tr>
+                <th scope="col" aria-sort={sort.key === 'date' ? sort.direction : undefined}>Дата</th>
+                <th scope="col">Кто добавил</th>
+                <th scope="col">Визит</th>
+                <th scope="col" aria-sort={sort.key === 'cost' ? sort.direction : undefined} className="carHistoryTable__costHeading">Стоимость услуг</th>
+                <th scope="col"><span className="srOnly">Действия</span></th>
+              </tr>
             </thead>
             <tbody>
               {visible.map(({ event, title, date, cost }) => (
                 <tr key={event.id}>
                   <td className="carHistoryTable__date">{date != null ? fmtDate(event.at) : '—'}</td>
+                  <td className="carHistoryTable__author" data-label="Кто добавил">
+                    {event.source === 'owner' ? 'Мой' : event.detailingName?.trim() || 'Детейлинг'}
+                  </td>
                   <td className="carHistoryTable__title">{title}</td>
                   <td className="carHistoryTable__cost" data-label="Стоимость услуг">{cost != null ? money.format(cost) : <span className="muted" title="Стоимость услуг не указана">—</span>}</td>
                   <td className="carHistoryTable__action"><Link className="btn" data-variant="ghost" aria-label={`Подробнее о визите: ${title}`} to={buildCarSubRoutePath(carId, 'history', fromParam, { visit: String(event.id) })}>Подробнее</Link></td>
