@@ -440,11 +440,16 @@ export default function CarEditPage({ mode }) {
     }
   }
 
-  const editDetailingVin = () => {
-    setDetailingVinPhase('vin')
-    setDetailingFoundCar(null)
-    setDetailingLinkError('')
-    document.getElementById('car-edit-vin-input')?.focus()
+  const handleVinChange = (event) => {
+    const vin = normVin(event.target.value)
+    if (vin === draft.vin) return
+    if (isDetailingCreate) {
+      setDetailingVinPhase('vin')
+      setDetailingFoundCar(null)
+      setDetailingVinError('')
+      setDetailingLinkError('')
+    }
+    setDraft((current) => ({ ...current, vin }))
   }
 
   const confirmFoundCar = async () => {
@@ -457,6 +462,7 @@ export default function CarEditPage({ mode }) {
     if (!foundCarNeedsApproval && !foundCarCanAdd) return
 
     setDetailingLinkError('')
+    setDetailingVinBusy(true)
     try {
       if (foundCarNeedsApproval) {
         await r.createDetailingClaim({ carId: detailingFoundCar.id })
@@ -471,6 +477,8 @@ export default function CarEditPage({ mode }) {
         setDetailingFoundCar((match) => ({ ...match, ownerApprovalRequired: true }))
       }
       setDetailingLinkError(formatHttpErrorMessage(error, 'Не удалось добавить автомобиль. Проверьте VIN ещё раз.'))
+    } finally {
+      setDetailingVinBusy(false)
     }
   }
 
@@ -606,13 +614,13 @@ export default function CarEditPage({ mode }) {
                 spellCheck={false}
                 inputMode="text"
                 autoFocus={mode === 'create' && Boolean(createVinFromQuery)}
-                readOnly={isDetailingCreate && (detailingVinPhase !== 'vin' || detailingVinBusy)}
+                readOnly={isDetailingCreate && detailingVinBusy}
                 onKeyDown={isDetailingCreate && detailingVinPhase === 'vin' ? (event) => {
                   if (event.key !== 'Enter' || detailingVinBusy) return
                   event.preventDefault()
                   void handleDetailingVinCheck()
                 } : undefined}
-                onChange={(e) => setDraft((d) => ({ ...d, vin: normVin(e.target.value) }))}
+                onChange={handleVinChange}
               />
             </Field>
             {isDetailingCreate && detailingVinPhase === 'vin' ? (
@@ -636,11 +644,6 @@ export default function CarEditPage({ mode }) {
                   </Button>
                 </div>
               </div>
-            ) : null}
-            {isDetailingCreate && detailingVinPhase === 'form' ? (
-              <button type="button" className="link" onClick={editDetailingVin}>
-                Изменить VIN
-              </button>
             ) : null}
             {isDetailingCreate && detailingFoundCar ? (
               <div className="carVinMatch">
@@ -671,11 +674,10 @@ export default function CarEditPage({ mode }) {
                 ) : null}
                 {detailingLinkError ? <p className="field__error" role="alert">{detailingLinkError}</p> : null}
                 <div className="formActions">
-                  <Button className="btn" variant="ghost" onClick={editDetailingVin}>Изменить VIN</Button>
                   {detailingVinPhase === 'requested' ? (
                     <Link className="btn" data-variant="primary" to={listReturn}>К списку автомобилей</Link>
                   ) : foundCarAlreadyAdded || foundCarNeedsApproval || foundCarCanAdd ? (
-                    <Button className="btn" variant="primary" onClick={confirmFoundCar}>
+                    <Button className="btn" variant="primary" disabled={detailingVinBusy} onClick={confirmFoundCar}>
                       {foundCarAlreadyAdded ? 'Открыть карточку' : foundCarNeedsApproval ? 'Запросить добавление' : 'Подтвердить добавление'}
                     </Button>
                   ) : null}

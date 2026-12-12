@@ -711,6 +711,7 @@ html:active-view-transition-type(car-next, car-previous)::view-transition-new(ve
   margin-top: 20px;
   text-align: left;
 }
+.detCrm__listHead,
 .carHistoryTable th {
   padding: 10px 12px;
   font-size: var(--font-size-caption);

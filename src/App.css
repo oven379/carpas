@@ -3682,14 +3682,16 @@ a.backNav {
   overflow: hidden;
 }
 
-.carPage__editClient {
+.carPage__clientActions {
   float: right;
   margin-left: 12px;
 }
 
 @media (max-width: 520px) {
-  .carPage__editClient + * {
-    clear: both;
+  .carPage__clientActions {
+    float: none;
+    justify-content: flex-end;
+    margin: 0 0 12px;
   }
 }
 
@@ -3731,11 +3733,12 @@ a.backNav {
   flex: 1 1 0;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
 }
 
 .carPage__detailingOwnerProfileName {
+  flex-basis: 100%;
   font-weight: 650;
   font-size: var(--font-size-lead);
   line-height: 1.35;
@@ -3784,7 +3787,7 @@ a.backNav {
   }
 
   .carPage__detailingOwnerProfileBody {
-    align-items: center;
+    justify-content: center;
     width: 100%;
   }
 }
@@ -9140,14 +9143,6 @@ a.btn.carPage__recsAddVisitFull,
   margin-bottom: 28px;
 }
 
-.detCrm__sectionTitle {
-  margin: 0 0 12px;
-  font-size: var(--font-size-title-sm);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -.02em;
-}
-
 /* Показатели CRM: одна карточка, число над подписью, разделители между показателями. */
 .detCrmStats {
   display: grid;
@@ -9206,18 +9201,19 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .detCrm__toolbar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .detCrm__search {
   position: relative;
-  flex: 1 1 280px;
+  justify-self: end;
+  width: 100%;
   min-width: 0;
-  max-width: 400px;
-  margin-inline-start: auto;
+  max-width: 420px;
 }
 
 .detCrm__search .input {
@@ -9232,10 +9228,6 @@ a.btn.carPage__recsAddVisitFull,
   transform: translateY(-50%);
   color: var(--text-secondary);
   pointer-events: none;
-}
-
-.detCrm__results {
-  margin-top: 20px;
 }
 
 .detCrm__listCard {
@@ -9260,12 +9252,7 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .detCrm__listHead {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-  color: var(--muted);
-  font-size: var(--font-size-caption);
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .detCrm__rows {
@@ -9275,8 +9262,8 @@ a.btn.carPage__recsAddVisitFull,
 
 .detCrmRow {
   position: relative;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .detCrmRow:where(:last-child) {
@@ -9643,11 +9630,15 @@ a.btn.carPage__recsAddVisitFull,
     display: none;
   }
 
-  .detCrm__listCard {
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    overflow: visible;
+  .detCrm__toolbar {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+
+  .detCrm__search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
   }
 
   .detCrm__rows {
