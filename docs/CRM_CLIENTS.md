@@ -1,6 +1,6 @@
 # Клиенты CRM отдельно от авто — решение
 
-Статус: этапы 1–2 сделаны, 3–4 впереди. Код — `backend/app/Application/Crm`: `ServiceClients` (единственное место, где
+Статус: этапы 1–3 сделаны. Этап 4 (скрытие данных прежнего клиента) решено не делать. Код — `backend/app/Application/Crm`: `ServiceClients` (единственное место, где
 меняется связь клиента с авто), `ServiceClientList` (список CRM), `BackfillServiceClients` (перенос). Тесты —
 `ServiceClientsTest`, `ServiceClientPreservedTest`, в браузере — `e2e/crm-clients.spec.js`. Связанные дыры — `docs/FLOWS.md`, № 4, 8, 12, 13, 14.
 
@@ -80,7 +80,7 @@
 
 Причину («продано» и т. п.) не спрашиваем.
 
-## Что не отдаём новому владельцу
+## Что не отдаём новому владельцу (не делаем, см. «Порядок работ»)
 
 По визитам, у которых `detailing_client_id` относится к другому человеку:
 
@@ -104,9 +104,10 @@
 
 ## API
 
-- `GET /detailings/crm/clients` — строки по клиентам: `client`, `cars[]`, `formerCars[]`, `ownerQuestion`.
+- `GET /detailings/crm/clients` — строки по клиентам: `id` (`client-<id>` или id авто без клиента), `client`, `car` (главное авто —
+  где был последний визит), `cars[]` (текущие, `accessible` — карточка открыта), `formerCars[]`, `ownerQuestion {linkId, carTitle}`.
 - `PATCH /detailings/crm/clients/{clientId}` — заметка, скидка (готово). Контакты правятся в карточке авто.
-- `POST /detailings/crm/clients/{clientId}/cars/{linkId}/owner-question` — `yes` / `no`.
+- `POST /detailings/crm/clients/{clientId}/cars/{linkId}/owner-question` — `answer: yes | no` (готово).
 - `DELETE /detailings/crm/clients/{clientId}` (готово).
 - `clientName / clientPhone / clientEmail` в `/cars` сохраняются, но читаются и пишутся в клиента текущего сервиса.
 
@@ -134,7 +135,7 @@
 1. ✅ **Остановить потери** (без новых таблиц): удаление авто владельцем не стирает визиты сервиса (№ 12);
    слияние сохраняет `client_*`; владельцу не отдаются контакты клиента (№ 13).
 2. ✅ **Таблицы и перенос**, запись клиентов при всех событиях, заметки (№ 14).
-3. **Экран CRM** и вопрос о владельце.
-4. **Скрытие данных** прежнего клиента в визитах.
+3. ✅ **Экран CRM** и вопрос о владельце.
+4. ~~**Скрытие данных** прежнего клиента в визитах~~ — решено оставить как есть: новый владелец видит прошлые визиты целиком.
 
 Каждый этап — с Feature-тестами и сценариями в браузере.

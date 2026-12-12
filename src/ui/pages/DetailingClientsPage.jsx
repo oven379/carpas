@@ -21,7 +21,7 @@ import { PhotoLightbox } from '../PhotoLightbox.jsx'
 import { staleVisitDays } from '../../lib/businessTypes.js'
 import { photoBgStyle } from '../../lib/photoBg.js'
 
-const CLIENT_FILTERS = new Set(['all', 'today', 'stale'])
+const CLIENT_FILTERS = new Set(['all', 'today', 'stale', 'nocar'])
 const PAGE_SIZE = 5
 /** «Визиты в ноябре»: бэкенд считает визиты с начала текущего месяца. */
 const MONTH_IN_PREPOSITIONAL = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре']
@@ -31,6 +31,23 @@ function carTitle(row) {
   const name = [c.make, c.model].filter(Boolean).join(' ').trim()
   if (row?.isFormerCar) return name ? `Раньше: ${name}` : 'Без авто'
   return name || 'Автомобиль'
+}
+
+function vehicleName(c) {
+  return [c?.make, c?.model].filter(Boolean).join(' ').trim() || 'Автомобиль'
+}
+
+/** Колонка «Автомобиль» в списке: «BMW X5 и ещё 1». */
+function carsSummary(row) {
+  const more = (row?.cars?.length || 0) - 1
+  return more > 0 ? `${carTitle(row)} и ещё ${more}` : carTitle(row)
+}
+
+function ownerQuestionText(row) {
+  const q = row?.ownerQuestion
+  if (!q) return ''
+  const name = String(row.client?.name || '').trim()
+  return `У ${q.carTitle} появился владелец в КарПас. Это ваш клиент${name ? ` ${name}` : ''}?`
 }
 
 function clientName(row) {
@@ -55,19 +72,17 @@ function clientAction(row, from) {
   return { label: 'Добавить визит', to: `/car/${row.car.id}/history?${q}` }
 }
 
+function rowCars(row) {
+  return [row?.car, ...(row?.cars || []), ...(row?.formerCars || [])].filter(Boolean)
+}
+
 function rowSearchText(row) {
-  const c = row?.car || {}
   const cl = row?.client || {}
   return [
     cl.name,
     cl.phone,
     cl.email,
-    c.make,
-    c.model,
-    c.vin,
-    c.plate,
-    c.plateRegion,
-    fmtPlateFull(c.plate, c.plateRegion),
+    ...rowCars(row).flatMap((c) => [c.make, c.model, c.vin, c.plate, c.plateRegion, fmtPlateFull(c.plate, c.plateRegion)]),
   ]
     .filter(Boolean)
     .join(' ')
@@ -87,7 +102,7 @@ function matchesQuery(row, query) {
     if (hay.some((x) => x.includes(phone))) return true
   }
   const vin = normVin(q)
-  if (vin && normVin(row?.car?.vin).includes(vin)) return true
+  if (vin && rowCars(row).some((c) => normVin(c.vin).includes(vin))) return true
   return false
 }
 
@@ -125,6 +140,7 @@ function sortByLastVisitDesc(a, b) {
 function matchesFilter(row, filter, staleDays) {
   if (filter === 'today') return isLastVisitToday(row)
   if (filter === 'stale') return isLastVisitStale(row, staleDays)
+  if (filter === 'nocar') return Boolean(row?.isFormerCar)
   return true
 }
 
@@ -226,7 +242,13 @@ export default function DetailingClientsPage() {
   const currentPage = Math.min(page, totalPages)
   const pageRows = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
   const selected = useMemo(() => {
-    return rows.find((row) => String(row.id) === String(selectedId)) || rows[0] || null
+    // В ссылках из уведомлений приходит id авто.
+    return (
+      rows.find((row) => String(row.id) === String(selectedId)) ||
+      rows.find((row) => (row.cars || []).some((c) => String(c.id) === String(selectedId))) ||
+      rows[0] ||
+      null
+    )
   }, [rows, selectedId])
   useEffect(() => {
     setClientNoteEditing(false)
@@ -237,11 +259,13 @@ export default function DetailingClientsPage() {
     () => (data.items || []).filter((row) => isLastVisitStale(row, staleDays)).length,
     [data.items, staleDays],
   )
+  const noCarCount = useMemo(() => (data.items || []).filter((row) => row.isFormerCar).length, [data.items])
   const filters = useMemo(() => [
     { id: 'all', label: 'Все' },
     { id: 'today', label: 'Сегодня' },
     { id: 'stale', label: 'Давно не были', count: staleCount },
-  ], [staleCount])
+    { id: 'nocar', label: 'Без авто', count: noCarCount },
+  ], [staleCount, noCarCount])
   function setFilter(next) {
     const n = new URLSearchParams(sp)
     if (next === 'all') n.delete('filter')
@@ -305,6 +329,25 @@ export default function DetailingClientsPage() {
     }
   }
 
+  async function reloadClients() {
+    const refreshed = await r.detailingCrmClients()
+    setData({ items: refreshed?.items || [], stats: refreshed?.stats || {} })
+  }
+
+  async function answerOwnerQuestion(answer) {
+    const q = selected?.ownerQuestion
+    if (!q || clientNoteBusy) return
+    setClientNoteBusy(true)
+    try {
+      await r.answerDetailingOwnerQuestion(selected.clientId, q.linkId, answer)
+      await reloadClients()
+    } catch (e) {
+      alert(formatHttpErrorMessage(e))
+    } finally {
+      setClientNoteBusy(false)
+    }
+  }
+
   async function deleteClient() {
     if (!selected?.clientId || clientNoteBusy) return
     const ok = confirm(
@@ -315,8 +358,7 @@ export default function DetailingClientsPage() {
     setClientNoteBusy(true)
     try {
       await r.deleteDetailingClient(selected.clientId)
-      const refreshed = await r.detailingCrmClients()
-      setData({ items: refreshed?.items || [], stats: refreshed?.stats || {} })
+      await reloadClients()
     } catch (e) {
       alert(formatHttpErrorMessage(e))
     } finally {
@@ -457,7 +499,8 @@ export default function DetailingClientsPage() {
                         </span>
                       </span>
                       <span className="detCrmRow__car">
-                        <strong>{carTitle(row)}</strong>
+                        <strong>{carsSummary(row)}</strong>
+                        {row.ownerQuestion ? <span className="detCrmRow__question">Нужен ответ</span> : null}
                         <small>{[c.year ? `${c.year} г` : '', fmtPlateFull(c.plate, c.plateRegion)].filter(Boolean).join(' · ') || c.vin || '—'}</small>
                       </span>
                       <span className="detCrmRow__visit">
@@ -544,8 +587,22 @@ export default function DetailingClientsPage() {
                   </Link> : null}
                 </div>
 
+                {selected.ownerQuestion ? (
+                  <div className="detCrmProfile__question" role="group" aria-label="Вопрос о владельце">
+                    <p>{ownerQuestionText(selected)}</p>
+                    <div className="detCrmProfile__questionActions">
+                      <button type="button" className="btn" data-variant="primary" disabled={clientNoteBusy} onClick={() => void answerOwnerQuestion('yes')}>
+                        Да
+                      </button>
+                      <button type="button" className="btn" data-variant="ghost" disabled={clientNoteBusy} onClick={() => void answerOwnerQuestion('no')}>
+                        Нет
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+
                 <div className="detCrmProfile__car">
-                  <h4 className="detCrmProfile__blockTitle">Автомобиль</h4>
+                  <h4 className="detCrmProfile__blockTitle">{(selected.cars?.length || 0) > 1 ? 'Автомобили' : 'Автомобиль'}</h4>
                   <div className="detCrmProfile__carTitle">{carTitle(selected)}</div>
                   <div className="muted small">
                     {[selectedCar.year ? `${selectedCar.year} г` : '', selectedCar.mileageKm ? fmtKm(selectedCar.mileageKm) : '', fmtPlateFull(selectedCar.plate, selectedCar.plateRegion)].filter(Boolean).join(' · ') || 'Данные авто не заполнены'}
@@ -553,6 +610,26 @@ export default function DetailingClientsPage() {
                   {!selected.isFormerCar && !selected.carAccessible ? (
                     <div className="muted small">
                       Авто в гараже владельца. Карточка и новые визиты — после его согласия.
+                    </div>
+                  ) : null}
+                  {(selected.cars || []).filter((c) => String(c.id) !== String(selectedCar.id)).map((c) => (
+                    <div className="detCrmProfile__otherCar" key={c.id}>
+                      {c.accessible ? (
+                        <Link to={`/car/${c.id}?from=${encodeURIComponent(from)}`}>{vehicleName(c)}</Link>
+                      ) : (
+                        <span>{vehicleName(c)}</span>
+                      )}
+                      <span className="muted small">
+                        {[c.year ? `${c.year} г` : '', fmtPlateFull(c.plate, c.plateRegion)].filter(Boolean).join(' · ')}
+                      </span>
+                    </div>
+                  ))}
+                  {(selected.formerCars || []).filter((c) => !selected.isFormerCar || String(c.id) !== String(selectedCar.id)).length ? (
+                    <div className="muted small">
+                      Раньше: {(selected.formerCars || [])
+                        .filter((c) => !selected.isFormerCar || String(c.id) !== String(selectedCar.id))
+                        .map(vehicleName)
+                        .join(', ')}
                     </div>
                   ) : null}
                 </div>

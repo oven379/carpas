@@ -146,3 +146,34 @@ test('клиенту без авто можно добавить новое ил
   await expect(clientRow(service, accounts.client.name)).toHaveCount(0)
   await expect(clientRow(service, 'Kia K5')).toContainText('Контакт не указан')
 })
+
+test('два авто клиента — одна строка', async ({ openAs, accounts, serviceCar }) => {
+  await api(accounts.service, 'POST', 'cars', {
+    vin: randomVin(), make: 'Kia', model: 'K5', year: 2021,
+    clientName: accounts.client.name, clientPhone: accounts.client.phone, legalConsentAccepted: true,
+  })
+  const service = await openAs('service')
+  await service.goto('/detailing/clients')
+  await expect(clientRow(service, accounts.client.name)).toHaveCount(1)
+  await expect(clientRow(service, accounts.client.name)).toContainText('и ещё 1')
+  await service.getByRole('tab', { name: /Без авто/ }).click()
+  await expect(clientRow(service, accounts.client.name)).toHaveCount(0)
+})
+
+for (const [answer, expected] of [['Да', 'BMW X5'], ['Нет', 'Раньше: BMW X5']]) {
+  test(`авто завёл другой человек — сервис отвечает «${answer}»`, async ({ openAs, accounts, serviceCar }) => {
+    await addVisit(accounts.service, serviceCar)
+    await attachCarByVin(await openAs('buyer'), serviceCar.vin)
+
+    const service = await openAs('service')
+    await service.goto('/detailing/clients')
+    await expect(clientRow(service, accounts.client.name)).toContainText('Нужен ответ')
+    await expect(service.getByText(`Это ваш клиент ${accounts.client.name}?`)).toBeVisible()
+    await service.getByRole('group', { name: 'Вопрос о владельце' }).getByRole('button', { name: answer }).click()
+
+    await expect(service.getByRole('group', { name: 'Вопрос о владельце' })).toHaveCount(0)
+    await expect(clientRow(service, accounts.client.name)).not.toContainText('Нужен ответ')
+    await expect(clientRow(service, accounts.client.name)).toContainText(expected)
+    await expect(service.locator('body')).not.toContainText(accounts.buyer.email)
+  })
+}

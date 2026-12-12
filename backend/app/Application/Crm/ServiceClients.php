@@ -111,6 +111,36 @@ final class ServiceClients
             });
     }
 
+    /**
+     * Ответ сервиса на вопрос «Это ваш клиент?». «Да» — аккаунт привязывается к клиенту, «Нет» — авто у клиента
+     * становится бывшим. Если владелец авто уже сменился, вопрос просто снимается.
+     */
+    public static function answerOwnerQuestion(DetailingClientCar $link, bool $isClient): void
+    {
+        DB::transaction(static function () use ($link, $isClient) {
+            self::lock($link->detailing_id);
+            $link->refresh();
+            $ownerId = $link->question_owner_id;
+            $car = $link->car_id ? Car::query()->find($link->car_id) : null;
+            $owner = $ownerId ? Owner::query()->find($ownerId) : null;
+            if (! $owner || ! $car || (int) $car->owner_id !== (int) $ownerId || $link->status !== DetailingClientCar::CURRENT) {
+                $link->update(['question_owner_id' => null]);
+
+                return;
+            }
+            if (! $isClient) {
+                self::snapshot($link, $car);
+                $link->end(DetailingClientCar::ENDED_OTHER_OWNER);
+
+                return;
+            }
+            if ($link->client->owner_id === null) {
+                self::bindOwner($link->client, $owner);
+            }
+            DetailingClientCar::query()->whereKey($link->id)->update(['question_owner_id' => null]);
+        });
+    }
+
     /** Владелец сам связался с сервисом (заявка, согласие, запись): он клиент, его контакты сервис видит. */
     public static function connectOwner(int $detailingId, Car $car, Owner $owner): void
     {

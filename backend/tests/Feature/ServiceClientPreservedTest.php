@@ -93,7 +93,7 @@ class ServiceClientPreservedTest extends FeatureTestCase
         $this->deleteJson('/api/owners/cars/'.$car->id)->assertOk();
 
         Sanctum::actingAs($studio);
-        $this->getJson('/api/detailings/crm/clients')->assertOk()->assertJsonPath('items.0.id', (string) $car->id)
+        $this->getJson('/api/detailings/crm/clients')->assertOk()->assertJsonPath('items.0.cars.0.id', (string) $car->id)
             ->assertJsonPath('items.0.client.name', 'Иван')
             ->assertJsonPath('items.0.client.phone', '+79990001122');
         $this->assertDatabaseHas('cars', ['id' => $car->id, 'client_phone' => '+79990001122']);

@@ -140,18 +140,21 @@ class DetailingCrmApiTest extends FeatureTestCase
 
         $this->getJson('/api/detailings/crm/clients')
             ->assertOk()
-            ->assertJsonCount(3, 'items')
+            // Одна строка — один клиент: два авто Ивана вместе, главное — где был последний визит.
+            ->assertJsonCount(2, 'items')
             ->assertJsonPath('stats.cars', 3)
             ->assertJsonPath('stats.clients', 2)
-            ->assertJsonPath('stats.remindersDue', 2)
+            ->assertJsonPath('stats.remindersDue', 1)
             ->assertJsonPath('items.0.car.make', 'Acura')
+            ->assertJsonPath('items.0.cars.0.make', 'BMW')
+            ->assertJsonPath('items.0.cars.1.make', 'Acura')
+            ->assertJsonPath('items.0.stats.visitsCount', 2)
             ->assertJsonPath('items.0.client.name', 'Иван')
             ->assertJsonPath('items.0.client.isRegisteredOwner', true)
             ->assertJsonPath('items.0.lastVisit.title', 'Керамика')
             ->assertJsonPath('items.0.lastVisit.photos.0.title', 'Фото после')
-            ->assertJsonPath('items.1.lastVisit.title', 'Старый визит')
-            ->assertJsonPath('items.2.id', (string) $noVisitCar->id)
-            ->assertJsonPath('items.2.lastVisit', null)
+            ->assertJsonPath('items.1.cars.0.id', (string) $noVisitCar->id)
+            ->assertJsonPath('items.1.lastVisit', null)
             ->assertJsonPath('items.0.flags.needsReminder', true);
     }
 

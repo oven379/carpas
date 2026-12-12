@@ -62,7 +62,7 @@ final class ServiceClientList
             ->groupBy('car_id');
 
         $items = $rows
-            ->map(fn (array $row) => $this->item($detailing, $row, $photos, $bookings))
+            ->map(fn (array $row) => $this->item($detailing, $row, $cars, $photos, $bookings))
             ->sort(function (array $a, array $b) {
                 $byVisit = ! empty($b['lastVisit']['at']) <=> ! empty($a['lastVisit']['at']);
 
@@ -76,8 +76,8 @@ final class ServiceClientList
         return [
             'items' => $items,
             'stats' => [
-                'clients' => $items->pluck('clientId')->filter()->unique()->count(),
-                'cars' => $items->reject(fn (array $row) => $row['isFormerCar'])->count(),
+                'clients' => $items->pluck('clientId')->filter()->count(),
+                'cars' => $items->sum(fn (array $row) => count($row['cars'])),
                 'visitsThisMonth' => CarEvent::query()
                     ->where('detailing_id', $detailing->id)
                     ->where('source', 'service')
@@ -85,11 +85,17 @@ final class ServiceClientList
                     ->count(),
                 'remindersDue' => $items->filter(fn (array $row) => $row['flags']['needsReminder'])->count(),
                 'withVisits' => $items->filter(fn (array $row) => $row['flags']['hasVisits'] && ! $row['isFormerCar'])->count(),
+                'withoutCars' => $items->filter(fn (array $row) => $row['isFormerCar'])->count(),
+                'ownerQuestions' => $items->filter(fn (array $row) => $row['ownerQuestion'] !== null)->count(),
             ],
         ];
     }
 
-    /** @return Collection<int, array{client: ?DetailingClient, link: ?DetailingClientCar, car: ?Car, visits: Collection}> */
+    /**
+     * Строка на клиента (все его авто) и строка на авто без клиента.
+     *
+     * @return Collection<int, array{client: ?DetailingClient, link: ?DetailingClientCar, car: ?Car, visits: Collection, current: Collection, former: Collection}>
+     */
     private function rows(Collection $cars, Collection $clients, Collection $visits): Collection
     {
         $rows = collect();
@@ -100,34 +106,34 @@ final class ServiceClientList
 
         foreach ($clients as $client) {
             [$current, $former] = $client->cars->partition(fn (DetailingClientCar $link) => $link->status === DetailingClientCar::CURRENT);
+            $current = $current->sortBy('id')->values();
+            $former = $former->sortByDesc('ended_at')->values();
             foreach ($former as $link) {
                 $formerCarIds[$link->car_id] = true;
             }
             foreach ($current as $link) {
                 $takenCarIds[$link->car_id] = true;
-                $rows->push([
-                    'client' => $client,
-                    'link' => $link,
-                    'car' => $cars->get($link->car_id),
-                    'visits' => $byCar->get($link->car_id, collect())
-                        ->whereIn('detailing_client_id', [null, $client->id])
-                        ->values(),
-                ]);
-            }
-            if ($current->isNotEmpty()) {
-                continue;
             }
 
             $clientVisits = $byClient->get($client->id, collect());
-            if (! $client->hasContacts() && $clientVisits->isEmpty()) {
+            foreach ($current as $link) {
+                $clientVisits = $clientVisits->concat($byCar->get($link->car_id, collect())->whereNull('detailing_client_id'));
+            }
+            $clientVisits = $clientVisits->unique('id')->sortByDesc(fn (CarEvent $e) => ($e->at ?? $e->created_at)?->getTimestamp())->values();
+
+            if ($current->isEmpty() && ! $client->hasContacts() && $clientVisits->isEmpty()) {
                 continue;
             }
-            $link = $former->sortByDesc('ended_at')->first();
+            // Главное авто строки — где был последний визит, иначе первое добавленное.
+            $lastCarId = $clientVisits->first()?->car_id;
+            $link = $current->firstWhere('car_id', $lastCarId) ?? $current->first() ?? $former->first();
             $rows->push([
                 'client' => $client,
                 'link' => $link,
                 'car' => $link ? $cars->get($link->car_id) : null,
                 'visits' => $clientVisits,
+                'current' => $current,
+                'former' => $former,
             ]);
         }
 
@@ -140,37 +146,49 @@ final class ServiceClientList
             if (isset($formerCarIds[$car->id]) && $ownVisits->isEmpty()) {
                 continue;
             }
-            $rows->push(['client' => null, 'link' => null, 'car' => $car, 'visits' => $ownVisits]);
+            $rows->push(['client' => null, 'link' => null, 'car' => $car, 'visits' => $ownVisits, 'current' => collect(), 'former' => collect()]);
         }
 
         return $rows;
     }
 
-    private function item(Detailing $detailing, array $row, Collection $photos, Collection $bookings): array
+    private function item(Detailing $detailing, array $row, Collection $cars, Collection $photos, Collection $bookings): array
     {
         /** @var ?DetailingClient $client */
         /** @var ?DetailingClientCar $link */
         /** @var ?Car $car */
-        ['client' => $client, 'link' => $link, 'car' => $car, 'visits' => $visits] = $row;
-        $isFormer = $client !== null && $link?->status !== DetailingClientCar::CURRENT;
+        ['client' => $client, 'link' => $link, 'car' => $car, 'visits' => $visits, 'current' => $current, 'former' => $former] = $row;
+        $isFormer = $client !== null && $current->isEmpty();
+        $carIds = $client ? $current->pluck('car_id')->all() : [$car->id];
         $last = $visits->first();
         $lastAt = $last?->at ?? $last?->created_at;
-        $nextAt = $link?->ended_reason === DetailingClientCar::ENDED_OTHER_OWNER ? null : $last?->next_contact_at;
+        $soldTo = $former->where('ended_reason', DetailingClientCar::ENDED_OTHER_OWNER)->pluck('car_id')->all();
+        $nextAt = $last && in_array($last->car_id, $soldTo) ? null : $last?->next_contact_at;
         $daysUntilNext = $nextAt ? now()->startOfDay()->diffInDays($nextAt->copy()->startOfDay(), false) : null;
         $needsReminder = $daysUntilNext !== null && $daysUntilNext <= 5;
-        $requests = $isFormer || ! $car ? [] : $bookings
-            ->get($car->id, collect())
+        $requests = collect($carIds)
+            ->flatMap(fn ($id) => $bookings->get($id, collect()))
+            ->sortByDesc('created_at')
             ->map(fn (ServiceBookingRequest $request) => ServiceBookingRequestController::resource($request))
             ->values()
             ->all();
 
         return [
-            'id' => $isFormer ? 'client-'.$client->id : (string) ($car?->id ?? $link->car_id),
+            'id' => $client ? 'client-'.$client->id : (string) $car->id,
             'clientId' => $client ? (string) $client->id : null,
             'isFormerCar' => $isFormer,
             // Карточку можно открыть. Нет — авто в гараже владельца, показываем то, что сервис записал сам.
             'carAccessible' => $car !== null,
             'car' => $car ? ApiResources::carForDetailing($car, $detailing, $isFormer ? null : $client) : self::snapshot($link),
+            // Текущие авто клиента; у строки без клиента — само авто.
+            'cars' => $client
+                ? $current->map(fn (DetailingClientCar $l) => self::carBrief($l, $cars->get($l->car_id)))->values()->all()
+                : [self::carBrief(null, $car)],
+            'formerCars' => $former
+                ->map(fn (DetailingClientCar $l) => self::snapshot($l) + ['endedAt' => optional($l->ended_at)->toISOString()])
+                ->values()
+                ->all(),
+            'ownerQuestion' => $client ? self::ownerQuestion($current, $cars) : null,
             'client' => [
                 'name' => (string) $client?->name,
                 'phone' => (string) $client?->phone,
@@ -208,7 +226,7 @@ final class ServiceClientList
             ] : null,
             'stats' => [
                 'visitsCount' => $visits->count(),
-                'docsCount' => (int) ($car?->docs_count ?? 0),
+                'docsCount' => (int) collect($carIds)->sum(fn ($id) => $cars->get($id)?->docs_count ?? 0),
             ],
             'bookingRequests' => $requests,
             'bookingRequestsCount' => count($requests),
@@ -221,6 +239,35 @@ final class ServiceClientList
             ],
             'updatedAt' => optional($car?->updated_at ?? $client?->updated_at)->toISOString(),
         ];
+    }
+
+    /** Вопрос «Это ваш клиент?»: у авто появился владелец, контакты которого не совпали с клиентом. */
+    private static function ownerQuestion(Collection $current, Collection $cars): ?array
+    {
+        $link = $current->first(fn (DetailingClientCar $l) => $l->question_owner_id !== null);
+        if (! $link) {
+            return null;
+        }
+        $car = $cars->get($link->car_id);
+        $title = trim(($car?->make ?? $link->make).' '.($car?->model ?? $link->model));
+
+        return ['linkId' => (string) $link->id, 'carId' => (string) $link->car_id, 'carTitle' => $title ?: 'авто'];
+    }
+
+    private static function carBrief(?DetailingClientCar $link, ?Car $car): array
+    {
+        return array_merge(self::snapshot($link), $car ? [
+            'id' => (string) $car->id,
+            'make' => (string) $car->make,
+            'model' => (string) $car->model,
+            'year' => $car->year,
+            'plate' => (string) $car->plate,
+            'plateRegion' => (string) $car->plate_region,
+            'vin' => (string) $car->vin,
+        ] : [], [
+            'linkId' => $link ? (string) $link->id : null,
+            'accessible' => $car !== null,
+        ]);
     }
 
     private static function snapshot(?DetailingClientCar $link): array

@@ -69,9 +69,9 @@ class ServiceClientsTest extends FeatureTestCase
         $this->addCar($studio, ['vin' => 'WBA12345678901235', 'clientName' => 'Ваня', 'clientPhone' => '89990001122', 'clientEmail' => '']);
 
         $this->assertDatabaseCount('detailing_clients', 1);
-        $rows = $this->rows($studio);
-        $this->assertCount(2, $rows);
-        $this->assertSame(['Иван', 'Иван'], array_column(array_column($rows, 'client'), 'name'));
+        [$row] = $this->rows($studio);
+        $this->assertSame('Иван', $row['client']['name']);
+        $this->assertCount(2, $row['cars']);
         $this->getJson(self::CRM)->assertJsonPath('stats.clients', 1)->assertJsonPath('stats.cars', 2);
     }
 
@@ -137,7 +137,7 @@ class ServiceClientsTest extends FeatureTestCase
 
         $rows = $this->rows($studio);
         $this->assertCount(1, $rows);
-        $this->assertSame((string) $newId, $rows[0]['id']);
+        $this->assertSame((string) $newId, $rows[0]['cars'][0]['id']);
         $this->assertSame('Иван', $rows[0]['client']['name']);
         $this->assertSame(1, $rows[0]['stats']['visitsCount']);
     }
@@ -215,7 +215,7 @@ class ServiceClientsTest extends FeatureTestCase
         $this->patchJson("/api/owners/claims/{$claimId}", ['status' => 'approved'])->assertOk();
 
         [$row] = $this->rows($studio);
-        $this->assertSame((string) $car->id, $row['id']);
+        $this->assertSame((string) $car->id, $row['cars'][0]['id']);
         $this->assertSame('+79995556677', $row['client']['phone']);
         $this->assertTrue($row['client']['isRegisteredOwner']);
     }
@@ -305,4 +305,62 @@ class ServiceClientsTest extends FeatureTestCase
         $this->artisan('crm:backfill-clients --dry-run')->assertSuccessful();
         $this->assertDatabaseCount('detailing_clients', 0);
     }
+
+    private function ownerQuestion(Detailing $studio): array
+    {
+        $carId = $this->addCar($studio);
+        $this->visit($carId);
+        $stranger = $this->owner(['phone' => '+79995556677', 'email' => 'stranger@example.test']);
+        $this->attach($stranger, $carId);
+        [$row] = $this->rows($studio);
+        $this->assertSame('BMW X5', $row['ownerQuestion']['carTitle']);
+        $this->getJson(self::CRM)->assertJsonPath('stats.ownerQuestions', 1);
+
+        return [$row, $stranger];
+    }
+
+    private function answer(array $row, string $answer)
+    {
+        return $this->postJson(self::CRM."/{$row['clientId']}/cars/{$row['ownerQuestion']['linkId']}/owner-question", ['answer' => $answer]);
+    }
+
+    public function test_owner_question_yes_binds_account_to_client(): void
+    {
+        $studio = $this->detailing();
+        [$row, $stranger] = $this->ownerQuestion($studio);
+        $this->answer($row, 'yes')->assertOk();
+
+        [$row] = $this->rows($studio);
+        $this->assertNull($row['ownerQuestion']);
+        $this->assertTrue($row['client']['isRegisteredOwner']);
+        $this->assertSame('Иван', $row['client']['name']);
+        $this->assertCount(1, $row['cars']);
+        $this->assertDatabaseHas('detailing_clients', ['id' => $row['clientId'], 'owner_id' => $stranger->id]);
+    }
+
+    public function test_owner_question_no_keeps_client_with_former_car(): void
+    {
+        $studio = $this->detailing();
+        [$row] = $this->ownerQuestion($studio);
+        $this->answer($row, 'no')->assertOk();
+
+        [$row] = $this->rows($studio);
+        $this->assertTrue($row['isFormerCar']);
+        $this->assertSame([], $row['cars']);
+        $this->assertSame('BMW', $row['formerCars'][0]['make']);
+        $this->assertNull($row['nextReminder']);
+        $this->getJson(self::CRM)->assertJsonPath('stats.withoutCars', 1)->assertJsonPath('stats.ownerQuestions', 0);
+        $this->assertDatabaseHas('detailing_client_cars', ['detailing_client_id' => $row['clientId'], 'ended_reason' => 'other_owner']);
+    }
+
+    public function test_owner_question_cannot_be_answered_by_other_service(): void
+    {
+        $studio = $this->detailing();
+        [$row] = $this->ownerQuestion($studio);
+
+        Sanctum::actingAs($this->detailing());
+        $this->answer($row, 'no')->assertNotFound();
+        $this->assertNotNull($this->rows($studio)[0]['ownerQuestion']);
+    }
+
 }

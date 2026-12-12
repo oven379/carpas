@@ -10,7 +10,7 @@ import { CarFront, ChevronLeft, ChevronRight, Copy, Gauge } from 'lucide-react'
 import { SectionTabs } from '../SectionTabs.jsx'
 import { useRepo } from '../useRepo.js'
 import { BackNav, Card, DropdownCaretIcon, PageLoadSpinner, Pill } from '../components.jsx'
-import { comparablePhoneDigitsRu, displayRuPhone, fmtKm, fmtPlateFull } from '../../lib/format.js'
+import { displayRuPhone, fmtKm, fmtPlateFull } from '../../lib/format.js'
 import { useDetailing } from '../useDetailing.js'
 import { normalizeCarEventServices } from '../../lib/serviceCatalogs.js'
 import { buildCarFromQuery, buildCarSubRoutePath, ownerGarageListCrumbLabel, resolveCarListReturnPath } from '../carNav.js'
@@ -26,21 +26,6 @@ import { carDocHasImageThumbnail } from '../../lib/carDocDisplay.js'
 import { resolveEffectiveMileageKm } from '../../lib/carMileage.js'
 import { useVisibleAutoRefresh } from '../useVisibleAutoRefresh.js'
 import { showToast } from '../toast.jsx'
-
-function crmClientKey({ car, client, clientId, isFormerCar, carAccessible }) {
-  if (isFormerCar || !carAccessible) return null
-  if (clientId) return `client:${clientId}`
-  const garageSlug = client?.garageSlug?.trim()
-  if (garageSlug) return `garage:${garageSlug}`
-  if (client?.isRegisteredOwner) {
-    const ownerEmail = car?.ownerEmail?.trim().toLowerCase()
-    return ownerEmail ? `owner:${ownerEmail}` : null
-  }
-  const email = client?.email?.trim().toLowerCase()
-  if (email) return `email:${email}`
-  const phone = comparablePhoneDigitsRu(client?.phone)
-  return phone.length === 10 ? `phone:${phone}` : null
-}
 
 export default function CarPage({ vehicleSwitch }) {
   const { id: targetId } = useParams()
@@ -140,9 +125,9 @@ export default function CarPage({ vehicleSwitch }) {
 
   const clientCars = useMemo(() => {
     if (mode !== 'detailing' || !crm || crm.detailingId !== detailingId) return []
-    const current = crm.rows.find(row => String(row.id) === id)
-    const key = current && crmClientKey(current)
-    return key ? crm.rows.filter(row => crmClientKey(row) === key) : []
+    // Переключатель между авто одного клиента: только те, чьи карточки сервису открыты.
+    const current = crm.rows.find(row => (row.cars || []).some(c => String(c.id) === id))
+    return current && !current.isFormerCar ? current.cars.filter(c => c.accessible) : []
   }, [crm, detailingId, id, mode])
   const carIndex = clientCars.findIndex(row => String(row.id) === id)
   const hasCarSwitcher = carIndex >= 0 && clientCars.length > 1
