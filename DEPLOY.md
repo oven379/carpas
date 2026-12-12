@@ -97,4 +97,18 @@ CHROME_PATH=/usr/bin/chromium npm run build
 закрытые от интернета БД/Redis, резервные копии и проверка восстановления.
 Эти параметры нужно проверять на реальном сервере, исходники их не подтверждают.
 
+### Перенос клиентов CRM (один раз, ветка crm-clients)
+
+Фронтенд и бэкенд выкладывайте вместе: формат списка клиентов изменился. После обновления кода, в каталоге backend:
+
+```sh
+pg_dump … > before-crm-clients.sql     # резервная копия обязательна
+php artisan migrate --force --path=database/migrations/2026_12_11_130000_create_detailing_clients_tables.php
+php artisan crm:backfill-clients --dry-run   # только числа, база не меняется
+php artisan migrate --force                  # остальные миграции и сам перенос
+```
+
+До последней команды в CRM у всех авто будет «Контакт не указан», поэтому не откладывайте её.
+Повторить перенос безопасно: `php artisan crm:backfill-clients`.
+
 Android APK: backend/storage/app/carpas-release.apk, выдача /api/download/android.

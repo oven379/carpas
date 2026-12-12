@@ -53,7 +53,17 @@ import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
 import { useModalFocus } from '../useModalFocus.js'
 import { useAsyncActionLock } from '../useAsyncActionLock.js'
 import { getPathAfterCarRemovedFromScope } from '../navAfterCarRemoved.js'
-import { resolveEffectiveMileageKm, resolveMinMileageKmForVisitForm } from '../../lib/carMileage.js'
+import { resolveEffectiveMileageKm, resolveMaxVisitMileageKm, resolveMinMileageKmForVisitForm } from '../../lib/carMileage.js'
+
+/** Контакты клиента из ссылки «Добавить авто» в CRM. */
+function clientContactsFromQuery(sp) {
+  const get = (key) => String(sp.get(key) || '').trim()
+  return {
+    clientName: get('clientName'),
+    clientPhone: get('clientPhone') ? formatPhoneRuInput(get('clientPhone')) : '',
+    clientEmail: get('clientEmail'),
+  }
+}
 
 function emptyDraft() {
   return {
@@ -161,8 +171,13 @@ export default function CarEditPage({ mode }) {
   }, [mode, id, who])
 
 
+  // Владелец может опустить пробег до самого большого в визитах (исправить ошибку), сервис — только поднять.
   const minMileageKm =
-    mode === 'edit' && car ? resolveMinMileageKmForVisitForm(car, carEditEvents, null) : 0
+    mode === 'edit' && car
+      ? who === 'owner'
+        ? resolveMaxVisitMileageKm(carEditEvents)
+        : resolveMinMileageKmForVisitForm(car, carEditEvents, null)
+      : 0
   const makes = useMemo(() => {
     const labels = (Array.isArray(carBrands) ? carBrands : [])
       .map((x) => String(x?.label || '').trim())
@@ -249,16 +264,13 @@ export default function CarEditPage({ mode }) {
     if (who !== 'owner') {
       const plate = String(sp.get('plate') || '').trim()
       const plateRegion = String(sp.get('plateRegion') || '').trim()
-      const clientPhone = String(sp.get('clientPhone') || '').trim()
-      const clientEmail = String(sp.get('clientEmail') || '').trim()
       if (plate) {
         const parsed = parsePlateFull(plate)
         base.plate = normPlateBaseUi(parsed.plate)
         base.plateRegion = parsed.plateRegion
       }
       if (plateRegion) base.plateRegion = normPlateRegion(plateRegion)
-      if (clientPhone) base.clientPhone = formatPhoneRuInput(clientPhone)
-      if (clientEmail) base.clientEmail = clientEmail
+      Object.assign(base, clientContactsFromQuery(sp))
     }
     setDraft(base)
     setCarLegalConsent(false)
@@ -415,7 +427,7 @@ export default function CarEditPage({ mode }) {
         || matches.find((car) => car.canAddToDetailing)
         || matches[0]
       if (!match && checkedDetailingVinRef.current !== vin) {
-        setDraft({ ...emptyDraft(), vin })
+        setDraft({ ...emptyDraft(), vin, ...clientContactsFromQuery(sp) })
         setCarLegalConsent(false)
       }
       checkedDetailingVinRef.current = vin
@@ -1013,7 +1025,7 @@ export default function CarEditPage({ mode }) {
                   if (mode === 'edit') {
                     const nextMileage = Number(String(draft.mileageKm || '0')) || 0
                     if (nextMileage < minMileageKm) {
-                      toast(`Пробег не может быть меньше ${fmtInt(minMileageKm)} км — по карточке и истории визитов.`, 'warn')
+                      toast(`Пробег не может быть меньше ${fmtInt(minMileageKm)} км — по истории визитов.`, 'warn')
                       return
                     }
                   }
@@ -1081,10 +1093,13 @@ export default function CarEditPage({ mode }) {
                   aria-busy={deleteCarLock.pending || undefined}
                   onClick={() =>
                     void deleteCarLock.run(async () => {
-                      const msg =
-                        'Удалить авто навсегда?\n\n' +
-                        'Если вы удалите ваше авто, оно больше не появится в сервисе (вместе с историей и фото).\n\n' +
-                        'Альтернатива: в настройках карточки можно отвязать авто от гаража — карточка останется в сети без владельца.'
+                      const msg = who === 'owner'
+                        ? 'Удалить авто навсегда?\n\n' +
+                          'Ваши записи, документы и фото к ним будут удалены, публичные ссылки перестанут работать. ' +
+                          'Визиты, которые добавили сервисы, останутся в истории авто.\n\n' +
+                          'Альтернатива: в настройках карточки можно отвязать авто от гаража — карточка останется в сети без владельца.'
+                        : 'Удалить авто из вашего кабинета?\n\n' +
+                          'Если у авто нет владельца и его не ведут другие сервисы, карточка удалится навсегда вместе с визитами и фото.'
                       if (!confirm(msg)) return
                       try {
                         await r.deleteCar(id)

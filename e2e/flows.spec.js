@@ -1,0 +1,29 @@
+import { addVisit, api, expect, randomVin, test } from './helpers.js'
+
+/** Пробег и публичная ссылка: docs/FLOWS.md, № 6, 9, 10. */
+
+test('владелец вносит старую запись с меньшим пробегом, а пробег, который падает со временем, не проходит', async ({ openAs, accounts }) => {
+  const owner = await openAs('client')
+  const car = await api(accounts.client, 'POST', 'owners/cars', { vin: randomVin(), make: 'Lada', model: 'Vesta', year: 2020, mileageKm: 60000, legalConsentAccepted: true })
+  await api(accounts.client, 'POST', `owners/cars/${car.id}/events`, { title: 'Шиномонтаж', at: '2026-11-01T12:00:00Z', mileageKm: 60000, services: ['Шиномонтаж'] })
+
+  await owner.goto(`/car/${car.id}/history?new=1`)
+  await owner.getByLabel('Дата записи').fill('2025-05-01')
+  await expect(owner.getByText('От 0 до 60 000 км')).toBeVisible()
+  await owner.getByLabel('Дата записи').fill('2026-12-01')
+  await expect(owner.getByText('Минимум 60 000 км')).toBeVisible()
+
+  await expect(api(accounts.client, 'POST', `owners/cars/${car.id}/events`, { title: 'Мойка', at: '2026-12-01T12:00:00Z', mileageKm: 50000, services: ['Мойка'] })).rejects.toThrow(/422/)
+  await api(accounts.client, 'POST', `owners/cars/${car.id}/events`, { title: 'Замена масла', at: '2025-05-01T12:00:00Z', mileageKm: 40000, services: ['Замена масла'] })
+  await owner.reload()
+  await expect(owner.getByText('Замена масла').first()).toBeVisible()
+})
+
+test('ошибку в пробеге карточки владелец исправляет вниз до пробега визитов', async ({ accounts, serviceCar }) => {
+  await addVisit(accounts.service, serviceCar)
+  const car = await api(accounts.client, 'POST', 'owners/cars/attach-existing', { carId: Number(serviceCar.id) })
+  await api(accounts.client, 'PATCH', `owners/cars/${car.id}`, { mileageKm: 900000 })
+  await expect(api(accounts.client, 'PATCH', `owners/cars/${car.id}`, { mileageKm: 50000 })).rejects.toThrow(/422/)
+  const fixed = await api(accounts.client, 'PATCH', `owners/cars/${car.id}`, { mileageKm: 51000 })
+  expect(fixed.mileageKm).toBe(51000)
+})

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ApiResources;
 use App\Http\Support\CareTips;
@@ -140,12 +141,7 @@ class CarEventController extends Controller
                     'message' => 'Выберите хотя бы одну услугу (детейлинг или ТО) перед сохранением.',
                 ], 422));
             }
-            $min = CarMileageSync::minAllowedMileageForVisit($car, null);
-            if ($incomingKm < $min) {
-                throw ValidationException::withMessages([
-                    'mileageKm' => ['Пробег визита должен быть не меньше текущего по карточке и истории ('.$min.' км).'],
-                ]);
-            }
+            CarMileageSync::assertVisitMileage($car, $data['at'] ?? null, $incomingKm);
         }
 
         if ($isDraft) {
@@ -163,6 +159,7 @@ class CarEventController extends Controller
 
         $evt = CarEvent::query()->create([
             'detailing_id' => $d->id,
+            'detailing_client_id' => ServiceClients::currentLink($d->id, $car->id)?->detailing_client_id,
             'car_id' => $carId,
             'owner_id' => null,
             'source' => 'service',
@@ -187,7 +184,7 @@ class CarEventController extends Controller
         ]);
 
         if (! $isDraft) {
-            CarMileageSync::bumpCarMileageFromEvents($car->fresh());
+            CarMileageSync::recalculate($car->fresh());
             if (! $evt->order_number) {
                 $evt->order_number = 'ЗН-'.$evt->id;
                 $evt->save();
@@ -273,19 +270,14 @@ class CarEventController extends Controller
 
         $car = DetailingCarAccess::findCarForDetailingOrFail($d, (int) $evt->car_id);
         $willBeFinalized = ! $evt->is_draft;
-        if ($willBeFinalized && ($wasDraft || array_key_exists('mileageKm', $data))) {
-            $min = CarMileageSync::minAllowedMileageForVisit($car, (int) $evt->id);
-            if ((int) $evt->mileage_km <= $min) {
-                throw ValidationException::withMessages([
-                    'mileageKm' => ['Пробег визита должен быть больше текущего по карточке и истории ('.$min.' км).'],
-                ]);
-            }
+        if ($willBeFinalized && ($wasDraft || array_key_exists('mileageKm', $data) || array_key_exists('at', $data))) {
+            CarMileageSync::assertVisitMileage($car, $evt->at, (int) $evt->mileage_km, (int) $evt->id);
         }
 
         $evt->save();
 
         if ($willBeFinalized) {
-            CarMileageSync::bumpCarMileageFromEvents($car->fresh());
+            CarMileageSync::recalculate($car->fresh());
             $evt->refresh();
             if (! $evt->order_number) {
                 $evt->order_number = 'ЗН-'.$evt->id;
@@ -306,7 +298,7 @@ class CarEventController extends Controller
         $evt->delete();
         $car = Car::query()->find($carId);
         if ($car) {
-            CarMileageSync::refreshCarMileageAfterEventDeleted($car->fresh());
+            CarMileageSync::recalculate($car->fresh());
         }
 
         return response()->json(['ok' => true]);

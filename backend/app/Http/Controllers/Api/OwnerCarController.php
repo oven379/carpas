@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Application\Cars\RemoveCarFromOwnerGarage;
+use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ApiResources;
 use App\Http\Support\CarGarageMerge;
@@ -55,6 +56,28 @@ class OwnerCarController extends Controller
         }
     }
 
+    /** Один VIN — один владелец: машину из чужого гаража не завести второй раз (docs/FLOWS.md). */
+    private function assertVinNotInOtherGarage(Owner $owner, string $vin, ?int $exceptCarId = null): void
+    {
+        $vin = mb_strtolower(trim($vin), 'UTF-8');
+        if ($vin === '') {
+            return;
+        }
+        $poolId = PendingOwnerPool::detailingId();
+        $taken = Car::query()
+            ->whereRaw('lower(trim(vin)) = ?', [$vin])
+            ->when($exceptCarId, static fn ($q) => $q->whereKeyNot($exceptCarId))
+            ->where(static fn ($q) => $q
+                ->where(static fn ($q) => $q->whereNotNull('owner_id')->where('owner_id', '!=', $owner->id))
+                ->when($poolId, static fn ($q) => $q->orWhere('detailing_id', $poolId)))
+            ->exists();
+        if ($taken) {
+            throw ValidationException::withMessages([
+                'vin' => ['По этому VIN машина уже привязана к владельцу в КарПас. Добавить её к себе нельзя.'],
+            ]);
+        }
+    }
+
     public function index(Request $request)
     {
         /** @var Owner $owner */
@@ -67,7 +90,7 @@ class OwnerCarController extends Controller
 
         $cars->loadMax(['events as finalized_mileage_max' => fn ($q) => $q->where('is_draft', false)], 'mileage_km');
 
-        return response()->json($cars->map(fn ($c) => ApiResources::car($c))->values());
+        return response()->json($cars->map(fn ($c) => ApiResources::carForOwner($c))->values());
     }
 
     public function show(Request $request, $id)
@@ -76,7 +99,7 @@ class OwnerCarController extends Controller
         $owner = $request->user();
         $car = Car::query()->where('owner_id', $owner->id)->with('owner')->findOrFail($id);
 
-        return response()->json(ApiResources::car($car));
+        return response()->json(ApiResources::carForOwner($car));
     }
 
     public function store(Request $request)
@@ -111,6 +134,7 @@ class OwnerCarController extends Controller
         }
 
         $this->assertOwnerCarIdentifiersUnique($owner, $vin, $plate, $region, null);
+        $this->assertVinNotInOtherGarage($owner, $vin);
 
         $car = Car::query()->create([
             'detailing_id' => null,
@@ -142,13 +166,14 @@ class OwnerCarController extends Controller
         }
 
         CarGarageMerge::mergeOrphanStudioCarsByVinIntoOwnerCar($car->fresh());
+        ServiceClients::syncCarOwner($car, $owner);
 
         $carLabel = trim("{$car->make} {$car->model}") ?: 'Авто';
         app(TelegramNotifier::class)->send(
             "🚗 Добавлено авто\n{$carLabel}".($car->year ? ", {$car->year}" : '')
         );
 
-        return response()->json(ApiResources::car($car->fresh()->load('owner')));
+        return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
     }
 
     public function update(Request $request, $id)
@@ -171,6 +196,9 @@ class OwnerCarController extends Controller
 
         if (array_key_exists('vin', $data) && ($msg = VinPlateValidator::vinError($nextVin))) {
             throw ValidationException::withMessages(['vin' => [$msg]]);
+        }
+        if (mb_strtolower($nextVin, 'UTF-8') !== mb_strtolower(trim((string) $car->vin), 'UTF-8')) {
+            $this->assertVinNotInOtherGarage($owner, $nextVin, (int) $car->id);
         }
         if (
             (array_key_exists('plate', $data) || array_key_exists('plateRegion', $data))
@@ -205,14 +233,7 @@ class OwnerCarController extends Controller
             $car->year = VinPlateValidator::normalizeOptionalYear($data['year']);
         }
         if (array_key_exists('mileageKm', $data)) {
-            $next = (int) ($data['mileageKm'] ?? 0);
-            $floor = max((int) ($car->mileage_km ?? 0), CarMileageSync::maxMileageAmongFinalizedEvents((int) $car->id));
-            if ($next < $floor) {
-                throw ValidationException::withMessages([
-                    'mileageKm' => ['Не меньше '.$floor.' км — по сохранённым визитам в истории.'],
-                ]);
-            }
-            $car->mileage_km = $next;
+            CarMileageSync::setManual($car, (int) ($data['mileageKm'] ?? 0));
         }
         if (array_key_exists('priceRub', $data)) {
             $car->price_rub = (int) ($data['priceRub'] ?? 0);
@@ -245,8 +266,9 @@ class OwnerCarController extends Controller
         $car->save();
 
         CarGarageMerge::mergeOrphanStudioCarsByVinIntoOwnerCar($car->fresh());
+        ServiceClients::syncCarOwner($car, $owner);
 
-        return response()->json(ApiResources::car($car->fresh()->load('owner')));
+        return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
     }
 
     /**
@@ -311,7 +333,10 @@ class OwnerCarController extends Controller
             (string) ($car->plate_region ?? ''),
             null,
         );
+        $this->assertVinNotInOtherGarage($owner, (string) ($car->vin ?? ''), (int) $car->id);
 
+        // Карточка уходит в личный гараж, но сервис, который её завёл, остаётся с ней связан.
+        CarGarageMerge::rememberHomeCabinet($car, $car->detailing_id);
         $car->owner_id = $owner->id;
         $car->detailing_id = null;
         $car->pending_owner_email = null;
@@ -319,8 +344,9 @@ class OwnerCarController extends Controller
 
         CarGarageMerge::mergeOrphanStudioCarsByVinIntoOwnerCar($car->fresh());
         CarGarageMerge::mergeOwnerPersonalDuplicatesIntoCar($car->fresh(), $owner);
+        ServiceClients::syncCarOwner($car, $owner);
 
-        return response()->json(ApiResources::car($car->fresh()->load('owner')));
+        return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
     }
 
     /**
@@ -332,11 +358,12 @@ class OwnerCarController extends Controller
         $owner = $request->user();
         $car = Car::query()->where('owner_id', $owner->id)->findOrFail($id);
 
+        ServiceClients::releaseOwner($car, (int) $owner->id);
         $car->owner_id = null;
         $car->pending_owner_email = null;
         $car->save();
 
-        return response()->json(ApiResources::car($car->fresh()->load('owner')));
+        return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
     }
 
     public function destroy(Request $request, $id, RemoveCarFromOwnerGarage $removeFromOwnerGarage)

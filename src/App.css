@@ -9508,6 +9508,18 @@ a.detCrmProfile__phone:hover {
   border-top: 1px solid var(--border);
 }
 
+.detCrmProfile__otherCar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+
+.detCrmProfile__otherCar a {
+  color: var(--text-h);
+  font-weight: var(--font-weight-heading);
+}
+
 .detCrmProfile__carTitle {
   color: var(--text-h);
   font-weight: var(--font-weight-heading);

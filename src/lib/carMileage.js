@@ -1,7 +1,7 @@
 /**
- * Единая логика пробега: отображение и нижняя граница в полях ввода.
- * Нельзя указать пробег меньше максимума из карточки и финальных визитов;
- * при редактировании визита учитывается и его текущее сохранённое значение.
+ * Единая логика пробега (как в backend CarMileageSync).
+ * Пробег авто = max(карточка, финальные визиты). Пробег визита проверяется по датам:
+ * не меньше визитов до его даты и не больше визитов после.
  */
 
 export function parseEventMileageKm(raw) {
@@ -38,4 +38,44 @@ export function resolveMinMileageKmForVisitForm(car, events, editingEventId) {
     selfKm = self ? parseEventMileageKm(self.mileageKm) : 0
   }
   return Math.max(carKm, maxOther, selfKm)
+}
+
+/** Наибольший пробег среди финальных визитов: ниже него ручной пробег в карточке не опустить. */
+export function resolveMaxVisitMileageKm(events) {
+  return (events || []).filter((e) => e && !e.isDraft).reduce((m, e) => Math.max(m, parseEventMileageKm(e.mileageKm)), 0)
+}
+
+/**
+ * Допустимый пробег визита на дату.
+ * @returns {{ min: number, max: number | null }}
+ */
+export function resolveVisitMileageRange(events, at, editingEventId) {
+  const t = Date.parse(at || '') || Date.now()
+  let min = 0
+  let max = null
+  for (const e of events || []) {
+    if (!e || e.isDraft) continue
+    if (editingEventId != null && String(e.id) === String(editingEventId)) continue
+    const km = parseEventMileageKm(e.mileageKm)
+    const et = Date.parse(e.at || '')
+    if (!km || !Number.isFinite(et)) continue
+    if (et < t) min = Math.max(min, km)
+    else if (et > t) max = max == null ? km : Math.min(max, km)
+  }
+  return { min, max }
+}
+
+/** Текст ошибки или '' — пробег подходит. */
+export function visitMileageError(km, range) {
+  const { min = 0, max = null } = range || {}
+  if (km >= min && (max == null || km <= max)) return ''
+  const fmt = (n) => n.toLocaleString('ru-RU')
+  const span = max == null ? `не меньше ${fmt(min)} км` : `от ${fmt(min)} до ${fmt(max)} км`
+  return `Пробег на эту дату — ${span}: по записям до и после неё.`
+}
+
+export function visitMileageHint(range) {
+  const { min = 0, max = null } = range || {}
+  if (max != null) return `От ${min.toLocaleString('ru-RU')} до ${max.toLocaleString('ru-RU')} км`
+  return min ? `Минимум ${min.toLocaleString('ru-RU')} км` : undefined
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ApiResources;
 use App\Http\Support\CarGarageMerge;
@@ -31,6 +32,10 @@ class CarClaimController extends Controller
         $car = Car::query()->findOrFail((int) $data['carId']);
         if (! $car->detailing_id) {
             abort(422, 'invalid_car');
+        }
+        // Машину с владельцем можно получить только от него самого, не через сервис.
+        if ($car->owner_id !== null) {
+            abort(422, 'car_has_owner');
         }
 
         $pending = CarClaim::query()
@@ -122,6 +127,11 @@ class CarClaimController extends Controller
         if (!in_array($claim->status, ['pending'], true)) {
             abort(422, 'already_reviewed');
         }
+        // Пока заявка ждала, у машины появился владелец — забрать её у него сервис не может.
+        $claimedCar = Car::query()->findOrFail($claim->car_id);
+        if ($data['status'] === 'approved' && $claimedCar->owner_id !== null && (int) $claimedCar->owner_id !== (int) $claim->owner_id) {
+            abort(422, 'car_has_owner');
+        }
 
         $claim->status = $data['status'];
         $claim->reviewed_at = now();
@@ -134,6 +144,7 @@ class CarClaimController extends Controller
             $owner = Owner::query()->find($claim->owner_id);
             if ($owner) {
                 CarGarageMerge::mergeOwnerPersonalDuplicatesIntoCar($car, $owner);
+                ServiceClients::connectOwner((int) $d->id, $car, $owner);
             }
 
             $carLabel = trim("{$car->make} {$car->model}") ?: 'Авто';
@@ -179,6 +190,7 @@ class CarClaimController extends Controller
             }
             $car->detailing_id = $claim->detailing_id;
             $car->save();
+            ServiceClients::connectOwner((int) $claim->detailing_id, $car, $owner);
         }
 
         $claim->load('owner');

@@ -6,7 +6,6 @@ use App\Models\Car;
 use App\Models\CarDoc;
 use App\Models\CarEvent;
 use App\Models\DevicePushToken;
-use App\Models\DetailingClientNote;
 use App\Models\Owner;
 use App\Services\FcmV1Client;
 use Illuminate\Support\Facades\Hash;
@@ -51,7 +50,7 @@ class DetailingCrmApiTest extends FeatureTestCase
             'email' => 'owner-'.uniqid('', true).'@example.test',
             'password' => Hash::make('secret'),
             'name' => 'Владелец',
-            'phone' => '+7 999 000 11 22',
+            'phone' => '+7 999 111 22 33',
             'garage_slug' => 'owner-garage',
         ]);
 
@@ -71,6 +70,7 @@ class DetailingCrmApiTest extends FeatureTestCase
             'make' => 'Volkswagen',
             'model' => 'Polo',
             'owner_id' => null,
+            'client_phone' => '+7 999 444 55 66',
             'client_email' => 'no-visit@example.test',
             'updated_at' => now(),
         ]);
@@ -135,22 +135,26 @@ class DetailingCrmApiTest extends FeatureTestCase
             'note' => null,
         ]);
 
+        $this->linkClients();
         Sanctum::actingAs($d);
 
         $this->getJson('/api/detailings/crm/clients')
             ->assertOk()
-            ->assertJsonCount(3, 'items')
+            // Одна строка — один клиент: два авто Ивана вместе, главное — где был последний визит.
+            ->assertJsonCount(2, 'items')
             ->assertJsonPath('stats.cars', 3)
             ->assertJsonPath('stats.clients', 2)
-            ->assertJsonPath('stats.remindersDue', 2)
+            ->assertJsonPath('stats.remindersDue', 1)
             ->assertJsonPath('items.0.car.make', 'Acura')
+            ->assertJsonPath('items.0.cars.0.make', 'BMW')
+            ->assertJsonPath('items.0.cars.1.make', 'Acura')
+            ->assertJsonPath('items.0.stats.visitsCount', 2)
             ->assertJsonPath('items.0.client.name', 'Иван')
             ->assertJsonPath('items.0.client.isRegisteredOwner', true)
             ->assertJsonPath('items.0.lastVisit.title', 'Керамика')
             ->assertJsonPath('items.0.lastVisit.photos.0.title', 'Фото после')
-            ->assertJsonPath('items.1.lastVisit.title', 'Старый визит')
-            ->assertJsonPath('items.2.id', (string) $noVisitCar->id)
-            ->assertJsonPath('items.2.lastVisit', null)
+            ->assertJsonPath('items.1.cars.0.id', (string) $noVisitCar->id)
+            ->assertJsonPath('items.1.lastVisit', null)
             ->assertJsonPath('items.0.flags.needsReminder', true);
     }
 
@@ -207,16 +211,8 @@ class DetailingCrmApiTest extends FeatureTestCase
             ->assertOk()
             ->assertJsonPath('clientNote', 'Звонить после 18:00. Просит фото до/после.');
 
-        $this->assertDatabaseHas('detailing_client_notes', [
-            'detailing_id' => $d->id,
-            'owner_id' => $owner->id,
-            'client_key' => 'owner:'.$owner->id,
-        ]);
-
         $this->getJson('/api/detailings/crm/clients')
             ->assertOk()
             ->assertJsonPath('items.0.client.note', 'Звонить после 18:00. Просит фото до/после.');
-
-        DetailingClientNote::query()->where('detailing_id', $d->id)->delete();
     }
 }

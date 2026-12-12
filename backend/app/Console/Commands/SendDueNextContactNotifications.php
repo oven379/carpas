@@ -20,7 +20,7 @@ class SendDueNextContactNotifications extends Command
         $dryRun = (bool) $this->option('dry-run');
 
         CarEvent::query()
-            ->with('car.owner')
+            ->with(['car', 'detailingClient'])
             ->where('source', 'service')
             ->where('is_draft', false)
             ->whereNotNull('detailing_id')
@@ -40,6 +40,8 @@ class SendDueNextContactNotifications extends Command
                         continue;
                     }
 
+                    $client = $event->detailingClient;
+
                     $created++;
                     if ($dryRun) {
                         continue;
@@ -50,8 +52,8 @@ class SendDueNextContactNotifications extends Command
                         (string) ($car?->make ?? ''),
                         (string) ($car?->model ?? ''),
                     ]))) ?: 'авто клиента';
-                    $clientName = trim((string) ($car?->client_name ?: $car?->owner?->name ?: 'Клиент'));
-                    $clientPhone = trim((string) ($car?->client_phone ?: $car?->owner?->phone ?: $car?->owner_phone ?: ''));
+                    $clientName = trim((string) $client?->name) ?: 'Клиент';
+                    $clientPhone = trim((string) $client?->phone);
 
                     $notifications->createForDetailing(
                         (int) $event->detailing_id,

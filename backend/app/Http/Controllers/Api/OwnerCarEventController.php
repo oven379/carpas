@@ -92,11 +92,8 @@ class OwnerCarEventController extends Controller
 
         $isDraft = $request->boolean('isDraft');
         $incomingKm = isset($data['mileageKm']) ? (int) $data['mileageKm'] : 0;
-        $min = CarMileageSync::minAllowedMileageForVisit($car, null);
-        if (! $isDraft && $incomingKm < $min) {
-            throw ValidationException::withMessages([
-                'mileageKm' => ['Пробег визита должен быть не меньше текущего по карточке и истории ('.$min.' км).'],
-            ]);
+        if (! $isDraft) {
+            CarMileageSync::assertVisitMileage($car, $data['at'] ?? null, $incomingKm);
         }
 
         if ($isDraft) {
@@ -129,7 +126,7 @@ class OwnerCarEventController extends Controller
         ]);
 
         if (! $isDraft) {
-            CarMileageSync::bumpCarMileageFromEvents($car->fresh());
+            CarMileageSync::recalculate($car->fresh());
         }
 
         return response()->json(ApiResources::event($evt));
@@ -177,17 +174,14 @@ class OwnerCarEventController extends Controller
             $evt->is_draft = $request->boolean('isDraft');
         }
 
-        $min = CarMileageSync::minAllowedMileageForVisit($car, (int) $evt->id);
-        if (! $evt->is_draft && ($wasDraft || array_key_exists('mileageKm', $data)) && (int) $evt->mileage_km < $min) {
-            throw ValidationException::withMessages([
-                'mileageKm' => ['Пробег визита должен быть не меньше текущего по карточке и истории ('.$min.' км).'],
-            ]);
+        if (! $evt->is_draft && ($wasDraft || array_key_exists('mileageKm', $data) || array_key_exists('at', $data))) {
+            CarMileageSync::assertVisitMileage($car, $evt->at, (int) $evt->mileage_km, (int) $evt->id);
         }
 
         $evt->save();
 
         if (! $evt->is_draft) {
-            CarMileageSync::bumpCarMileageFromEvents($car->fresh());
+            CarMileageSync::recalculate($car->fresh());
         }
 
         return response()->json(ApiResources::event($evt->fresh()));
@@ -203,7 +197,7 @@ class OwnerCarEventController extends Controller
             abort(403);
         }
         $evt->delete();
-        CarMileageSync::refreshCarMileageAfterEventDeleted($car->fresh());
+        CarMileageSync::recalculate($car->fresh());
 
         return response()->json(['ok' => true]);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Support;
 
+use App\Application\Crm\ServiceClients;
 use App\Models\Car;
 use App\Models\CarDoc;
 use App\Models\CarEvent;
@@ -68,10 +69,62 @@ final class CarGarageMerge
                     ->whereNull('detailing_id')
                     ->update(['detailing_id' => $target->detailing_id]);
                 self::fillEmptyScalars($target, $dup);
-                CarMileageSync::bumpCarMileageFromEvents($target->fresh());
+                self::keepServiceClient($target, $dup);
+                CarMileageSync::recalculate($target->fresh());
                 Car::withoutEvents(static fn () => $dup->delete());
             });
             $target->refresh();
+        }
+    }
+
+    /** Связать карточку с кабинетами сервисов; пустые id и повторы пропускаются. */
+    public static function linkCabinets(Car $car, iterable $detailingIds): void
+    {
+        $ids = collect($detailingIds)->filter()->map(fn ($id) => (int) $id)->unique()->values()->all();
+        if ($ids !== []) {
+            $car->detailingsWithCabinetLink()->syncWithoutDetaching($ids);
+        }
+    }
+
+    /** Запомнить домашний сервис карточки: если владелец уберёт авто, она вернётся к нему с контактами клиента. */
+    public static function rememberHomeCabinet(Car $car, ?int $detailingId): void
+    {
+        if ($detailingId) {
+            $car->detailingsWithCabinetLink()->syncWithoutDetaching([$detailingId => ['was_home' => true]]);
+        }
+    }
+
+    public static function formerHomeId(Car $car): ?int
+    {
+        return $car->detailingsWithCabinetLink()->wherePivot('was_home', true)->value('detailings.id');
+    }
+
+    /**
+     * Карточка-донор удаляется: сохраняем связь с её сервисами и контакты клиента.
+     * Контакты переносим только целиком, чтобы не смешать данные двух людей.
+     */
+    private static function keepServiceClient(Car $into, Car $from): void
+    {
+        ServiceClients::moveCar($from, $into);
+        self::linkCabinets($into, [
+            $from->detailing_id,
+            ...$from->detailingsWithCabinetLink()->pluck('detailings.id')->all(),
+        ]);
+
+        $fields = ['client_name', 'client_phone', 'client_email'];
+        foreach ($fields as $f) {
+            if (trim((string) $into->{$f}) !== '') {
+                return;
+            }
+        }
+        foreach ($fields as $f) {
+            $into->{$f} = (string) $from->{$f};
+        }
+        $into->save();
+
+        // Контакты принадлежат одному сервису — только он и вернёт себе карточку.
+        if (trim($into->client_name.$into->client_phone.$into->client_email) !== '') {
+            self::rememberHomeCabinet($into, $from->detailing_id ?? self::formerHomeId($from));
         }
     }
 
@@ -87,6 +140,7 @@ final class CarGarageMerge
             $into->hero = $from->hero;
         }
         $into->mileage_km = max((int) ($into->mileage_km ?? 0), (int) ($from->mileage_km ?? 0));
+        $into->manual_mileage_km = max((int) $into->manual_mileage_km, (int) $from->manual_mileage_km);
         if ($into->year === null && $from->year !== null) {
             $into->year = $from->year;
         }
@@ -139,7 +193,8 @@ final class CarGarageMerge
                 CarEvent::query()->where('car_id', $dup->id)->update(['car_id' => $target->id]);
                 CarDoc::query()->where('car_id', $dup->id)->update(['car_id' => $target->id]);
                 self::fillEmptyScalars($target, $dup);
-                CarMileageSync::bumpCarMileageFromEvents($target->fresh());
+                self::keepServiceClient($target, $dup);
+                CarMileageSync::recalculate($target->fresh());
                 Car::withoutEvents(static fn () => $dup->delete());
             });
             $target->refresh();

@@ -219,7 +219,7 @@ class CarMaintenanceService
                 'maintenance_category' => $category,
             ]);
         }
-        CarMileageSync::bumpCarMileageFromEvents($car);
+        CarMileageSync::recalculate($car);
 
         return $event;
     }

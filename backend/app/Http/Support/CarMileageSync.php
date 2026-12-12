@@ -4,7 +4,15 @@ namespace App\Http\Support;
 
 use App\Models\Car;
 use App\Models\CarEvent;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
+/**
+ * Пробег авто = max(ручной ввод в карточке, финальные визиты). Пересчитывается при каждом изменении,
+ * поэтому исправленный или удалённый ошибочный визит больше не держит пробег.
+ * Визит проверяется по датам: не меньше визитов до него и не больше визитов после.
+ */
 class CarMileageSync
 {
     /** Максимальный пробег среди финальных событий карточки (черновики не учитываются). */
@@ -20,45 +28,61 @@ class CarMileageSync
             : self::maxMileageAmongFinalizedEvents((int) $car->id));
     }
 
-    /**
-     * Подтянуть пробег в строке авто к факту по истории (не уменьшаем карточку).
-     */
-    public static function bumpCarMileageFromEvents(Car $car): void
+    public static function recalculate(Car $car): void
     {
-        $fromEvents = self::maxMileageAmongFinalizedEvents((int) $car->id);
-        $current = (int) ($car->mileage_km ?? 0);
-        $next = max($current, $fromEvents);
-        if ($next !== $current) {
+        $next = max((int) $car->manual_mileage_km, self::maxMileageAmongFinalizedEvents((int) $car->id));
+        if ($next !== (int) $car->mileage_km) {
             $car->mileage_km = $next;
             $car->save();
         }
     }
 
     /**
-     * Минимально допустимый пробег для нового/обновляёмого визита (остальные финальные + карточка).
-     *
-     * @param  int|null  $exceptEventId  id события, которое исключаем (при обновлении)
+     * Ручной ввод в карточке. Владелец (или сервис в карточке без владельца) может и уменьшить, но не ниже визитов;
+     * сервис в машине владельца — только увеличить.
      */
-    public static function minAllowedMileageForVisit(Car $car, ?int $exceptEventId = null): int
+    public static function setManual(Car $car, int $km, bool $mayLower = true): void
     {
-        $carKm = (int) ($car->mileage_km ?? 0);
-        $q = CarEvent::query()
-            ->where('car_id', $car->id)
-            ->where('is_draft', false);
-        if ($exceptEventId !== null) {
-            $q->where('id', '!=', $exceptEventId);
+        $floor = self::maxMileageAmongFinalizedEvents((int) $car->id);
+        if (! $mayLower) {
+            $floor = max($floor, (int) $car->mileage_km);
         }
-        $maxOther = (int) $q->max('mileage_km');
-
-        return max($carKm, $maxOther);
+        if ($km < $floor) {
+            throw ValidationException::withMessages([
+                'mileageKm' => ['Не меньше '.$floor.' км — по сохранённым визитам в истории.'],
+            ]);
+        }
+        $car->manual_mileage_km = $km;
+        $car->mileage_km = $km;
     }
 
     /**
-     * После удаления визита сохраняем достигнутый пробег карточки.
+     * Допустимый пробег визита на дату: [не меньше визитов до неё, не больше визитов после; null — без верхней границы].
+     *
+     * @return array{0: int, 1: ?int}
      */
-    public static function refreshCarMileageAfterEventDeleted(Car $car): void
+    public static function visitRange(Car $car, CarbonInterface|string|null $at, ?int $exceptEventId = null): array
     {
-        // Removing a history entry does not roll back an odometer reading.
-        self::bumpCarMileageFromEvents($car);
+        $at = $at ? Carbon::parse($at) : now();
+        $q = static fn () => CarEvent::query()
+            ->where('car_id', $car->id)
+            ->where('is_draft', false)
+            ->where('mileage_km', '>', 0)
+            ->when($exceptEventId, static fn ($q) => $q->whereKeyNot($exceptEventId));
+        $min = (int) $q()->where('at', '<', $at)->max('mileage_km');
+        $max = $q()->where('at', '>', $at)->min('mileage_km');
+
+        return [$min, $max === null ? null : (int) $max];
+    }
+
+    public static function assertVisitMileage(Car $car, CarbonInterface|string|null $at, int $km, ?int $exceptEventId = null): void
+    {
+        [$min, $max] = self::visitRange($car, $at, $exceptEventId);
+        if ($km < $min || ($max !== null && $km > $max)) {
+            $range = $max === null ? 'не меньше '.$min.' км' : 'от '.$min.' до '.$max.' км';
+            throw ValidationException::withMessages([
+                'mileageKm' => ['Пробег на эту дату — '.$range.': по визитам до и после неё.'],
+            ]);
+        }
     }
 }

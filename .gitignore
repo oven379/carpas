@@ -29,6 +29,8 @@ dist-ssr
 *.sw?
 
 # Локальные артефакты прогонов
+test-results/
+playwright-report/
 test_out.txt
 .codex-*/
 

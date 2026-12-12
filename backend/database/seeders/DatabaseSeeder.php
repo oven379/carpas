@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Application\Crm\BackfillServiceClients;
 use App\Models\Car;
 use App\Models\CarClaim;
 use App\Models\CarDoc;
@@ -297,5 +298,8 @@ class DatabaseSeeder extends Seeder
             $this->command->info('Владелец: owner@demo.car — пароль 1111');
             $this->command->info('Публичная карта: /share/cpdemosharepubliclinktoken32char');
         }
+
+        // Клиенты CRM живут отдельно от авто — собрать их из демо-карточек.
+        (new BackfillServiceClients)->run();
     }
 }

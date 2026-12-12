@@ -155,6 +155,8 @@ Route::middleware(['auth:sanctum', 'ensure.detailing'])->group(function () {
     Route::post('/detailings/me/device-push-token', [DevicePushTokenController::class, 'storeDetailing']);
     Route::delete('/detailings/me/device-push-token', [DevicePushTokenController::class, 'destroyDetailing']);
     Route::get('/detailings/crm/clients', [DetailingCrmController::class, 'clients']);
+    Route::patch('/detailings/crm/clients/{clientId}', [DetailingCrmController::class, 'updateClient']);
+    Route::delete('/detailings/crm/clients/{clientId}', [DetailingCrmController::class, 'destroyClient']);
     Route::patch('/detailings/crm/clients/{carId}/note', [DetailingCrmController::class, 'updateClientNote']);
     Route::post('/detailings/crm/clients/{carId}/push', [DetailingCrmController::class, 'sendOwnerPush']);
     Route::patch('/detailings/service-booking-requests/{id}', [ServiceBookingRequestController::class, 'updateDetailing']);

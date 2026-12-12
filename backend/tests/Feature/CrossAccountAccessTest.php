@@ -116,6 +116,7 @@ class CrossAccountAccessTest extends FeatureTestCase
             'client_email' => 'client-secret@example.test',
         ]);
 
+        $this->linkClients();
         // Студия-владелица карточки контакты видит.
         Sanctum::actingAs($b);
         $this->getJson("/api/cars/{$carB->id}")->assertOk()->assertJsonPath('clientPhone', '+79994445566');

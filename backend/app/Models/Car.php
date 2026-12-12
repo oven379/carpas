@@ -24,6 +24,7 @@ class Car extends Model
         'model',
         'year',
         'mileage_km',
+        'manual_mileage_km',
         'price_rub',
         'color',
         'city',
@@ -40,6 +41,7 @@ class Car extends Model
     protected $casts = [
         'year' => 'integer',
         'mileage_km' => 'integer',
+        'manual_mileage_km' => 'integer',
         'price_rub' => 'integer',
         'seller' => 'array',
         'wash_photos' => 'array',
@@ -72,6 +74,10 @@ class Car extends Model
 
     protected static function booted(): void
     {
+        // Пробег при создании карточки — ручной ввод.
+        static::creating(function (Car $car) {
+            $car->manual_mileage_km ??= (int) $car->mileage_km;
+        });
         static::deleting(function (Car $car) {
             MediaStorage::deleteCarMediaDirectory((int) $car->id);
         });

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ApiResources;
 use App\Models\AppNotification;
@@ -65,9 +66,10 @@ class ServiceBookingRequestController extends Controller
         }
 
         if ($requestRow->wasRecentlyCreated) {
+            ServiceClients::connectOwner((int) $event->detailing_id, $car, $owner);
             $carName = trim(implode(' ', array_filter([(string) $car->make, (string) $car->model]))) ?: 'автомобиль';
-            $ownerName = trim((string) ($owner->name ?: $car->client_name ?: 'Клиент'));
-            $ownerPhone = trim((string) ($owner->phone ?: $car->client_phone ?: $car->owner_phone ?: ''));
+            $ownerName = trim((string) ($owner->name ?: 'Клиент'));
+            $ownerPhone = trim((string) $owner->phone);
             $this->notifications->createForOwner(
                 $owner,
                 'Заявка отправлена',
@@ -108,7 +110,9 @@ class ServiceBookingRequestController extends Controller
 
         return response()->json([
             'ok' => true,
-            'item' => $this->resource($requestRow->fresh(['owner', 'car', 'event'])),
+            'item' => array_merge($this->resource($requestRow->fresh(['owner', 'car', 'event'])), [
+                'car' => ApiResources::carForOwner($car),
+            ]),
             'message' => $requestRow->wasRecentlyCreated
                 ? 'Заявка отправлена. Менеджер сервиса свяжется с вами.'
                 : 'Заявка уже есть в CRM сервиса.',
@@ -176,7 +180,7 @@ class ServiceBookingRequestController extends Controller
 
     public static function resource(ServiceBookingRequest $requestRow): array
     {
-        $requestRow->loadMissing(['owner', 'car', 'event']);
+        $requestRow->loadMissing(['owner', 'car', 'event', 'detailing']);
         $car = $requestRow->car;
         $owner = $requestRow->owner;
 
@@ -192,7 +196,7 @@ class ServiceBookingRequestController extends Controller
                 'email' => trim((string) $owner->email),
                 'phone' => trim((string) $owner->phone),
             ] : null,
-            'car' => $car ? ApiResources::car($car) : null,
+            'car' => $car ? ApiResources::carForDetailing($car, $requestRow->detailing) : null,
             'eventId' => $requestRow->car_event_id ? (string) $requestRow->car_event_id : null,
         ];
     }
