@@ -199,6 +199,34 @@ function ClientNoteHint({ note }) {
   )
 }
 
+function StatTrend({ values, value }) {
+  const gradient = useId()
+  const points = values?.length > 1 ? values : [value, value]
+  const low = Math.min(...points)
+  const range = Math.max(...points) - low
+  const step = 160 / (points.length - 1)
+  const height = number => 48 - (number - low) * 43 / (range || 1)
+  let line = `M0 ${height(points[0])}`
+  for (let i = 1; i < points.length; i++) {
+    const mid = (i - 0.5) * step
+    const y = height(points[i])
+    line += ` C${mid} ${height(points[i - 1])} ${mid} ${y} ${i * step} ${y}`
+  }
+  return (
+    <svg className="detCrmStat__trend" viewBox="0 0 160 64" preserveAspectRatio="none" role="img"
+      aria-label={`С начала месяца: ${points[0]} → ${value}`}>
+      <defs>
+        <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="currentColor" stopOpacity=".3" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity=".03" />
+        </linearGradient>
+      </defs>
+      <path d={`${line} L160 64 L0 64 Z`} fill={`url(#${gradient})`} />
+      <path d={line} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+    </svg>
+  )
+}
+
 export default function DetailingClientsPage() {
   const r = useRepo()
   const nav = useNavigate()
@@ -378,14 +406,19 @@ export default function DetailingClientsPage() {
       <section className="detCrm__section" aria-label="Статистика">
         <dl className="detCrmStats">
           {[
-            ['Клиенты', stats.clients],
-            ['Авто', stats.cars],
-            [`Визиты в ${MONTH_IN_PREPOSITIONAL[new Date().getMonth()]}`, stats.visitsThisMonth],
-            ['Авто с визитами', stats.withVisits],
-          ].map(([label, value]) => (
+            ['Клиенты', 'clients'],
+            ['Авто', 'cars'],
+            [`Визиты в ${MONTH_IN_PREPOSITIONAL[new Date().getMonth()]}`, 'visitsThisMonth'],
+            ['Авто с визитами', 'withVisits'],
+          ].map(([label, key]) => (
             <div className="card detCrmStat" key={label}>
               <dt>{label}</dt>
-              <dd>{Number(value) || 0}</dd>
+              <dd>{Number(stats[key]) || 0}</dd>
+              {Number(stats[key]) > 0 && (
+                <dd className="detCrmStat__graph">
+                  <StatTrend values={stats.trends?.[key]} value={Number(stats[key])} />
+                </dd>
+              )}
             </div>
           ))}
         </dl>

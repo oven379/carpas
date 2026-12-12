@@ -306,7 +306,11 @@ export function createDemoApi() {
             client: { name: item.clientName, phone: item.clientPhone, email: item.clientEmail },
             stats: { visitsCount: 0 },
           }))
-          return sendJson(response, 200, { items, stats: { clients: items.length, cars: items.length } })
+          return sendJson(response, 200, { items, stats: {
+            clients: items.length,
+            cars: items.length,
+            trends: { clients: [0, items.length], cars: [0, items.length] },
+          } })
         }
         if (pathname === '/api/cars/search-duplicate') {
           const match = findCarByVin(searchParams.get('vin'))

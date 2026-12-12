@@ -9155,11 +9155,28 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .detCrmStat {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
   padding: 20px 24px;
+}
+
+.detCrmStat:has(.detCrmStat__graph) { padding-bottom: 66px; }
+
+.detCrmStat .detCrmStat__graph {
+  position: absolute;
+  inset: auto 0 0;
+  height: 56px;
+  color: oklch(from var(--success) 0.62 0.15 h);
+}
+
+.detCrmStat__trend {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .detCrmStat dd {

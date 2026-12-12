@@ -73,16 +73,50 @@ final class ServiceClientList
             })
             ->values();
 
+        $today = now();
+        $month = $today->copy()->startOfMonth();
+        $visitDates = CarEvent::query()
+            ->where('detailing_id', $detailing->id)
+            ->where('source', 'service')
+            ->where('at', '>=', $month)
+            ->pluck('at');
+
+        // Reconstruct growth of the current CRM list from creation and first visit dates.
+        $dates = ['clients' => [], 'cars' => [], 'withVisits' => [], 'visitsThisMonth' => $visitDates->all()];
+        foreach ($rows as $row) {
+            if ($row['client']) {
+                $dates['clients'][] = $row['client']->created_at;
+                foreach ($row['current'] as $link) {
+                    $dates['cars'][] = $link->created_at;
+                }
+            } else {
+                $dates['cars'][] = $row['car']->created_at;
+            }
+            if ($row['visits']->isNotEmpty() && (! $row['client'] || $row['current']->isNotEmpty())) {
+                $first = $row['visits']->last();
+                $dates['withVisits'][] = $first->at ?? $first->created_at;
+            }
+        }
+        $trends = [];
+        foreach ($dates as $key => $timestamps) {
+            $daily = array_fill(0, $today->day + 1, 0);
+            foreach ($timestamps as $timestamp) {
+                $day = ! $timestamp || $timestamp < $month ? 0 : min($today->day, $timestamp->day);
+                $daily[$day]++;
+            }
+            for ($day = 1; $day <= $today->day; $day++) {
+                $daily[$day] += $daily[$day - 1];
+            }
+            $trends[$key] = $daily;
+        }
+
         return [
             'items' => $items,
             'stats' => [
                 'clients' => $items->pluck('clientId')->filter()->count(),
                 'cars' => $items->sum(fn (array $row) => count($row['cars'])),
-                'visitsThisMonth' => CarEvent::query()
-                    ->where('detailing_id', $detailing->id)
-                    ->where('source', 'service')
-                    ->where('at', '>=', now()->startOfMonth())
-                    ->count(),
+                'visitsThisMonth' => $visitDates->count(),
+                'trends' => $trends,
                 'remindersDue' => $items->filter(fn (array $row) => $row['flags']['needsReminder'])->count(),
                 'withVisits' => $items->filter(fn (array $row) => $row['flags']['hasVisits'] && ! $row['isFormerCar'])->count(),
                 'withoutCars' => $items->filter(fn (array $row) => $row['isFormerCar'])->count(),
