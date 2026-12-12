@@ -381,11 +381,6 @@ export default function DetailingClientsPage() {
   return (
     <div className="container detCrm">
       <div className="detCrm__head">
-        <div className="breadcrumbs">
-          <Link to="/detailing">Кабинет</Link>
-          <span> / </span>
-          <span>Клиенты</span>
-        </div>
         <div className="row spread gap wrap">
           <h1 className="h1" style={{ margin: 0 }}>Клиенты и автомобили</h1>
           <button type="button" className="btn detCrm__addCar" data-variant="primary" onClick={() => nav(`/create${profileQuery}`)}>
