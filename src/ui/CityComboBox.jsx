@@ -16,6 +16,7 @@ export function CityComboBox({
   onBlur,
   emptyText,
   maxItems = 24,
+  ...inputProps
 }) {
   const [remote, setRemote] = useState([])
   /** Строка запроса к DaData для последнего успешного ответа — чтобы ComboBox не отфильтровал синонимы (питер → Санкт-Петербург). */
@@ -65,6 +66,7 @@ export function CityComboBox({
 
   return (
     <ComboBox
+      {...inputProps}
       value={value}
       onChange={onChange}
       options={remote}

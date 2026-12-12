@@ -5,6 +5,7 @@ import { isNativeApp } from './lib/nativePlatform.js'
 import './index.css'
 import './App.css'
 import App from './App.jsx'
+import './design/components.css'
 
 clearTimeout(window.__appLoadTimer)
 window.__cpLog = (tag, ...args) => {

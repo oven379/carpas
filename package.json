@@ -14,14 +14,17 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test \"src/**/*.test.js\"",
-    "verify": "npm run lint && npm run test && npm run build",
+    "verify": "npm run design:check && npm run lint && npm run test && npm run build",
     "assets:store": "node scripts/generate-store-assets.mjs",
     "docker:migrate": "docker compose run --rm backend php artisan migrate --force",
     "test:backend": "docker compose run --rm backend php artisan test",
     "prerender": "node scripts/prerender.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
     "og": "node scripts/generate-og-images.mjs",
-    "check:seo": "node scripts/check-seo.mjs"
+    "check:seo": "node scripts/check-seo.mjs",
+    "design:tokens": "node scripts/design-tokens.mjs",
+    "design:check": "node scripts/design-tokens.mjs --check && node scripts/audit-design-system.mjs",
+    "design:browser": "node scripts/check-ui-browser.mjs"
   },
   "dependencies": {
     "@al-bani/car-brands": "^1.4.0",

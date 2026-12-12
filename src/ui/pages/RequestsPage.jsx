@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useRepo, invalidateRepo } from '../useRepo.js'
 import { BackNav, Button, Card, PageLoadSpinner, Pill } from '../components.jsx'
 import { useDetailing } from '../useDetailing.js'
+import { useModalFocus } from '../useModalFocus.js'
 import { useAsyncActionLock } from '../useAsyncActionLock.js'
 import { resolvePublicMediaUrl, resolvedBackgroundImageUrl } from '../../lib/mediaUrl.js'
 import DefaultAvatar from '../DefaultAvatar.jsx'
@@ -19,6 +20,10 @@ export default function RequestsPage() {
   const [carsById, setCarsById] = useState({})
   const [ready, setReady] = useState(false)
   const [claimApprovedModalOpen, setClaimApprovedModalOpen] = useState(false)
+  const claimModalRef = useModalFocus(claimApprovedModalOpen, () => {
+    setClaimApprovedModalOpen(false)
+    navigate('/detailing')
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -118,6 +123,8 @@ export default function RequestsPage() {
     claimApprovedModalOpen && typeof document !== 'undefined'
       ? createPortal(
           <div
+            ref={claimModalRef}
+            tabIndex={-1}
             className="supportModalOverlay"
             role="dialog"
             aria-modal="true"

@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 import Logo from '../ui/Logo.jsx'
+import { trapDialogTab } from '../ui/useModalFocus.js'
 import './LandingAuthDialog.css'
 
 export function LandingAuthModal({ title, description, initialFocusRef, onClose, children }) {
@@ -19,6 +20,8 @@ export function LandingAuthModal({ title, description, initialFocusRef, onClose,
     <dialog
       ref={dialogRef}
       className="landingAuthDialog"
+      tabIndex={-1}
+      onKeyDown={trapDialogTab}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       onClose={onClose}

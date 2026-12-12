@@ -220,7 +220,7 @@
   overflow: hidden;
 }
 .nav__ownerGarageLetter {
-  font-size: 1.1rem;
+  font-size: var(--font-size-lead);
   font-weight: 650;
   line-height: 1;
   color: var(--text-h);
@@ -230,38 +230,31 @@
   width: 100%;
   height: 100%;
   opacity: 0.95;
-  font-size: 1.05rem;
+  font-size: var(--font-size-lead);
   border-radius: inherit;
   overflow: hidden;
 }
 
 /* Единый вид: ссылки и кнопки в шапке (без «серой» нативной кнопки) */
-.nav__action {
+ .nav__action {
   appearance: none;
   margin: 0;
   box-sizing: border-box;
   text-decoration: none;
-  font: 15px/1.2 var(--sans);
+  font: normal var(--font-weight-control) var(--font-size-label)/1.25 var(--font-sans);
   padding: 10px 16px;
-  min-height: 44px;
-  border-radius: 12px;
+  min-height: var(--control-height-md);
+  border-radius: var(--radius-primary-button);
   background: transparent;
-  color: var(--text-h);
+  color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease,
-    filter 120ms ease;
+  transition: background-color var(--transition-control), color var(--transition-control);
 }
 
-button.nav__action {
-  font: inherit;
-  text-align: center;
-}
+button.nav__action { text-align: center; }
 
 .nav__action:hover {
   background: color-mix(in oklab, var(--accent) 12%, var(--bg));
@@ -349,7 +342,7 @@ button.nav__action {
 }
 
 .pageLoadSpinner__label {
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.35;
 }
 
@@ -367,7 +360,7 @@ button.nav__action {
 }
 
 .pageLoadSpinner--page .pageLoadSpinner__label {
-  font-size: 17px;
+  font-size: var(--font-size-lead);
 }
 
 .pageLoadSpinner--page {
@@ -386,7 +379,7 @@ button.nav__action {
 }
 
 .pageLoadSpinner--compact .pageLoadSpinner__label {
-  font-size: 13px;
+  font-size: var(--font-size-label);
 }
 
 .pageLoadSpinner--inline {
@@ -407,7 +400,7 @@ button.nav__action {
 }
 
 .pageLoadSpinner--inline .pageLoadSpinner__label {
-  font-size: 13px;
+  font-size: var(--font-size-label);
 }
 
 .pageLoadSpinner--centerBlock {
@@ -439,7 +432,7 @@ button.nav__action {
 
 .footer {
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--font-size-label);
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -489,7 +482,7 @@ button.nav__action {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  font-size: 13px;
+  font-size: var(--font-size-label);
   line-height: 1.45;
   min-width: 0;
   justify-content: flex-start;
@@ -500,7 +493,7 @@ button.nav__action {
 
 .footerLegal__link {
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 650;
   text-decoration: none;
 }
@@ -540,21 +533,21 @@ button.nav__action {
 }
 
 .h1 {
-  font-size: 40px;
+  font-size: var(--font-size-display);
   color: var(--text-h);
   letter-spacing: -.04em;
   margin: 0 0 6px;
 }
 
 .h2 {
-  font-size: 20px;
+  font-size: var(--font-size-title-sm);
   color: var(--text-h);
   margin: 0 0 10px;
 }
 
 /* «Клиент:» в карточках списков (жирность и кегль как у подзаголовков на широкой вёрстке) */
 .clientBlockLabel {
-  font-size: 20px;
+  font-size: var(--font-size-title-sm);
   font-weight: 650;
   color: var(--text-h);
 }
@@ -612,7 +605,7 @@ button.nav__action {
 .carPage__historyServiceAvatar {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   flex-shrink: 0;
   background: color-mix(in oklab, var(--bg) 92%, var(--code-bg) 8%);
@@ -635,7 +628,7 @@ button.nav__action {
   justify-content: center;
   width: 100%;
   height: 100%;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   font-weight: 650;
   color: var(--text-h);
 }
@@ -709,7 +702,7 @@ button.nav__action {
   display: block;
   text-decoration: none;
   color: inherit;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 12px 10px;
   margin: 0 -10px 0;
   transition: background 120ms ease;
@@ -786,7 +779,7 @@ button.nav__action {
 }
 
 .carPage__carDataToggleText {
-  font-size: 14px;
+  font-size: var(--font-size-label);
   font-weight: var(--font-weight-heading);
 }
 
@@ -808,7 +801,7 @@ button.nav__action {
 }
 
 .small {
-  font-size: 13px;
+  font-size: var(--font-size-label);
 }
 
 .mono {
@@ -838,138 +831,7 @@ button.nav__action {
   justify-content: space-between;
 }
 
-.btn,
-button[data-variant] {
-  appearance: none;
-  box-sizing: border-box;
-  border: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  padding: 8px 18px;
-  border-radius: var(--radius-md);
-  text-decoration: none;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 700;
-  min-height: var(--button-height);
-  font-family: var(--font-sans);
-  line-height: 1.2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  max-width: 100%;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
-.btn:disabled,
-button[data-variant]:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.btn[data-variant='primary'],
-button[data-variant='primary'] {
-  background: var(--accent-solid);
-  color: var(--on-accent);
-  border-radius: var(--radius-primary-button);
-  font-size: 14px;
-  font-weight: 590;
-}
-
-.btn[data-variant='primary']:not(:disabled):hover,
-button[data-variant='primary']:not(:disabled):hover {
-  background: var(--accent-hover);
-}
-
-.btn[data-variant='ghost'],
-button[data-variant='ghost'],
-.btn[data-variant='outline'],
-button[data-variant='outline'] {
-  background: var(--bg-elevated);
-  color: var(--text-secondary);
-}
-
-.btn[data-variant='ghost']:not(:disabled):hover,
-button[data-variant='ghost']:not(:disabled):hover,
-.btn[data-variant='outline']:not(:disabled):hover,
-button[data-variant='outline']:not(:disabled):hover {
-  color: var(--text-primary);
-  background: color-mix(in oklab, var(--accent) 12%, var(--bg-elevated));
-}
-
-.btn[data-variant='danger'],
-button[data-variant='danger'] {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.btn[data-variant='danger']:not(:disabled):hover,
-button[data-variant='danger']:not(:disabled):hover {
-  background: color-mix(in oklab, var(--danger) 10%, var(--danger-soft));
-}
-
-.btn:focus-visible,
-button[data-variant]:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-
-.input:focus-visible,
-.textarea:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-/* <Link class="btn">: браузерный :visited не должен ломать контраст кнопок */
-a.btn {
-  text-decoration: none;
-}
-
-a.btn:visited {
-  color: var(--text-secondary);
-}
-
-a.btn[data-variant='primary']:visited {
-  color: var(--on-accent);
-}
-
-a.btn[data-variant='danger']:visited {
-  color: var(--danger);
-}
-
-a.btn[data-variant='ghost']:visited,
-a.btn[data-variant='outline']:visited {
-  color: var(--text-secondary);
-}
-
-.input,
-.textarea {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  border: 0;
-  border-radius: var(--radius-md);
-  padding: 10px 14px;
-  font-size: 14px;
-  line-height: 1.35;
-  font-family: var(--font-sans);
-  background: var(--bg-field);
-  color: var(--text-primary);
-}
-
-.input:not(textarea) {
-  min-height: 44px;
-}
-
-.input[aria-invalid='true'],
-.textarea[aria-invalid='true'] {
-  background-color: var(--danger-soft);
-}
-
+/* Основа кнопок и полей: design/components.css. */
 form input:not([type='checkbox']):not([type='radio']):not([type='file']),
 form textarea,
 form select {
@@ -994,14 +856,6 @@ select.input::-ms-expand {
   display: none;
 }
 
-html[data-native-app='1'] input,
-html[data-native-app='1'] textarea,
-html[data-native-app='1'] select,
-html[data-native-app='1'] .input,
-html[data-native-app='1'] .textarea {
-  font-size: 16px !important;
-}
-
 @media (max-width: 520px) {
   input,
   textarea,
@@ -1009,7 +863,7 @@ html[data-native-app='1'] .textarea {
   .input,
   .textarea {
     max-width: 100%;
-    font-size: 16px;
+    font-size: var(--font-size-input);
   }
 
   .field__top {
@@ -1023,11 +877,6 @@ html[data-native-app='1'] .textarea {
   }
 }
 
-.input::placeholder,
-.textarea::placeholder {
-  color: var(--text-muted);
-  opacity: 1;
-}
 
 .passwordInputWrap {
   position: relative;
@@ -1043,17 +892,17 @@ html[data-native-app='1'] .textarea {
 .passwordInputWrap__toggle {
   position: absolute;
   top: 50%;
-  right: 6px;
+  right: 0;
   transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   margin: 0;
   padding: 0;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -1069,8 +918,8 @@ html[data-native-app='1'] .textarea {
 }
 
 .passwordInputWrap__toggle:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--accent-dim);
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .passwordInputWrap__toggle:disabled {
@@ -1093,7 +942,7 @@ html[data-native-app='1'] .textarea {
   box-sizing: border-box;
   border-radius: var(--radius-md);
   padding: 10px 14px;
-  font-size: 14px;
+  font-size: var(--font-size-input);
   line-height: 1.35;
   font-family: var(--font-sans);
   background: var(--bg-field);
@@ -1170,7 +1019,7 @@ input.input:-webkit-autofill {
   gap: 12px;
   width: 100%;
   box-sizing: border-box;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 8px 10px;
   background: var(--bg);
   color: var(--text-h);
@@ -1182,13 +1031,13 @@ input.input:-webkit-autofill {
   cursor: pointer;
   user-select: none;
   padding: 8px 14px;
-  font-size: 14px;
+  font-size: var(--font-size-label);
 }
 
 .filePick__status {
   flex: 1;
   min-width: 0;
-  font: 14px/1.35 var(--sans);
+  font: var(--font-size-label)/1.35 var(--sans);
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1242,7 +1091,7 @@ input.input:-webkit-autofill {
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   color: color-mix(in oklab, var(--text-h) 88%, var(--text) 12%);
   background: color-mix(in oklab, var(--code-bg) 74%, transparent);
   text-decoration: none;
@@ -1279,6 +1128,12 @@ button.nav__notifyLink {
   flex: 0 0 auto;
 }
 
+.nav__clientsLink {
+  width: auto;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+
 .nav__toolsWrap {
   position: relative;
   flex: 0 0 auto;
@@ -1294,7 +1149,7 @@ button.nav__notifyLink {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--bg-surface);
   box-shadow: var(--shadow-float);
 }
@@ -1305,11 +1160,11 @@ button.nav__notifyLink {
   text-align: left;
   padding: 10px 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   cursor: pointer;
   transition: background 0.12s ease;
 }
@@ -1348,8 +1203,8 @@ button.nav__notifyLink {
   padding: 0;
   border-radius: 50%;
   background: var(--status-red-bright);
-  color: #fff;
-  font-size: 10px;
+  color: var(--on-media);
+  font-size: var(--font-size-caption);
   font-weight: 700;
   line-height: 1;
   text-align: center;
@@ -1367,7 +1222,7 @@ button.nav__notifyLink {
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
   color: var(--text-h);
-  box-shadow: 0 2px 6px #31261b0d, 0 12px 30px #31261b16;
+  box-shadow: var(--shadow-float);
 }
 
 .navProfileDialog::backdrop {
@@ -1484,24 +1339,24 @@ button.nav__notifyLink {
 .profileCenter__title {
   margin: 0;
   color: var(--text-h);
-  font-size: 1.15rem;
+  font-size: var(--font-size-lead);
   line-height: 1.2;
 }
 
 .profileCenter__subtitle {
   margin: 4px 0 0;
   color: var(--text);
-  font-size: 0.92rem;
+  font-size: var(--font-size-label);
   line-height: 1.35;
 }
 
 .profileCenter__close {
   width: 42px;
   height: 42px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-h);
-  font-size: 28px;
+  font-size: var(--font-size-title);
   line-height: 1;
   cursor: pointer;
 }
@@ -1534,7 +1389,7 @@ button.nav__notifyLink {
   width: 100%;
   margin: 0;
   padding: 14px;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   background: var(--bg-surface);
   color: var(--text);
   text-align: left;
@@ -1561,20 +1416,20 @@ button.nav__notifyLink {
 .profileCenter__itemTitle {
   color: var(--text-h);
   font-weight: var(--font-weight-heading);
-  font-size: 1rem;
+  font-size: var(--font-size-input);
   line-height: 1.25;
 }
 
 .profileCenter__itemBody {
   color: var(--text);
-  font-size: 0.94rem;
+  font-size: var(--font-size-body);
   line-height: 1.45;
 }
 
 .profileCenter__itemHint {
   color: var(--accent);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--font-size-label);
 }
 
 .profileCenter__footer {
@@ -1602,7 +1457,7 @@ button.nav__notifyLink {
 .partnerActivity__bell {
   width: 50px;
   height: 50px;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   color: var(--accent);
   background: color-mix(in oklab, var(--accent) 10%, var(--code-bg));
   display: inline-flex;
@@ -1675,8 +1530,8 @@ button.nav__notifyLink {
 }
 
 .notificationsItem[data-importance] {
-  --notification-color: #eab51b;
-  --notification-label: #805900;
+  --notification-color: var(--warning-border);
+  --notification-label: var(--warning);
   padding: 16px;
   cursor: pointer;
 }
@@ -1702,14 +1557,14 @@ button.nav__notifyLink {
   border-radius: 999px;
   color: var(--notification-label);
   background: color-mix(in oklab, var(--notification-color) 15%, var(--bg-surface));
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 700;
 }
 
 .notificationsItem__title {
   margin: 0;
   color: var(--text-h);
-  font-size: 18px;
+  font-size: var(--font-size-lead);
   line-height: 1.25;
 }
 
@@ -1723,7 +1578,7 @@ button.nav__notifyLink {
 .notificationsItem__clientLine {
   margin: 8px 0 0;
   color: var(--text-h);
-  font-size: 1rem;
+  font-size: var(--font-size-input);
   font-weight: var(--font-weight-heading);
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -1738,7 +1593,7 @@ button.nav__notifyLink {
 .notificationsItem__detailRow {
   margin: 0;
   color: var(--text-h);
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.38;
   overflow-wrap: anywhere;
 }
@@ -1765,7 +1620,7 @@ button.nav__notifyLink {
   border-radius: 999px;
   background: color-mix(in oklab, var(--accent) 7%, var(--bg));
   color: color-mix(in oklab, var(--text) 92%, var(--text-h));
-  font-size: 13px;
+  font-size: var(--font-size-label);
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
@@ -1808,7 +1663,7 @@ button.nav__notifyLink {
   }
 
   .notificationsPage__head .h1 {
-    font-size: 26px;
+    font-size: var(--font-size-title);
   }
 
   .notificationsList {
@@ -1827,18 +1682,18 @@ button.nav__notifyLink {
   .notificationsItem__kind {
     min-height: 20px;
     padding: 0 7px;
-    font-size: 11px;
+    font-size: var(--font-size-caption);
   }
 
   .notificationsItem__title {
-    font-size: 16px;
+    font-size: var(--font-size-input);
   }
 
   .notificationsItem__body,
   .notificationsItem__clientLine,
   .notificationsItem__detailRow {
     margin-top: 6px;
-    font-size: 14px;
+    font-size: var(--font-size-label);
     line-height: 1.35;
   }
 
@@ -1855,7 +1710,7 @@ button.nav__notifyLink {
   .notificationsItem__metaItem {
     min-height: 22px;
     padding: 2px 7px;
-    font-size: 11px;
+    font-size: var(--font-size-caption);
     line-height: 1.15;
   }
 
@@ -1890,7 +1745,7 @@ button.nav__notifyLink {
   position: absolute;
   inset: 6px auto auto 14px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   line-height: 1.2;
   pointer-events: none;
 }
@@ -1908,7 +1763,7 @@ button.nav__notifyLink {
 
 .field__label {
   color: color-mix(in oklab, var(--text-h) 84%, var(--text) 16%);
-  font-size: 14px;
+  font-size: var(--font-size-label);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -1919,7 +1774,7 @@ span.field__label::after {
 
 /* Блок выбора услуг: заголовок заметнее подписей групп и строк справочника */
 .field__label.field__label--servicesLead {
-  font-size: 17px;
+  font-size: var(--font-size-lead);
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1.25;
@@ -1927,7 +1782,7 @@ span.field__label::after {
 
 .field__hint {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 400;
 }
 
@@ -1955,7 +1810,7 @@ span.field__label::after {
   right: 0;
   top: calc(100% + 8px);
   z-index: 40;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   background: color-mix(in oklab, var(--bg) 92%, var(--code-bg));
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -1972,7 +1827,7 @@ span.field__label::after {
   background: transparent;
   color: var(--text-h);
   cursor: pointer;
-  font: 15px/1.25 var(--sans);
+  font: var(--font-size-body)/1.25 var(--sans);
 }
 
 .cb__item:last-child {
@@ -1995,7 +1850,7 @@ span.field__label::after {
   background: var(--bg-elevated);
   padding: 3px 8px;
   border-radius: var(--radius-sm);
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   font-weight: 500;
   letter-spacing: 0.5px;
   color: var(--text-secondary);
@@ -2030,7 +1885,7 @@ span.field__label::after {
   align-items: center;
   gap: 11px;
   padding: 9px 14px 9px 11px;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   max-width: 100%;
   box-sizing: border-box;
 }
@@ -2113,7 +1968,7 @@ a.heroCoverStat--link:focus-visible {
   min-width: 44px;
   min-height: 44px;
   padding: 0 4px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   flex-shrink: 0;
 }
 
@@ -2143,7 +1998,7 @@ a.heroCoverStat--link:focus-visible {
 }
 
 .heroCoverStat__value {
-  font-size: 22px;
+  font-size: var(--font-size-title-sm);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
@@ -2151,7 +2006,7 @@ a.heroCoverStat--link:focus-visible {
 }
 
 .heroCoverStat__label {
-  font-size: 10px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -2184,7 +2039,7 @@ a.heroCoverStat--link:focus-visible {
   min-width: 34px;
   min-height: 34px;
   padding: 0 2px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .heroCoverStat--noLabel .heroCoverStat__valueBox--wide {
@@ -2195,7 +2050,7 @@ a.heroCoverStat--link:focus-visible {
 }
 
 .heroCoverStat--noLabel .heroCoverStat__value {
-  font-size: 18px;
+  font-size: var(--font-size-lead);
 }
 
 .heroCoverStat--inline {
@@ -2217,7 +2072,7 @@ a.heroCoverStat--link:focus-visible {
   min-width: 34px;
   min-height: 34px;
   padding: 0 3px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .heroCoverStat--inline .heroCoverStat__valueBox--wide {
@@ -2227,11 +2082,11 @@ a.heroCoverStat--link:focus-visible {
 }
 
 .heroCoverStat--inline .heroCoverStat__value {
-  font-size: 17px;
+  font-size: var(--font-size-lead);
 }
 
 .heroCoverStat--inline .heroCoverStat__label {
-  font-size: 13px;
+  font-size: var(--font-size-label);
   font-weight: 500;
   text-transform: none;
   letter-spacing: 0;
@@ -2276,16 +2131,7 @@ a.heroCoverStat--link:focus-visible {
 
 /* «О сервисе»: CTA — прозрачный фон, постоянная фиолетовая обводка */
 
-.homeLandingAboutPanel .homeLandingAboutPanel__ctaBtn.btn.authHub__btn--cta:not(:disabled):hover {
-  filter: none;
-  background: color-mix(in oklab, var(--accent) 12%, transparent);
-  color: var(--accent);
-}
 
-.homeLandingAboutPanel .homeLandingAboutPanel__ctaBtn.btn.authHub__btn--cta:not(:disabled):active {
-  filter: none;
-  background: color-mix(in oklab, var(--accent) 18%, transparent);
-}
 
 /* Главная: блок «Возможности» — список-карточки (сетка 2 колонки от 720px) */
 
@@ -2305,7 +2151,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 
 .cardTitle {
   font-family: var(--heading);
-  font-size: 20px;
+  font-size: var(--font-size-title-sm);
   letter-spacing: 0;
   line-height: 1.25;
   color: var(--text-h);
@@ -2360,10 +2206,10 @@ summary.carPage__recsSelect::-webkit-details-marker {
 .detPublicInfoCard__logo {
   width: 72px;
   height: 72px;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: color-mix(in oklab, var(--bg) 58%, var(--code-bg));
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+  box-shadow: none;
 }
 
 .detPublicInfoCard__logo img {
@@ -2483,7 +2329,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
   border-radius: 999px;
   background: var(--bg-elevated);
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   line-height: 22px;
   text-align: center;
@@ -2509,7 +2355,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
   width: 48px;
   min-height: 44px;
   padding: 0;
-  font-size: 22px;
+  font-size: var(--font-size-title-sm);
   line-height: 1;
   font-weight: 600;
 }
@@ -2538,7 +2384,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 .detCustomCat__removeBtn {
   flex-shrink: 0;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--font-size-label);
 }
 
 .detCustomCat__addBtn {
@@ -2559,7 +2405,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 }
 
 .faqItem {
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: var(--bg);
   padding: 12px 14px;
 }
@@ -2583,7 +2429,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 }
 
 .svc__group {
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   padding: 12px;
   background: color-mix(in oklab, var(--bg) 92%, var(--code-bg));
 }
@@ -2606,7 +2452,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 
 .svc__count {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   color: var(--text);
 }
 
@@ -2621,7 +2467,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   background: var(--bg);
   color: color-mix(in oklab, var(--text-h) 88%, var(--text) 12%);
   user-select: none;
@@ -2630,7 +2476,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 .svc__item input {
   width: 18px;
   height: 18px;
-  accent-color: var(--accent);
+  accent-color: var(--accent-solid);
 }
 
 .grid {
@@ -2670,7 +2516,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 .eventCardServiceAvatar__inner {
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   overflow: hidden;
   background: color-mix(in oklab, var(--code-bg) 88%, var(--bg));
   display: flex;
@@ -2691,7 +2537,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 }
 
 .eventCardServiceAvatar__fallback {
-  font-size: 13px;
+  font-size: var(--font-size-label);
   font-weight: 650;
   color: var(--text-h);
   letter-spacing: 0;
@@ -2714,14 +2560,14 @@ summary.carPage__recsSelect::-webkit-details-marker {
 }
 
 .visitCardReadonlyPill {
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   letter-spacing: 0.02em;
 }
 
 .visitFormReadonlyNotice {
   margin-bottom: 16px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--bg) 94%, var(--code-bg) 6%);
 }
 
@@ -2735,7 +2581,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 }
 
 .historyLastVisitPreview {
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   padding: 12px 14px;
   background: color-mix(in oklab, var(--bg) 96%, var(--code-bg) 4%);
 }
@@ -2770,7 +2616,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 
 .eventCard__head .rowItem__title {
   font-weight: var(--font-weight-heading);
-  font-size: 15px;
+  font-size: var(--font-size-body);
   line-height: 1.35;
 }
 
@@ -2828,7 +2674,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
   padding: 0;
   flex-shrink: 0;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--muted);
   cursor: pointer;
@@ -2910,7 +2756,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
   grid-template-columns: 84px 1fr auto;
   gap: 14px;
   align-items: start;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   padding: 14px 16px;
   text-decoration: none;
   color: inherit;
@@ -2939,7 +2785,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
   box-sizing: border-box;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   flex-shrink: 0;
   display: flex;
@@ -2973,7 +2819,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 
 .rowItem__ownerPeekFallback {
   font-weight: 800;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   letter-spacing: 0;
   line-height: 1;
   color: var(--text-h);
@@ -3002,7 +2848,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
   box-sizing: border-box;
   width: 52px;
   height: 52px;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   overflow: hidden;
   flex-shrink: 0;
   margin-inline-start: auto;
@@ -3042,7 +2888,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 
 .rowItem__ownerSummaryFallback {
   font-weight: 800;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   letter-spacing: 0;
   line-height: 1;
   color: var(--text-h);
@@ -3062,7 +2908,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 }
 
 .rowItem__ownerSummaryLabel {
-  font-size: 15px;
+  font-size: var(--font-size-body);
   font-weight: 650;
   color: var(--text-h);
 }
@@ -3070,7 +2916,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 .rowItem__ownerSummaryName {
   font-weight: 650;
   color: var(--text-h);
-  font-size: 15px;
+  font-size: var(--font-size-body);
 }
 
 .rowItem__ownerSummaryPhone {
@@ -3082,7 +2928,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
   background: none;
   box-shadow: none;
   font: inherit;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   font-weight: 500;
   line-height: 1.35;
   color: color-mix(in oklab, var(--text) 88%, var(--text-h));
@@ -3107,7 +2953,7 @@ summary.carPage__recsSelect::-webkit-details-marker {
 .rowItem__img {
   width: 84px;
   height: 60px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--code-bg) 55%, var(--bg));
   background-size: cover;
   background-position: center;
@@ -3145,7 +2991,7 @@ a.rowItem__ownerGarageMainTap {
 
 .rowItem__meta {
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--font-size-label);
   margin-top: 5px;
   min-width: 0;
   line-height: 1.45;
@@ -3181,7 +3027,7 @@ a.rowItem__ownerGarageMainTap {
 
 .requestsCard__carTitle {
   font-weight: var(--font-weight-heading);
-  font-size: 1.05rem;
+  font-size: var(--font-size-lead);
   color: var(--text-h);
   letter-spacing: 0;
   line-height: 1.2;
@@ -3190,7 +3036,7 @@ a.rowItem__ownerGarageMainTap {
 .requestsCard__facts {
   margin-top: 12px;
   line-height: 1.5;
-  font-size: 14px;
+  font-size: var(--font-size-label);
 }
 
 .requestsCard__factLine {
@@ -3234,7 +3080,7 @@ a.rowItem__ownerGarageMainTap {
   width: 112px;
   min-height: 76px;
   flex-shrink: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background-size: cover;
   background-position: center;
   background-color: color-mix(in oklab, var(--text) 7%, transparent);
@@ -3273,7 +3119,7 @@ a.rowItem__ownerGarageMainTap {
 }
 
 .requestsCard__ownerPublicLink {
-  font-size: 13px;
+  font-size: var(--font-size-label);
   font-weight: 600;
   color: var(--accent-hover);
   text-decoration: underline;
@@ -3287,14 +3133,14 @@ a.rowItem__ownerGarageMainTap {
 .requestsCard__ownerAvatar {
   width: 56px;
   height: 56px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: color-mix(in oklab, var(--bg) 82%, var(--code-bg));
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+  box-shadow: none;
 }
 
 a.requestsCard__ownerAvatar--link {
@@ -3325,7 +3171,7 @@ a.requestsCard__ownerAvatar--link:focus-visible {
 
 .requestsCard__ownerAvatarFallback {
   font-weight: 800;
-  font-size: 17px;
+  font-size: var(--font-size-lead);
   letter-spacing: 0;
   line-height: 1;
   color: var(--text-h);
@@ -3349,11 +3195,11 @@ a.requestsCard__ownerAvatar--link:focus-visible {
   .requestsCard__ownerAvatar {
     width: 44px;
     height: 44px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
   }
 
   .requestsCard__ownerAvatarFallback {
-    font-size: 14px;
+    font-size: var(--font-size-label);
   }
 
   .requestsCard__ownerPublicLink {
@@ -3390,7 +3236,7 @@ a.requestsCard__ownerAvatar--link:focus-visible {
 
 .rowItem__sub {
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   margin-top: 10px;
 }
 
@@ -3411,7 +3257,7 @@ a.requestsCard__ownerAvatar--link:focus-visible {
 .rowItem__lastEvtPhoto {
   width: 48px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--code-bg) 55%, var(--bg));
   background-size: cover;
   background-position: center;
@@ -3445,7 +3291,7 @@ a.requestsCard__ownerAvatar--link:focus-visible {
 .rowItem__lastEvtName {
   color: var(--text-h);
   font-weight: var(--font-weight-heading);
-  font-size: 13px;
+  font-size: var(--font-size-label);
   line-height: 1.35;
   min-width: 0;
   overflow-wrap: break-word;
@@ -3461,7 +3307,7 @@ a.requestsCard__ownerAvatar--link:focus-visible {
 }
 
 .rowItem__lastEvtLine {
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   line-height: 1.55;
   overflow: hidden;
   display: -webkit-box;
@@ -3496,7 +3342,7 @@ a.requestsCard__ownerAvatar--link:focus-visible {
   align-items: baseline;
   gap: 4px 8px;
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--font-size-label);
   margin-bottom: 8px;
 }
 
@@ -3697,7 +3543,7 @@ a.backNav {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   background: color-mix(in oklab, var(--bg) 94%, var(--code-bg));
   box-shadow: var(--shadow);
   box-sizing: border-box;
@@ -3708,10 +3554,10 @@ a.backNav {
   margin: 0;
   padding: 12px 14px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-h);
-  font: 15px/1.3 var(--sans);
+  font: var(--font-size-body)/1.3 var(--sans);
   text-align: left;
   cursor: pointer;
   transition:
@@ -3730,7 +3576,7 @@ a.backNav {
 
 .carHero {
   height: 260px;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   background: color-mix(in oklab, var(--code-bg) 45%, var(--bg));
   background-size: cover;
   background-position: center;
@@ -3781,7 +3627,7 @@ a.backNav {
 
 /* Владелец: «Поделиться» / «Передать» на обложке — подпись видна и на узком экране */
 .carHero__ownerActionBtn {
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 650;
   padding: 6px 10px;
   min-height: 36px;
@@ -3848,7 +3694,7 @@ a.backNav {
   flex-shrink: 0;
   width: 56px;
   height: 56px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background: color-mix(in oklab, var(--surface-2) 70%, var(--border));
 }
@@ -3877,13 +3723,13 @@ a.backNav {
 
 .carPage__detailingOwnerProfileName {
   font-weight: 650;
-  font-size: 1.05rem;
+  font-size: var(--font-size-lead);
   line-height: 1.35;
   word-break: break-word;
 }
 
 .carPage__detailingOwnerProfileRow {
-  font-size: 0.9375rem;
+  font-size: var(--font-size-body);
   line-height: 1.45;
   word-break: break-word;
 }
@@ -3946,7 +3792,7 @@ a.backNav {
   height: 46px;
   min-height: 46px;
   padding: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
 }
 
 .carPage__icon {
@@ -4017,7 +3863,7 @@ a.backNav {
 /* Кабинет предприятия (детейлинг/СТО) */
 .detHero {
   position: relative;
-  border-radius: 18px;
+  border-radius: var(--radius-lg);
   background: color-mix(in oklab, var(--code-bg) 45%, var(--bg));
   background-size: cover;
   background-position: center;
@@ -4053,12 +3899,12 @@ a.backNav {
   height: 32px;
   min-width: 32px;
   min-height: 32px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
 }
 
 .detHero--publicDetailing.detHero--card .heroCoverStat--noLabel .heroCoverStat__value,
 .detHero--detailingHero.detHero--card .heroCoverStat--noLabel .heroCoverStat__value {
-  font-size: 17px;
+  font-size: var(--font-size-lead);
 }
 
 /* Баннер партнёра на лендинге: показываем целиком (любые пропорции), поля — размытый фон из него же. */
@@ -4102,7 +3948,7 @@ a.backNav {
   height: 62%;
   max-width: 46%;
   object-fit: contain;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   opacity: 0.3;
 }
 
@@ -4166,7 +4012,7 @@ a.backNav {
   bottom: 14px;
   width: 56px;
   height: 56px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: color-mix(in oklab, var(--bg) 82%, var(--code-bg));
   display: flex;
   align-items: center;
@@ -4237,7 +4083,7 @@ a.backNav {
   width: 100%;
   height: 100%;
   font-weight: 800;
-  font-size: 0.72rem;
+  font-size: var(--font-size-caption);
   line-height: 1;
   letter-spacing: 0;
   color: var(--text-h);
@@ -4245,11 +4091,11 @@ a.backNav {
 }
 
 .detCrmRow__avatar .defaultAvatarImg {
-  font-size: 0.95rem;
+  font-size: var(--font-size-body);
 }
 
 .detCrmProfile__avatar .defaultAvatarImg {
-  font-size: 1.4rem;
+  font-size: var(--font-size-title-sm);
 }
 
 .detHero__logo span {
@@ -4268,7 +4114,7 @@ a.backNav {
 /* Гараж владельца: заголовок страницы + имя поменьше */
 .garagePage__ownerName {
   margin: 8px 0 0;
-  font-size: 1rem;
+  font-size: var(--font-size-input);
   font-weight: var(--font-weight-heading);
   line-height: 1.35;
   color: var(--text-h);
@@ -4341,7 +4187,7 @@ a.backNav {
 .garageDashMobile__title {
   margin: 0;
   color: var(--text-h);
-  font-size: 1.5rem;
+  font-size: var(--font-size-title);
   line-height: 1.16;
 }
 
@@ -4419,14 +4265,14 @@ a.backNav {
 .garageDash__garageTitle {
   margin: 0;
   color: var(--text-h);
-  font-size: 32px;
+  font-size: var(--font-size-title-lg);
   font-weight: 600;
 }
 
 .garageDash__name,
 .garageDash__nameBtn {
   margin: 0 0 6px;
-  font-size: 1.25rem;
+  font-size: var(--font-size-title-sm);
   font-weight: var(--font-weight-heading);
   line-height: 1.2;
   color: var(--text-h);
@@ -4458,7 +4304,7 @@ a.backNav {
   align-items: center;
   gap: 8px;
   margin-top: 6px;
-  font-size: 0.95rem;
+  font-size: var(--font-size-body);
   color: var(--text-h);
 }
 
@@ -4493,7 +4339,7 @@ a.backNav {
   text-decoration: none;
   color: inherit;
   padding: 12px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--surface-2) 92%, transparent);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -4519,7 +4365,7 @@ a.backNav {
 .garageDash__serviceLogo {
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   flex-shrink: 0;
   background: var(--surface-3);
@@ -4538,7 +4384,7 @@ a.backNav {
 
 .garageDash__serviceName {
   font-weight: var(--font-weight-heading);
-  font-size: 1rem;
+  font-size: var(--font-size-input);
   line-height: 1.25;
   color: var(--text-h);
 }
@@ -4556,7 +4402,7 @@ a.backNav {
   color: color-mix(in oklab, var(--text-m) 88%, var(--text-h));
   font: inherit;
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: var(--font-size-label);
   cursor: pointer;
   transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
 }
@@ -4586,7 +4432,7 @@ a.backNav {
   display: flex;
   flex-direction: column;
   color: inherit;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   overflow: hidden;
   background: color-mix(in oklab, var(--surface-2) 94%, transparent);
   transition: transform 0.15s ease;
@@ -4622,8 +4468,8 @@ a.backNav {
   top: 8px;
   right: 8px;
   padding: 4px 8px;
-  border-radius: 8px;
-  font-size: 0.78rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-caption);
   font-weight: 700;
   letter-spacing: 0;
   color: var(--text-primary);
@@ -4653,7 +4499,7 @@ a.backNav {
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: var(--font-weight-heading);
-  font-size: 1rem;
+  font-size: var(--font-size-input);
   line-height: 1.3;
   color: var(--text-h);
 }
@@ -4661,7 +4507,7 @@ a.backNav {
 .garageCarTile__meta {
   flex: 0 0 auto;
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--font-size-label);
   line-height: 1.35;
 }
 
@@ -4676,15 +4522,8 @@ a.btn.garageCarTile__addVisit[data-variant='outline']:visited {
   min-height: 44px;
   justify-content: center;
   box-sizing: border-box;
-  color: var(--accent);
-  font-weight: 700;
-  background: var(--bg-surface);
 }
 
-a.btn.garageCarTile__addVisit[data-variant='outline']:hover {
-  color: var(--text-h);
-  background: color-mix(in oklab, var(--accent) 14%, transparent);
-}
 
 .garageDash__visitsList {
   list-style: none;
@@ -4714,7 +4553,7 @@ a.btn.garageCarTile__addVisit[data-variant='outline']:hover {
 .garageDash__visitTitle {
   display: block;
   font-weight: var(--font-weight-heading);
-  font-size: 0.98rem;
+  font-size: var(--font-size-input);
   line-height: 1.35;
 }
 
@@ -4756,7 +4595,7 @@ a.btn.garageCarTile__addVisit[data-variant='outline']:hover {
     display: flex;
     align-items: center;
     min-height: 44px;
-    font-size: 1.42rem;
+    font-size: var(--font-size-title-sm);
     line-height: 1;
     white-space: nowrap;
   }
@@ -4769,7 +4608,7 @@ a.btn.garageCarTile__addVisit[data-variant='outline']:hover {
   .garageDashMobile__addBtn {
     min-height: 44px;
     padding: 0 12px;
-    font-size: 0.9rem;
+    font-size: var(--font-size-label);
   }
 
   .garageDash__hero {
@@ -4974,7 +4813,7 @@ a.btn.garageCarTile__addVisit[data-variant='outline']:hover {
 .field__inset > span {
   top: 8px;
   z-index: 1;
-  font-size: 12px;
+  font-size: var(--font-size-caption);
 }
 
 .field__inset > .input,
@@ -5081,7 +4920,7 @@ a.btn.garageCarTile__addVisit[data-variant='outline']:hover {
 }
 
 .garageSettings__mediaHeading {
-  font-size: 15px;
+  font-size: var(--font-size-body);
   font-weight: var(--font-weight-heading);
   letter-spacing: 0;
   color: var(--text-h);
@@ -5124,7 +4963,7 @@ a.btn.garageCarTile__addVisit[data-variant='outline']:hover {
 
 .garageSettings__mediaSublabel {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   font-weight: 650;
   letter-spacing: 0;
   color: var(--text-h);
@@ -5175,7 +5014,7 @@ a.btn.garageCarTile__addVisit[data-variant='outline']:hover {
 }
 
 .mediaRemoveBtn--square {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .mediaRemoveBtn--circle {
@@ -5195,7 +5034,7 @@ button.garageSettings__thumb {
   margin: 0;
   overflow: hidden;
   cursor: pointer;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   line-height: 0;
   transition:
     border-color 0.15s ease,
@@ -5222,7 +5061,7 @@ button.garageSettings__thumb:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.35rem;
+  font-size: var(--font-size-title-sm);
   opacity: 0.9;
 }
 
@@ -5278,7 +5117,7 @@ button.garageSettings__thumb--avatar {
   align-items: center;
   justify-content: center;
   padding: 12px 14px;
-  font-size: 13px;
+  font-size: var(--font-size-label);
   line-height: 1.4;
   color: color-mix(in oklab, var(--muted) 75%, var(--text-h));
   text-align: center;
@@ -5293,14 +5132,14 @@ button.garageSettings__thumb--avatar {
 .garageSettings__thumbEmptySecondary,
 .garageSettings__thumbEmptySpec {
   display: block;
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   line-height: 1.35;
   font-weight: 600;
   color: color-mix(in oklab, var(--accent) 55%, var(--text));
 }
 
 .garageSettings__thumbEmpty--banner {
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   padding: 14px 18px;
 }
 
@@ -5334,7 +5173,7 @@ button.garageSettings__thumb--avatar {
   min-width: 44px;
   padding-left: 0;
   padding-right: 0;
-  font-size: 22px;
+  font-size: var(--font-size-title-sm);
   font-weight: 650;
   line-height: 1;
 }
@@ -5376,12 +5215,12 @@ button.garageSettings__thumb--avatar {
 
   .garageSettings__thumbEmpty {
     padding: 10px 12px;
-    font-size: 12px;
+    font-size: var(--font-size-caption);
   }
 
   .garageSettings__thumbEmpty--banner {
     padding: 10px 12px;
-    font-size: 11px;
+    font-size: var(--font-size-caption);
   }
 
   .garageSettings__formAfterMedia {
@@ -5507,7 +5346,7 @@ button.garageSettings__thumb--avatar {
   flex: 1 1 220px;
   min-width: 0;
   align-items: stretch;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--bg);
   transition:
@@ -5526,7 +5365,7 @@ button.garageSettings__thumb--avatar {
   padding: 10px 10px 10px 12px;
   background: color-mix(in oklab, var(--code-bg) 62%, var(--bg));
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-size-label);
   line-height: 1.35;
   border-right: 1px solid var(--border);
   white-space: nowrap;
@@ -5537,17 +5376,17 @@ button.garageSettings__thumb--avatar {
   align-items: center;
 }
 
-.garageSettings__urlSlugInput {
+.garageSettings__urlComposerInner .garageSettings__urlSlugInput {
   flex: 1 1 120px;
   min-width: 0;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
 }
 
-.garageSettings__urlSlugInput:focus {
-  outline: none !important;
+.garageSettings__urlComposerInner .garageSettings__urlSlugInput:focus {
+  outline: none;
 }
 
 .garageSettings__urlCopyBtn {
@@ -5575,7 +5414,7 @@ button.garageSettings__thumb--avatar {
     min-width: 0;
     max-width: none;
     padding: 8px 8px 8px 10px;
-    font-size: 11px;
+    font-size: var(--font-size-caption);
     line-height: 1.3;
     border-right: 1px solid var(--border);
     border-bottom: none;
@@ -5585,12 +5424,12 @@ button.garageSettings__thumb--avatar {
     align-self: stretch;
   }
 
-  .garageSettings__urlSlugInput {
+  .garageSettings__urlComposerInner .garageSettings__urlSlugInput {
     flex: 1 1 0;
     min-width: 0;
     min-height: 44px;
     padding: 8px 10px;
-    font-size: 16px;
+    font-size: var(--font-size-input);
     line-height: 1.35;
   }
 
@@ -5615,7 +5454,7 @@ button.garageSettings__thumb--avatar {
   max-width: 100%;
   line-height: 1.45;
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--font-size-label);
 }
 
 .garageSettings__phonePublicCheck input {
@@ -5623,7 +5462,7 @@ button.garageSettings__thumb--avatar {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-  accent-color: var(--accent);
+  accent-color: var(--accent-solid);
 }
 
 .split {
@@ -5800,7 +5639,7 @@ button.garageSettings__thumb--avatar {
 .ownerAuthBrand__caption {
   margin: 0;
   max-width: 34rem;
-  font-size: 1.05rem;
+  font-size: var(--font-size-lead);
   line-height: 1.45;
   color: var(--text);
 }
@@ -5832,7 +5671,7 @@ button.garageSettings__thumb--avatar {
 
 .authSplit__tagline {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--font-size-lead);
   font-weight: var(--font-weight-heading);
   line-height: 1.35;
   color: var(--text-h);
@@ -5896,12 +5735,12 @@ button.garageSettings__thumb--avatar {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-  accent-color: var(--accent);
+  accent-color: var(--accent-solid);
   cursor: pointer;
 }
 
 .authConsent__text {
-  font-size: 0.92rem;
+  font-size: var(--font-size-label);
   line-height: 1.5;
   color: var(--text);
 }
@@ -5995,72 +5834,7 @@ button.garageSettings__thumb--avatar {
   width: 100%;
 }
 
-:is(.authHub, .homeLandingHub) .btn.authHub__btn {
-  justify-content: center;
-  min-height: 44px;
-  padding: 11px 16px;
-  border-radius: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12px;
-  box-shadow: none;
-  transition:
-    background-color 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease,
-    filter 120ms ease,
-    box-shadow 120ms ease;
-}
-
-:is(.authHub, .homeLandingHub) .btn.authHub__btn:not(:disabled):hover {
-  transform: none;
-  box-shadow: var(--shadow-float);
-  filter: brightness(1.03);
-}
-
-:is(.authHub, .homeLandingHub) .btn.authHub__btn:not(:disabled):active {
-  transform: none;
-  filter: brightness(0.98);
-}
-
-:is(.authHub, .homeLandingHub) .btn.authHub__btn--neutral {
-  background: color-mix(in oklab, var(--code-bg) 52%, var(--bg));
-  color: var(--text-h);
-}
-
-:is(.authHub, .homeLandingHub) .btn.authHub__btn--neutral:not(:disabled):hover {
-  background: color-mix(in oklab, var(--accent) 10%, var(--bg));
-  color: var(--text-h);
-}
-
-:is(.authHub, .homeLandingHub) .btn.authHub__btn--accent {
-  background: color-mix(in oklab, var(--accent) 10%, var(--bg));
-  color: var(--accent);
-}
-
-:is(.authHub, .homeLandingHub) .btn.authHub__btn--accent:not(:disabled):hover {
-  background: color-mix(in oklab, var(--accent) 18%, var(--bg));
-}
-
-:is(.authHub, .homeLandingHub) .btn.authHub__btn--cta {
-  background: var(--accent-solid);
-  color: var(--on-accent);
-}
-
-:is(.authHub, .homeLandingHub) .btn.authHub__btn--cta:not(:disabled):hover {
-  filter: none;
-  background: var(--accent-hover);
-}
-
-a.btn.authHub__btn--cta:visited,
-a.btn.authHub__btn--cta:visited:hover {
-  color: var(--on-accent);
-}
-
-a.btn.authHub__btn--neutral:visited,
-a.btn.authHub__btn--accent:visited {
-  color: inherit;
-}
-
+/* Варианты кнопок authHub использует общая компонентная основа. */
 .authAppDownloads {
   margin-top: 14px;
   padding-top: 14px;
@@ -6091,7 +5865,7 @@ a.btn.authHub__btn--accent:visited {
   min-width: 0;
   min-height: 58px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--code-bg) 48%, var(--bg));
   color: var(--text-h);
   text-align: left;
@@ -6134,14 +5908,14 @@ a.btn.authHub__btn--accent:visited {
 
 .authAppDownloadBtn__label {
   color: var(--text-h);
-  font-size: 13px;
+  font-size: var(--font-size-label);
   font-weight: 750;
   line-height: 1.15;
 }
 
 .authAppDownloadBtn__store {
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   line-height: 1.2;
 }
 
@@ -6179,7 +5953,7 @@ a.btn.authHub__btn--accent:visited {
 
 .kv__k {
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--font-size-label);
 }
 
 .kv__k::after {
@@ -6188,7 +5962,7 @@ a.btn.authHub__btn--accent:visited {
 
 .kv__v {
   color: var(--text-h);
-  font-size: 13px;
+  font-size: var(--font-size-label);
 }
 
 .kv__v--prewrap {
@@ -6209,7 +5983,7 @@ a.btn.authHub__btn--accent:visited {
 
 .miniList__meta {
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   margin-top: 2px;
 }
 
@@ -6226,7 +6000,7 @@ a.btn.authHub__btn--accent:visited {
 }
 
 .thumb {
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   display: block;
 }
@@ -6244,7 +6018,7 @@ a.thumb.thumb--docFile {
 }
 
 .thumb__docBadge {
-  font-size: 13px;
+  font-size: var(--font-size-label);
   letter-spacing: 0.05em;
 }
 
@@ -6279,7 +6053,7 @@ button.thumb.thumb--lb:focus-visible {
   min-height: 72px;
   box-sizing: border-box;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: var(--font-size-label);
 }
 
 .historyThumbAdd--muted {
@@ -6287,11 +6061,11 @@ button.thumb.thumb--lb:focus-visible {
   align-items: center;
   min-height: 72px;
   padding: 8px 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .historyEditPhotoPlaceholder {
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   min-height: 120px;
   display: flex;
   align-items: center;
@@ -6331,7 +6105,7 @@ button.thumb.thumb--lb:focus-visible {
 
 .eventCardDetBadgeRow__name {
   font-weight: 650;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.3;
   color: var(--text-h);
   word-break: break-word;
@@ -6402,7 +6176,7 @@ a.detBadge.detBadge--btn:active {
 
 .detBadge span {
   font-weight: 800;
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   letter-spacing: 0;
   color: var(--text-h);
 }
@@ -6417,7 +6191,7 @@ a.detBadge.detBadge--btn:active {
   }
 
   .detBadge span {
-    font-size: 13px;
+    font-size: var(--font-size-label);
   }
 
   .eventCardDetBadgeRow {
@@ -6432,7 +6206,7 @@ a.detBadge.detBadge--btn:active {
   }
 
   .eventCardDetBadgeRow__name {
-    font-size: 15px;
+    font-size: var(--font-size-body);
   }
 }
 
@@ -6446,7 +6220,7 @@ a.detBadge.detBadge--btn:active {
   border-radius: 999px;
   background: var(--danger-soft);
   color: var(--danger);
-  font: 18px/1 var(--sans);
+  font: var(--font-size-lead)/1 var(--sans);
   display: inline-grid;
   place-items: center;
   cursor: pointer;
@@ -6510,7 +6284,7 @@ a.detBadge.detBadge--btn:active {
 .washGallery__viewer {
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   overflow: hidden;
   background: color-mix(in oklab, var(--code-bg) 55%, var(--bg));
   display: grid;
@@ -6605,12 +6379,12 @@ a.thumbCard__fileDoc {
 
 .thumbCard__fileDocBadge {
   font-weight: 750;
-  font-size: 18px;
+  font-size: var(--font-size-lead);
   letter-spacing: 0.06em;
 }
 
 .thumbCard__fileDocHint {
-  font-size: 13px;
+  font-size: var(--font-size-label);
   font-weight: 600;
   color: color-mix(in oklab, var(--accent) 72%, var(--text));
 }
@@ -6670,7 +6444,7 @@ a.thumbCard__fileDoc {
 }
 
 .carVinMatch__specs dt {
-  font-size: 0.8rem;
+  font-size: var(--font-size-caption);
   color: var(--text-secondary);
 }
 
@@ -6737,7 +6511,7 @@ a.thumbCard__fileDoc {
 .visitFormSection__title {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 700;
   line-height: 1.35;
   text-transform: uppercase;
@@ -6759,7 +6533,7 @@ a.thumbCard__fileDoc {
 
 .svc.svc--compact .svc__group {
   padding: 10px;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
 }
 
 .svc.svc--compact .svc__title {
@@ -6773,7 +6547,7 @@ a.thumbCard__fileDoc {
 
 .svc.svc--compact .svc__item {
   padding: 8px 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .svc.svc--compact .svc__item input {
@@ -6809,7 +6583,7 @@ a.thumbCard__fileDoc {
 
 .svcdd__meta {
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--font-size-label);
   white-space: nowrap;
 }
 
@@ -6819,7 +6593,7 @@ a.thumbCard__fileDoc {
   right: 0;
   top: calc(100% + 8px);
   z-index: 30;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   background: color-mix(in oklab, var(--bg) 92%, var(--code-bg));
   box-shadow: var(--shadow);
   padding: 10px;
@@ -6858,7 +6632,7 @@ a.thumbCard__fileDoc {
 
 .svcdd__customInput {
   flex: 1 1 140px;
-  min-height: 40px;
+  min-height: var(--control-height-md);
 }
 
 .svcdd__customAddBtn {
@@ -6867,7 +6641,7 @@ a.thumbCard__fileDoc {
 }
 
 .svcdd__group {
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   padding: 10px;
   background: color-mix(in oklab, var(--bg) 92%, var(--code-bg));
 }
@@ -6890,7 +6664,7 @@ a.thumbCard__fileDoc {
 
 .svcdd__count {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   color: var(--text);
 }
 
@@ -6902,12 +6676,12 @@ a.thumbCard__fileDoc {
 
 .svcdd__item {
   appearance: none;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--bg);
   color: color-mix(in oklab, var(--text-h) 88%, var(--text) 12%);
   padding: 8px 10px;
   cursor: pointer;
-  font: 14px/1.25 var(--sans);
+  font: var(--font-size-label)/1.25 var(--sans);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -6925,12 +6699,12 @@ a.thumbCard__fileDoc {
 .svcdd__check {
   width: 18px;
   height: 18px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid color-mix(in oklab, var(--border-strong) 72%, var(--accent) 8%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   color: white;
   background: transparent;
   flex: 0 0 auto;
@@ -6955,7 +6729,7 @@ a.thumbCard__fileDoc {
   color: color-mix(in oklab, var(--text-h) 88%, var(--text) 12%);
   padding: 6px 10px;
   cursor: pointer;
-  font: 13px/1.1 var(--sans);
+  font: var(--font-size-label)/1.1 var(--sans);
 }
 
 .svcdd__chip:hover {
@@ -6992,7 +6766,7 @@ a.thumbCard__fileDoc {
   list-style: none;
   max-height: 220px;
   overflow: auto;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--bg);
   box-shadow: 0 10px 28px color-mix(in oklab, black 18%, transparent);
 }
@@ -7009,7 +6783,7 @@ a.thumbCard__fileDoc {
   border: none;
   background: transparent;
   color: var(--text);
-  font: 13px/1.35 var(--sans);
+  font: var(--font-size-label)/1.35 var(--sans);
   cursor: pointer;
 }
 
@@ -7062,10 +6836,10 @@ a.thumbCard__fileDoc {
 .historyCrmPrivate {
   margin-top: 10px;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: color-mix(in oklab, var(--accent) 7%, var(--bg));
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--font-size-label);
   line-height: 1.45;
 }
 
@@ -7098,7 +6872,7 @@ a.thumbCard__fileDoc {
 }
 
 .visitFormSvc__subLabel {
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 650;
   color: var(--muted);
   margin: 0 0 6px;
@@ -7196,7 +6970,7 @@ a.thumbCard__fileDoc {
   gap: 8px;
   color: var(--text-h);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   font-weight: 650;
   padding: 8px 12px;
   border-radius: 999px;
@@ -7225,7 +6999,7 @@ a.thumbCard__fileDoc {
   margin: 0;
   padding: 0;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--open-action);
   text-decoration: none;
@@ -7262,7 +7036,7 @@ a.thumbCard__fileDoc {
 .note {
   margin-top: 8px;
   color: var(--text-h);
-  font-size: 14px;
+  font-size: var(--font-size-label);
   white-space: pre-wrap;
 }
 
@@ -7280,7 +7054,7 @@ a.thumbCard__fileDoc {
 /* Карточка авто / публичная карточка: один совет без плашек */
 .carPage__recsAdviceText {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--font-size-body);
   font-weight: 520;
   line-height: 1.55;
   white-space: pre-wrap;
@@ -7311,19 +7085,8 @@ a.btn.carPage__recsAddVisitBtn,
   gap: 8px;
   white-space: nowrap;
   box-sizing: border-box;
-  background: transparent !important;
-  color: var(--accent) !important;
-  font-weight: 700;
 }
 
-a.btn.carPage__recsAddVisitBtn:not(:disabled):hover,
-.btn.carPage__recsAddVisitBtn:not(:disabled):hover {
-  background: color-mix(in oklab, var(--accent) 9%, transparent) !important;
-  color: var(--accent) !important;
-  filter: none;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px color-mix(in oklab, var(--accent) 14%, transparent);
-}
 
 /* Резервный «+» в разметке не используем — подпись всегда видна */
 .carPage__recsPlusIcon {
@@ -7346,13 +7109,13 @@ a.btn.carPage__recsAddVisitBtn:not(:disabled):hover,
   margin: 0;
   padding: 10px 12px;
   box-sizing: border-box;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--bg);
   color: var(--text-h);
   /* Как у .input / .btn: нативный <button> иначе выглядит «чужим» (iOS/Safari) */
   appearance: none;
   -webkit-appearance: none;
-  font: 15px/1.3 var(--sans);
+  font: var(--font-size-body)/1.3 var(--sans);
   font-weight: 650;
   text-align: left;
   cursor: pointer;
@@ -7423,7 +7186,7 @@ a.btn.carPage__recsAddVisitBtn:not(:disabled):hover,
   color: inherit;
   text-align: left;
   cursor: pointer;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   -webkit-tap-highlight-color: transparent;
   transition: color 0.2s ease;
 }
@@ -7574,7 +7337,7 @@ a.btn.carPage__recsAddVisitFull,
     grid-template-columns: 1fr;
   }
   .h1 {
-    font-size: 30px;
+    font-size: var(--font-size-title-lg);
   }
   .svc__grid {
     grid-template-columns: 1fr;
@@ -7644,15 +7407,15 @@ a.btn.carPage__recsAddVisitFull,
   }
 
   .authSplit--hub .authHub__intro {
-    font-size: 14px;
+    font-size: var(--font-size-label);
   }
 
   .authSplit--hub .authSplit__benefits {
-    font-size: 14px;
+    font-size: var(--font-size-label);
   }
 
   .authSplit--hub .authSplit__note {
-    font-size: 13px;
+    font-size: var(--font-size-label);
   }
 
   .authSplit__lede {
@@ -7678,12 +7441,12 @@ a.btn.carPage__recsAddVisitFull,
 
   .ownerAuthBrand__logo .brandLogoLockup__tagline {
     text-align: center;
-    font-size: 13px;
+    font-size: var(--font-size-label);
   }
 
   .ownerAuthBrand__caption {
     max-width: 24rem;
-    font-size: 14px;
+    font-size: var(--font-size-label);
   }
 
   .authSplit__aside .authPage__head--splitAside > .row {
@@ -7696,22 +7459,22 @@ a.btn.carPage__recsAddVisitFull,
   }
 
   .authSplit__tagline {
-    font-size: 18px;
+    font-size: var(--font-size-lead);
   }
 
   .authSplit__benefits {
     gap: 8px;
     padding-left: 1.05rem;
-    font-size: 0.98rem;
+    font-size: var(--font-size-input);
   }
 
   .authSplit__note {
-    font-size: 13px;
+    font-size: var(--font-size-label);
   }
 
   .authSplit__formCard.card.pad {
     padding: 16px 14px;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
   }
 
   .authHub {
@@ -7722,16 +7485,9 @@ a.btn.carPage__recsAddVisitFull,
     gap: 8px;
   }
 
-  :is(.authHub, .homeLandingHub) .btn.authHub__btn {
-    min-height: 44px;
-    padding: 11px 14px;
-    border-radius: 12px;
-    font-size: 14px;
-    letter-spacing: 0.1px;
-  }
 
   .authHub__cardTitle {
-    font-size: 13px;
+    font-size: var(--font-size-label);
   }
 
   .authHub__card {
@@ -7742,7 +7498,7 @@ a.btn.carPage__recsAddVisitFull,
 
   /* iOS: меньше непроизвольного зума при фокусе в поле */
   .authPage .field .input {
-    font-size: 16px;
+    font-size: var(--font-size-input);
   }
 
   .authPage .authFormGrid--owner,
@@ -7762,20 +7518,20 @@ a.btn.carPage__recsAddVisitFull,
   }
 
   .h1 {
-    font-size: 26px;
+    font-size: var(--font-size-title);
     letter-spacing: 0;
   }
 
   .h2 {
-    font-size: 18px;
+    font-size: var(--font-size-lead);
   }
 
   .clientBlockLabel {
-    font-size: 18px;
+    font-size: var(--font-size-lead);
   }
 
   .requestsCard__clientLine .clientBlockLabel {
-    font-size: 18px;
+    font-size: var(--font-size-lead);
   }
 
   /* Шапка страницы: заголовок и кнопки столбцом, без горизонтального скролла */
@@ -7827,7 +7583,7 @@ a.btn.carPage__recsAddVisitFull,
   .carPage__editBtn {
     min-height: 40px;
     padding: 8px 10px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
   }
 
   /* Действия на обложке: мобильный прозрачный стиль */
@@ -7971,16 +7727,20 @@ a.btn.carPage__recsAddVisitFull,
   }
 
   .nav__linksScroll--partnerTools .nav__action {
-    min-height: 40px;
+    min-height: var(--control-height-md);
     padding: 8px 10px;
-    border-radius: 10px;
-    font-size: 14px;
+    border-radius: var(--radius-primary-button);
+    font-size: var(--font-size-label);
   }
 
   .nav__linksScroll--partnerTools .nav__notifyLink {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: var(--control-height-md);
+    height: var(--control-height-md);
+    border-radius: var(--radius-primary-button);
+  }
+
+  .nav__linksScroll--partnerTools .nav__clientsLink {
+    width: auto;
   }
 
   .nav__linksScroll--partnerTools .nav__notifyBadge {
@@ -7990,7 +7750,7 @@ a.btn.carPage__recsAddVisitFull,
     min-width: 18px;
     height: 18px;
     padding: 0;
-    font-size: 9px;
+    font-size: var(--font-size-caption);
     line-height: 18px;
     box-shadow: 0 0 0 1px var(--bg);
   }
@@ -8002,7 +7762,7 @@ a.btn.carPage__recsAddVisitFull,
   .carHero {
     height: 200px;
     margin: 10px 0;
-    border-radius: 14px;
+    border-radius: var(--radius-primary-button);
   }
 
   .carHero__overlay {
@@ -8010,7 +7770,7 @@ a.btn.carPage__recsAddVisitFull,
   }
 
   .detHero {
-    border-radius: 14px;
+    border-radius: var(--radius-primary-button);
     margin: 10px 0 12px;
   }
 
@@ -8029,7 +7789,7 @@ a.btn.carPage__recsAddVisitFull,
   .detHero__addBtn {
     min-height: 40px;
     padding: 8px 10px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
   }
 
   .detHero__logo {
@@ -8038,7 +7798,7 @@ a.btn.carPage__recsAddVisitFull,
     bottom: 12px;
     width: 48px;
     height: 48px;
-    border-radius: 14px;
+    border-radius: var(--radius-primary-button);
   }
 
   /* Две метрики — логотип выше, иначе наезжает на подписи (узкий экран) */
@@ -8062,7 +7822,7 @@ a.btn.carPage__recsAddVisitFull,
     min-width: 0;
     max-width: min(100%, 10.5rem);
     padding: 4px 8px;
-    font-size: 11px;
+    font-size: var(--font-size-caption);
     line-height: 1.25;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -8103,7 +7863,7 @@ a.btn.carPage__recsAddVisitFull,
     width: 100%;
     height: 140px;
     max-width: none;
-    border-radius: 14px;
+    border-radius: var(--radius-primary-button);
   }
 
   .rowItem__aside {
@@ -8220,7 +7980,7 @@ a.btn.carPage__recsAddVisitFull,
   }
 
   .footer {
-    font-size: 13px;
+    font-size: var(--font-size-label);
     line-height: 1.45;
   }
 
@@ -8231,7 +7991,7 @@ a.btn.carPage__recsAddVisitFull,
 
 @media (max-width: 480px) {
   .h1 {
-    font-size: 22px;
+    font-size: var(--font-size-title-sm);
     letter-spacing: 0;
   }
 
@@ -8239,10 +7999,6 @@ a.btn.carPage__recsAddVisitFull,
     padding: 14px 12px;
   }
 
-  .btn,
-  button[data-variant] {
-    padding: 12px 14px;
-  }
 
   .filePick {
     flex-wrap: wrap;
@@ -8265,7 +8021,7 @@ a.btn.carPage__recsAddVisitFull,
   position: fixed;
   inset: 0;
   z-index: 10050;
-  background: color-mix(in oklab, #000 78%, transparent);
+  background: color-mix(in oklab, var(--media-scrim) 88%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8357,8 +8113,8 @@ a.btn.carPage__recsAddVisitFull,
   width: auto;
   height: auto;
   object-fit: contain;
-  border-radius: 14px;
-  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.5);
+  border-radius: var(--radius-primary-button);
+  box-shadow: var(--shadow-float);
   user-select: none;
   -webkit-user-drag: none;
   cursor: pointer;
@@ -8377,13 +8133,13 @@ a.btn.carPage__recsAddVisitFull,
 
 .photoLightbox__title {
   font-weight: var(--font-weight-heading);
-  font-size: 15px;
+  font-size: var(--font-size-body);
   color: var(--text-h);
   margin-bottom: 8px;
 }
 
 .photoLightbox__openTab {
-  font-size: 13px;
+  font-size: var(--font-size-label);
 }
 
 @media (max-width: 720px) {
@@ -8435,10 +8191,10 @@ a.btn.carPage__recsAddVisitFull,
   text-align: left;
   width: 100%;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--font-size-label);
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -8470,11 +8226,11 @@ a.btn.carPage__recsAddVisitFull,
   height: 22px;
   padding: 0 7px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 700;
   line-height: 22px;
   text-align: center;
-  color: #fff;
+  color: var(--on-media);
 }
 
 .adminPreview__navBadge--urgent {
@@ -8509,7 +8265,7 @@ a.btn.carPage__recsAddVisitFull,
   margin-top: 8vh;
   max-height: min(82vh, 720px);
   overflow: auto;
-  box-shadow: 0 18px 48px color-mix(in oklab, #000 35%, transparent);
+  box-shadow: var(--shadow-float);
 }
 
 .adminDetailStatList {
@@ -8519,17 +8275,17 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .adminDetailBody {
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.5;
 }
 
 .adminPreview__h1 {
-  font-size: 22px;
+  font-size: var(--font-size-title-sm);
   margin: 0;
 }
 
 .adminPreview__panelTitle {
-  font-size: 17px;
+  font-size: var(--font-size-lead);
   font-weight: var(--font-weight-heading);
   margin: 0;
 }
@@ -8542,7 +8298,7 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .adminPreview__kpiVal {
-  font-size: 22px;
+  font-size: var(--font-size-title-sm);
   font-weight: 700;
   letter-spacing: 0;
   color: var(--text-h);
@@ -8571,7 +8327,7 @@ a.btn.carPage__recsAddVisitFull,
 .adminStatDashHighlight {
   position: relative;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   min-height: 108px;
 }
 
@@ -8599,7 +8355,7 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .adminStatDashHighlightLabel {
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -8608,7 +8364,7 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .adminStatDashHighlightVal {
-  font-size: 28px;
+  font-size: var(--font-size-title);
   font-weight: 800;
   letter-spacing: 0;
   line-height: 1.1;
@@ -8625,7 +8381,7 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .adminStatDashSheet {
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .adminStatDashTableWrap {
@@ -8636,7 +8392,7 @@ a.btn.carPage__recsAddVisitFull,
 .adminStatDashDefTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--font-size-label);
 }
 
 .adminStatDashDefTable th,
@@ -8674,10 +8430,10 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .adminPreview__chartPlaceholder {
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 28px 20px;
   text-align: center;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.45;
 }
 
@@ -8686,7 +8442,7 @@ a.btn.carPage__recsAddVisitFull,
   align-items: center;
   min-width: 160px;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: var(--font-size-label);
   color: var(--muted);
   cursor: default;
   opacity: 0.85;
@@ -8701,7 +8457,7 @@ a.btn.carPage__recsAddVisitFull,
 .adminPreview__table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--font-size-label);
 }
 
 .adminPreview__table th,
@@ -8714,7 +8470,7 @@ a.btn.carPage__recsAddVisitFull,
 .adminPreview__table th {
   font-weight: 500;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   letter-spacing: 0.01em;
 }
 
@@ -8759,7 +8515,7 @@ a.btn.carPage__recsAddVisitFull,
 
 .adminPreview__modCard {
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--code-bg) 28%, var(--bg));
 }
 
@@ -8790,7 +8546,7 @@ a.btn.carPage__recsAddVisitFull,
 
 .adminOpsMetric__label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 700;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -8798,7 +8554,7 @@ a.btn.carPage__recsAddVisitFull,
 
 .adminOpsMetric strong {
   color: color-mix(in oklab, var(--text-h) 84%, var(--text) 16%);
-  font-size: 28px;
+  font-size: var(--font-size-title);
   line-height: 1;
 }
 
@@ -8813,7 +8569,7 @@ a.btn.carPage__recsAddVisitFull,
 .adminOpsMeta span {
   border-radius: 999px;
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   line-height: 1.25;
   padding: 7px 10px;
 }
@@ -8828,7 +8584,7 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .adminOpsItem {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: color-mix(in oklab, var(--code-bg) 20%, var(--bg));
   padding: 12px;
 }
@@ -8864,7 +8620,7 @@ a.btn.carPage__recsAddVisitFull,
 
 .adminPushSettings {
   background: color-mix(in oklab, var(--code-bg) 18%, var(--bg));
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   margin: 0 0 18px;
   padding: 14px;
 }
@@ -8912,13 +8668,13 @@ a.btn.carPage__recsAddVisitFull,
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  box-shadow: 0 -8px 28px #31261b18;
+  box-shadow: var(--shadow-float);
   backdrop-filter: blur(10px);
 }
 
 .cookieBanner__text {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--font-size-label);
   line-height: 1.5;
   flex: 1;
   min-width: 180px;
@@ -8956,7 +8712,7 @@ a.btn.carPage__recsAddVisitFull,
   gap: 12px;
   padding: 12px 0;
   border-bottom: 1px solid var(--border);
-  font-size: 14px;
+  font-size: var(--font-size-label);
 }
 
 .adminPreview__toggleList li:last-child {
@@ -8964,7 +8720,7 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .adminPreview__fakeToggle {
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
@@ -8998,7 +8754,7 @@ a.btn.carPage__recsAddVisitFull,
     flex: 1 1 auto;
     min-width: calc(50% - 4px);
     text-align: center;
-    font-size: 13px;
+    font-size: var(--font-size-label);
     padding: 8px 10px;
   }
 }
@@ -9056,7 +8812,7 @@ a.btn.carPage__recsAddVisitFull,
 
 .adminLoginPage__tagline {
   margin: 0 0 22px;
-  font-size: 17px;
+  font-size: var(--font-size-lead);
   font-weight: 650;
   line-height: 1.35;
   color: var(--text-h);
@@ -9111,7 +8867,7 @@ a.btn.carPage__recsAddVisitFull,
 
 .adminChart__monthLabel {
   fill: var(--muted);
-  font-size: 10px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
 }
 
@@ -9122,7 +8878,7 @@ a.btn.carPage__recsAddVisitFull,
   display: flex;
   flex-wrap: wrap;
   gap: 10px 16px;
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   color: var(--text);
 }
 
@@ -9140,11 +8896,11 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .adminMono {
-  font-family: ui-monospace, monospace;
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: var(--font-size-caption);
   background: color-mix(in oklab, var(--code-bg) 70%, var(--bg));
   padding: 1px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 /* ——— Поддержка: модалка и бейдж ——— */
@@ -9173,7 +8929,7 @@ a.btn.carPage__recsAddVisitFull,
 
 .supportModal__title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--font-size-title-sm);
 }
 
 .supportModal__lead {
@@ -9184,7 +8940,7 @@ a.btn.carPage__recsAddVisitFull,
 .supportAdminReply {
   margin-bottom: 18px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: linear-gradient(
     135deg,
     color-mix(in oklab, var(--accent) 14%, var(--bg)) 0%,
@@ -9194,7 +8950,7 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .supportAdminReply__label {
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -9209,7 +8965,7 @@ a.btn.carPage__recsAddVisitFull,
   white-space: pre-wrap;
   line-height: 1.5;
   color: var(--text-h);
-  font-size: 15px;
+  font-size: var(--font-size-body);
 }
 
 .supportAdminReply__actions {
@@ -9219,7 +8975,7 @@ a.btn.carPage__recsAddVisitFull,
 .supportModal__ok {
   margin: 0 0 14px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   color: var(--success);
   background: var(--success-soft);
 }
@@ -9258,11 +9014,11 @@ a.btn.carPage__recsAddVisitFull,
   min-width: 1.25rem;
   height: 1.25rem;
   padding: 0 5px;
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   font-weight: 700;
   line-height: 1;
   border-radius: 999px;
-  color: #fff;
+  color: var(--on-media);
   background: var(--accent-solid);
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 35%, var(--bg));
   flex-shrink: 0;
@@ -9271,7 +9027,7 @@ a.btn.carPage__recsAddVisitFull,
 .supportUnreadBadge--inMenu {
   min-width: 1.1rem;
   height: 1.1rem;
-  font-size: 10px;
+  font-size: var(--font-size-caption);
 }
 
 /* Админка: список тикетов */
@@ -9316,14 +9072,14 @@ a.btn.carPage__recsAddVisitFull,
 .adminSupportCard__from {
   flex: 1;
   min-width: 0;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.35;
 }
 
 .adminSupportCard__chev {
   flex-shrink: 0;
   opacity: 0.55;
-  font-size: 12px;
+  font-size: var(--font-size-caption);
 }
 
 .adminSupportCard__path,
@@ -9343,12 +9099,12 @@ a.btn.carPage__recsAddVisitFull,
 
 .adminSupportCard__block--reply {
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--accent) 8%, var(--bg));
 }
 
 .adminSupportCard__label {
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -9359,7 +9115,7 @@ a.btn.carPage__recsAddVisitFull,
 .adminSupportCard__text {
   white-space: pre-wrap;
   line-height: 1.5;
-  font-size: 14px;
+  font-size: var(--font-size-label);
 }
 
 /* CRM детейлинга */
@@ -9378,7 +9134,7 @@ a.btn.carPage__recsAddVisitFull,
 
 .detCrm__sectionTitle {
   margin: 0 0 12px;
-  font-size: 22px;
+  font-size: var(--font-size-title-sm);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -.02em;
@@ -9411,7 +9167,7 @@ a.btn.carPage__recsAddVisitFull,
   order: -1;
   margin: 0;
   color: var(--text-primary);
-  font-size: 32px;
+  font-size: var(--font-size-title-lg);
   font-weight: var(--font-weight-heading);
   line-height: 1;
   letter-spacing: -.02em;
@@ -9420,7 +9176,7 @@ a.btn.carPage__recsAddVisitFull,
 
 .detCrmStat dt {
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.3;
 }
 
@@ -9481,7 +9237,7 @@ a.btn.carPage__recsAddVisitFull,
   padding: 14px 16px;
   border-bottom: 1px solid var(--border);
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 500;
   letter-spacing: 0.01em;
 }
@@ -9531,7 +9287,7 @@ a.btn.carPage__recsAddVisitFull,
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   background: color-mix(in oklab, var(--accent) 10%, var(--card));
 }
 
@@ -9568,7 +9324,7 @@ a.btn.carPage__recsAddVisitFull,
 
 .detCrmRow small {
   color: color-mix(in oklab, var(--text) 78%, var(--muted));
-  font-size: 13px;
+  font-size: var(--font-size-label);
   font-weight: 600;
   line-height: 1.25;
   overflow: hidden;
@@ -9579,7 +9335,7 @@ a.btn.carPage__recsAddVisitFull,
 .detCrmRow__visitDate,
 .detCrmProfile__lastVisitDate {
   color: color-mix(in oklab, var(--text) 90%, var(--text-h));
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.25;
   font-weight: 560;
 }
@@ -9591,7 +9347,7 @@ a.btn.carPage__recsAddVisitFull,
 
 .detCrmRow__visitTitle {
   color: color-mix(in oklab, var(--text) 78%, var(--muted));
-  font-size: 13px;
+  font-size: var(--font-size-label);
   font-weight: var(--font-weight-heading);
   line-height: 1.25;
   overflow: hidden;
@@ -9608,7 +9364,7 @@ a.btn.carPage__recsAddVisitFull,
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 900;
   line-height: 1;
 }
@@ -9635,11 +9391,11 @@ a.btn.carPage__recsAddVisitFull,
   appearance: none;
   background: transparent;
   color: var(--text-secondary);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   min-width: 32px;
   height: 32px;
   padding: 0 8px;
-  font-size: 13px;
+  font-size: var(--font-size-label);
   font-weight: 500;
   cursor: pointer;
   transition: background 0.1s, color 0.1s, border-color 0.1s;
@@ -9692,12 +9448,12 @@ a.btn.carPage__recsAddVisitFull,
 .detCrmProfile__avatar {
   width: 58px;
   height: 58px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
 }
 
 .detCrmProfile__title {
   margin: 0;
-  font-size: 24px;
+  font-size: var(--font-size-title);
   line-height: 1.1;
 }
 
@@ -9711,12 +9467,12 @@ a.btn.carPage__recsAddVisitFull,
 
 .detCrmProfile__phoneLabel {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
 }
 
 .detCrmProfile__phone {
   color: var(--text-primary);
-  font-size: 15px;
+  font-size: var(--font-size-body);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
@@ -9761,7 +9517,7 @@ a.detCrmProfile__phone:hover {
 .detCrmProfile__blockTitle {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 700;
   line-height: 1.35;
   text-transform: uppercase;
@@ -9776,7 +9532,7 @@ a.detCrmProfile__phone:hover {
 
 .detCrmProfile__clientNote {
   padding: 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--code-bg) 46%, var(--bg));
 }
 
@@ -9796,7 +9552,7 @@ a.detCrmProfile__phone:hover {
   background: transparent;
   color: var(--accent);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-label);
   font-weight: 700;
   cursor: pointer;
 }
@@ -9809,7 +9565,7 @@ a.detCrmProfile__phone:hover {
 .detCrmProfile__clientNoteText {
   margin: 8px 0 0;
   color: color-mix(in oklab, var(--text) 92%, var(--text-h));
-  font-size: 13px;
+  font-size: var(--font-size-label);
   line-height: 1.45;
   white-space: pre-wrap;
 }
@@ -9832,7 +9588,7 @@ a.detCrmProfile__phone:hover {
   border-radius: 999px;
   background: var(--accent-dim);
   color: var(--accent);
-  font-size: 13px;
+  font-size: var(--font-size-label);
   font-weight: 700;
 }
 
@@ -9869,7 +9625,7 @@ a.detCrmProfile__phone:hover {
 
 .detCrmProfile__bookingRequest {
   padding: 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: color-mix(in oklab, var(--accent) 9%, var(--card));
 }
 
@@ -9894,7 +9650,7 @@ a.detCrmProfile__phone:hover {
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 900;
 }
 
@@ -9923,10 +9679,10 @@ a.detCrmProfile__phone:hover {
 .detCrmProfile__privateLine,
 .detCrmProfile__privateNote {
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: color-mix(in oklab, var(--accent) 7%, var(--bg));
   color: color-mix(in oklab, var(--text) 92%, var(--text-h));
-  font-size: 13px;
+  font-size: var(--font-size-label);
   line-height: 1.4;
 }
 
@@ -9949,7 +9705,7 @@ a.detCrmProfile__phone:hover {
   width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   padding: 0;
   cursor: pointer;
@@ -9969,8 +9725,8 @@ a.detCrmProfile__phone:hover {
   align-items: center;
   justify-content: center;
   background: color-mix(in oklab, black 56%, transparent);
-  color: #fff;
-  font-size: 22px;
+  color: var(--on-media);
+  font-size: var(--font-size-title-sm);
   font-weight: 800;
   line-height: 1;
 }
@@ -9985,7 +9741,7 @@ a.detCrmProfile__phone:hover {
   }
 
   .detCrmStat dd {
-    font-size: 26px;
+    font-size: var(--font-size-title);
   }
 
   .detCrm__layout--withProfile {
@@ -10017,7 +9773,7 @@ a.detCrmProfile__phone:hover {
     gap: 9px;
     padding: 12px;
     border-bottom: 0;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     background: color-mix(in oklab, var(--card) 88%, var(--bg));
   }
 
@@ -10032,7 +9788,7 @@ a.detCrmProfile__phone:hover {
   .detCrmRow__avatar {
     width: 38px;
     height: 38px;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
   }
 
   .detCrmRow__car,
@@ -10049,7 +9805,7 @@ a.detCrmProfile__phone:hover {
   }
 
   .detCrmProfile__title {
-    font-size: 21px;
+    font-size: var(--font-size-title-sm);
   }
 
   .detCrmVisitPhotos {
@@ -10065,7 +9821,7 @@ a.detCrmProfile__phone:hover {
   .eventCardDetBadgeRow__bookBtn {
     min-height: 38px;
     padding-inline: 10px;
-    font-size: 13px;
+    font-size: var(--font-size-label);
   }
 
   /* На телефоне показатели остаются видимыми, но занимают одну компактную строку. */
@@ -10075,11 +9831,11 @@ a.detCrmProfile__phone:hover {
   }
 
   .detCrmStat dd {
-    font-size: 22px;
+    font-size: var(--font-size-title-sm);
   }
 
   .detCrmStat dt {
-    font-size: 12px;
+    font-size: var(--font-size-caption);
     line-height: 1.25;
   }
 
@@ -10110,7 +9866,7 @@ a.detCrmProfile__phone:hover {
   display: grid;
   grid-template-columns: 24px 1fr 70px 90px 90px 34px;
   gap: 4px;
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   color: var(--text-muted);
   padding: 0 2px;
@@ -10152,7 +9908,7 @@ a.detCrmProfile__phone:hover {
   display: grid;
   grid-template-columns: 24px 80px 1fr 70px 90px 80px 90px 34px;
   gap: 4px;
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   color: var(--text-muted);
   padding: 0 2px;
@@ -10220,7 +9976,7 @@ a.detCrmProfile__phone:hover {
   .workItemsEditor__col--total {
     grid-area: total;
     text-align: right;
-    font-size: 13px;
+    font-size: var(--font-size-label);
     font-weight: 600;
     color: var(--text-h);
   }
@@ -10256,7 +10012,7 @@ a.detCrmProfile__phone:hover {
   .partsItemsEditor__col--total {
     grid-area: total;
     text-align: right;
-    font-size: 13px;
+    font-size: var(--font-size-label);
     font-weight: 600;
     color: var(--text-h);
   }
@@ -10281,7 +10037,7 @@ a.detCrmProfile__phone:hover {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-  accent-color: var(--accent);
+  accent-color: var(--accent-solid);
   cursor: pointer;
 }
 
@@ -10305,4 +10061,24 @@ a.detCrmProfile__phone:hover {
   :is(.garageDash__visitLink, .notificationsItem[role='button'], .detCrmRow, .navProfileDialog__item, .partnerToolsMenu__item) {
     transition: none;
   }
+}
+
+/* Заголовок уведомления — отдельная клавиатурная цель, ссылки действий независимы. */
+.notificationsItem__open {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height-md);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.notificationsItem__open:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
 }

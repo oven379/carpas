@@ -20,6 +20,7 @@ import OwnersPage from './ui/pages/OwnersPage.jsx'
 import ConsultationPage from './ui/pages/ConsultationPage.jsx'
 import BusinessSeoPage from './ui/pages/BusinessSeoPage.jsx'
 import BusinessGeoPage from './ui/pages/BusinessGeoPage.jsx'
+const UiKitPage = lazyRetry(() => import('./ui/pages/UiKitPage.jsx'))
 const PitchPage = lazyRetry(() => import('./ui/pages/PitchPage.jsx'))
 const BlogIndexPage = lazyRetry(() => import('./blog/BlogIndexPage.jsx'))
 const BlogArticlePage = lazyRetry(() => import('./blog/BlogArticlePage.jsx'))
@@ -245,6 +246,7 @@ export default function App() {
         <Suspense fallback={<RouteFallback />}>
           <Routes location={page}>
             <Route path="/" element={isNativeApp() ? <Navigate to="/auth/owner" replace /> : <HomePage />} />
+            <Route path="/ui-kit" element={<UiKitPage />} />
             <Route path="/owners" element={<OwnersPage />} />
             <Route path="/about" element={<Navigate to="/" replace />} />
             <Route path="/partner/consultation" element={<ConsultationPage />} />

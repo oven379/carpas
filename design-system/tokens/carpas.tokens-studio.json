@@ -1,246 +1,288 @@
 {
   "carpas": {
-    "color": {
-      "bg": {
-        "value": "#F8F6F1",
-        "type": "color"
-      },
-      "text": {
-        "value": "#514941",
-        "type": "color"
-      },
-      "textHeading": {
-        "value": "#231F1B",
-        "type": "color"
-      },
-      "border": {
-        "value": "#DDD5C8",
-        "type": "color"
-      },
-      "codeBg": {
-        "value": "#FFFEFA",
-        "type": "color"
-      },
-      "accent": {
-        "value": "#81551F",
-        "type": "color"
-      },
-      "accentBg": {
-        "value": "#F0E5D1",
-        "type": "color"
-      },
-      "accentBorder": {
-        "value": "#B5905C",
-        "type": "color"
-      },
-      "openAction": {
-        "value": "#6B491F",
-        "type": "color"
-      },
-      "muted": {
-        "value": "#665D51",
-        "type": "color"
-      },
-      "white": {
-        "value": "#ffffff",
-        "type": "color"
-      },
-      "danger": {
-        "value": "#9C302D",
-        "type": "color"
-      },
-      "cardFill": {
-        "value": "#FFFEFA",
-        "type": "color"
-      },
-      "socialBg": {
-        "value": "#F0ECE3",
-        "type": "color"
-      },
-      "bgElevated": {
-        "value": "#F0ECE3",
-        "type": "color"
-      },
-      "borderStrong": {
-        "value": "#A89A86",
-        "type": "color"
-      },
-      "accentSolid": {
-        "value": "#774A1B",
-        "type": "color"
-      },
-      "accentHover": {
-        "value": "#593610",
-        "type": "color"
-      },
-      "onAccent": {
-        "value": "#FFFEFA",
-        "type": "color"
-      },
-      "focus": {
-        "value": "#926124",
-        "type": "color"
-      },
-      "dangerSoft": {
-        "value": "#F8E7E3",
-        "type": "color"
-      },
-      "dangerBorder": {
-        "value": "#CD8F83",
-        "type": "color"
-      },
-      "success": {
-        "value": "#266344",
-        "type": "color"
-      },
-      "successSoft": {
-        "value": "#E6EFE6",
-        "type": "color"
-      },
-      "onSuccess": {
-        "value": "#FFFEFA",
-        "type": "color"
-      },
-      "warning": {
-        "value": "#805116",
-        "type": "color"
-      },
-      "warningSoft": {
-        "value": "#F7ECD6",
-        "type": "color"
-      },
-      "warningBorder": {
-        "value": "#D7B574",
-        "type": "color"
-      },
-      "info": {
-        "value": "#315C74",
-        "type": "color"
-      },
-      "onMedia": {
-        "value": "#FFFEFA",
-        "type": "color"
-      },
-      "mediaScrim": {
-        "value": "#251D16",
-        "type": "color"
-      },
-      "dialogScrim": {
-        "value": "#231F1B99",
-        "type": "color"
-      }
+    "bg-base": {
+      "type": "color",
+      "value": "#f8f6f1"
     },
-    "radius": {
-      "sm": {
-        "value": "8px",
-        "type": "borderRadius"
-      },
-      "md": {
-        "value": "12px",
-        "type": "borderRadius"
-      },
-      "lg": {
-        "value": "20px",
-        "type": "borderRadius"
-      },
-      "xl": {
-        "value": "28px",
-        "type": "borderRadius"
-      },
-      "pill": {
-        "value": "999px",
-        "type": "borderRadius"
-      }
+    "bg-surface": {
+      "type": "color",
+      "value": "#fffefa"
     },
-    "space": {
-      "2": {
-        "value": "8px",
-        "type": "spacing"
-      },
-      "2.5": {
-        "value": "10px",
-        "type": "spacing"
-      },
-      "3": {
-        "value": "12px",
-        "type": "spacing"
-      },
-      "4": {
-        "value": "16px",
-        "type": "spacing"
-      },
-      "5": {
-        "value": "20px",
-        "type": "spacing"
-      },
-      "6": {
-        "value": "24px",
-        "type": "spacing"
-      },
-      "7": {
-        "value": "28px",
-        "type": "spacing"
-      }
+    "bg-elevated": {
+      "type": "color",
+      "value": "#f0ece3"
     },
-    "font": {
-      "sans": {
-        "value": "SF Pro",
-        "type": "fontFamilies"
-      },
-      "mono": {
-        "value": "Consolas",
-        "type": "fontFamilies"
-      }
+    "bg-row-hover": {
+      "type": "other",
+      "value": "color-mix(in oklab, #f0ece3 35%, #fffefa)"
     },
-    "fontWeight": {
-      "heading": {
-        "value": "500",
-        "type": "fontWeights"
-      }
+    "bg-field": {
+      "type": "color",
+      "value": "#f1ede6"
     },
-    "fontSize": {
-      "xs": {
-        "value": "12px",
-        "type": "fontSizes"
-      },
-      "sm": {
-        "value": "13px",
-        "type": "fontSizes"
-      },
-      "base": {
-        "value": "14px",
-        "type": "fontSizes"
-      },
-      "body": {
-        "value": "15px",
-        "type": "fontSizes"
-      },
-      "bodyLg": {
-        "value": "15px",
-        "type": "fontSizes"
-      },
-      "bodyLgMobile": {
-        "value": "15px",
-        "type": "fontSizes"
-      },
-      "h2": {
-        "value": "20px",
-        "type": "fontSizes"
-      },
-      "h1": {
-        "value": "32px",
-        "type": "fontSizes"
-      }
+    "border-subtle": {
+      "type": "color",
+      "value": "#ece6db"
     },
-    "sizing": {
-      "maxContent": {
-        "value": "1126px",
-        "type": "sizing"
-      },
-      "touchMin": {
-        "value": "44px",
-        "type": "sizing"
-      }
+    "border-default": {
+      "type": "color",
+      "value": "#ddd5c8"
+    },
+    "border-strong": {
+      "type": "color",
+      "value": "#a89a86"
+    },
+    "text-primary": {
+      "type": "color",
+      "value": "#231f1b"
+    },
+    "text-secondary": {
+      "type": "color",
+      "value": "#514941"
+    },
+    "text-muted": {
+      "type": "color",
+      "value": "#665d51"
+    },
+    "accent": {
+      "type": "color",
+      "value": "#81551f"
+    },
+    "accent-dim": {
+      "type": "color",
+      "value": "#f0e5d1"
+    },
+    "accent-line": {
+      "type": "other",
+      "value": "linear-gradient(to right, #81551f, transparent)"
+    },
+    "accent-border": {
+      "type": "color",
+      "value": "#b5905c"
+    },
+    "accent-solid": {
+      "type": "color",
+      "value": "#79583f"
+    },
+    "accent-hover": {
+      "type": "color",
+      "value": "#61422f"
+    },
+    "on-accent": {
+      "type": "color",
+      "value": "#fffdf9"
+    },
+    "focus": {
+      "type": "color",
+      "value": "#926124"
+    },
+    "danger": {
+      "type": "color",
+      "value": "#9c302d"
+    },
+    "status-red-bright": {
+      "type": "color",
+      "value": "#ef4444"
+    },
+    "danger-soft": {
+      "type": "color",
+      "value": "#f8e7e3"
+    },
+    "danger-border": {
+      "type": "color",
+      "value": "#cd8f83"
+    },
+    "success": {
+      "type": "color",
+      "value": "#266344"
+    },
+    "success-soft": {
+      "type": "color",
+      "value": "#e6efe6"
+    },
+    "on-success": {
+      "type": "color",
+      "value": "#fffefa"
+    },
+    "warning": {
+      "type": "color",
+      "value": "#805116"
+    },
+    "warning-soft": {
+      "type": "color",
+      "value": "#f7ecd6"
+    },
+    "warning-border": {
+      "type": "color",
+      "value": "#d7b574"
+    },
+    "info": {
+      "type": "color",
+      "value": "#315c74"
+    },
+    "on-media": {
+      "type": "color",
+      "value": "#fffefa"
+    },
+    "media-scrim": {
+      "type": "color",
+      "value": "#251d16"
+    },
+    "dialog-scrim": {
+      "type": "color",
+      "value": "#231f1b99"
+    },
+    "open-action": {
+      "type": "color",
+      "value": "#6b491f"
+    },
+    "social-bg": {
+      "type": "color",
+      "value": "#f0ece3"
+    },
+    "font-sans": {
+      "type": "fontFamilies",
+      "value": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    },
+    "font-weight-heading": {
+      "type": "fontWeights",
+      "value": 400
+    },
+    "radius-sm": {
+      "type": "sizing",
+      "value": "8px"
+    },
+    "radius-md": {
+      "type": "sizing",
+      "value": "12px"
+    },
+    "radius-primary-button": {
+      "type": "sizing",
+      "value": "14px"
+    },
+    "button-height": {
+      "type": "sizing",
+      "value": "44px"
+    },
+    "radius-lg": {
+      "type": "sizing",
+      "value": "20px"
+    },
+    "radius-display": {
+      "type": "sizing",
+      "value": "28px"
+    },
+    "shadow": {
+      "type": "other",
+      "value": "none"
+    },
+    "shadow-float": {
+      "type": "other",
+      "value": "0 8px 28px #31261b26"
+    },
+    "font-size-caption": {
+      "type": "sizing",
+      "value": "12px"
+    },
+    "font-size-label": {
+      "type": "sizing",
+      "value": "14px"
+    },
+    "font-size-body": {
+      "type": "sizing",
+      "value": "15px"
+    },
+    "font-size-input": {
+      "type": "sizing",
+      "value": "16px"
+    },
+    "font-size-lead": {
+      "type": "sizing",
+      "value": "18px"
+    },
+    "font-size-title-sm": {
+      "type": "sizing",
+      "value": "20px"
+    },
+    "font-size-title": {
+      "type": "sizing",
+      "value": "28px"
+    },
+    "font-size-title-lg": {
+      "type": "sizing",
+      "value": "32px"
+    },
+    "font-size-display": {
+      "type": "other",
+      "value": "clamp(32px, 5vw, 56px)"
+    },
+    "font-weight-control": {
+      "type": "fontWeights",
+      "value": 600
+    },
+    "line-height-body": {
+      "type": "number",
+      "value": 1.6
+    },
+    "line-height-heading": {
+      "type": "number",
+      "value": 1.2
+    },
+    "space-1": {
+      "type": "sizing",
+      "value": "4px"
+    },
+    "space-2": {
+      "type": "sizing",
+      "value": "8px"
+    },
+    "space-3": {
+      "type": "sizing",
+      "value": "12px"
+    },
+    "space-4": {
+      "type": "sizing",
+      "value": "16px"
+    },
+    "space-5": {
+      "type": "sizing",
+      "value": "20px"
+    },
+    "space-6": {
+      "type": "sizing",
+      "value": "24px"
+    },
+    "space-7": {
+      "type": "sizing",
+      "value": "32px"
+    },
+    "space-8": {
+      "type": "sizing",
+      "value": "48px"
+    },
+    "control-height-sm": {
+      "type": "sizing",
+      "value": "44px"
+    },
+    "control-height-md": {
+      "type": "sizing",
+      "value": "44px"
+    },
+    "control-height-lg": {
+      "type": "sizing",
+      "value": "48px"
+    },
+    "focus-ring": {
+      "type": "other",
+      "value": "2px solid #926124"
+    },
+    "transition-control": {
+      "type": "other",
+      "value": "150ms ease"
+    },
+    "info-soft": {
+      "type": "color",
+      "value": "#e8eff3"
     }
   }
 }

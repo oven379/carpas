@@ -50,6 +50,7 @@ import { buildCarFromQuery, ownerGarageListCrumbLabel, resolveCarListReturnPath 
 import MediaBannerAvatarBlock, { MediaThumbRemoveButton } from '../MediaBannerAvatarBlock.jsx'
 import { formatHttpErrorMessage } from '../../api/http.js'
 import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
+import { useModalFocus } from '../useModalFocus.js'
 import { useAsyncActionLock } from '../useAsyncActionLock.js'
 import { getPathAfterCarRemovedFromScope } from '../navAfterCarRemoved.js'
 import { resolveEffectiveMileageKm, resolveMinMileageKmForVisitForm } from '../../lib/carMileage.js'
@@ -112,6 +113,11 @@ export default function CarEditPage({ mode }) {
   const [ownerOrphanCar, setOwnerOrphanCar] = useState(null)
   const [ownerVinLookupBusy, setOwnerVinLookupBusy] = useState(false)
   const [ownerAttachBusy, setOwnerAttachBusy] = useState(false)
+  const ownerModalRef = useModalFocus(ownerOrphanModalOpen && Boolean(ownerOrphanCar), () => {
+    if (ownerAttachBusy) return
+    setOwnerOrphanModalOpen(false)
+    nav(resolveCarListReturnPath(who, sp.get('from') || ''), { replace: true })
+  })
   const [detailingVinPhase, setDetailingVinPhase] = useState('vin')
   const [detailingFoundCar, setDetailingFoundCar] = useState(null)
   const [detailingVinBusy, setDetailingVinBusy] = useState(false)
@@ -472,12 +478,14 @@ export default function CarEditPage({ mode }) {
     ownerOrphanModalOpen && ownerOrphanCar && typeof document !== 'undefined'
       ? createPortal(
           <div
+            ref={ownerModalRef}
+            tabIndex={-1}
             className="supportModalOverlay"
             role="dialog"
             aria-modal="true"
             aria-labelledby="car-edit-orphan-title"
             onMouseDown={(e) => {
-              if (e.target === e.currentTarget) {
+              if (e.target === e.currentTarget && !ownerAttachBusy) {
                 setOwnerOrphanModalOpen(false)
                 nav(listReturn, { replace: true })
               }

@@ -1,0 +1,291 @@
+{
+  "scope": "Static JSX/TSX counts; native controls may use shared CSS adapters. Not runtime coverage.",
+  "routes": [
+    "/",
+    "/ui-kit",
+    "/owners",
+    "/about",
+    "/partner/consultation",
+    "/business",
+    "/business/:city",
+    "/pitch",
+    "/blog",
+    "/blog/:slug",
+    "/notifications",
+    "/admin/preview",
+    "/admin/379team",
+    "/admin/panel",
+    "/cars",
+    "/garage",
+    "/garage/settings",
+    "/market",
+    "/create",
+    "/car/:id",
+    "/car/:id/edit",
+    "/car/:id/history",
+    "/car/:id/docs",
+    "/requests",
+    "/detailing/landing",
+    "/detailing/settings",
+    "/detailing",
+    "/detailing/clients",
+    "/detailing/tech-cards",
+    "/detailing/tech-cards/:slug",
+    "/d/:id",
+    "/g/:slug",
+    "/share/:token",
+    "/for-detailing",
+    "/policy",
+    "/terms",
+    "/auth",
+    "/auth/owner",
+    "*"
+  ],
+  "controls": [
+    {
+      "file": "src/about-landing/LandingAuthDialog.jsx",
+      "native": 4,
+      "shared": 9
+    },
+    {
+      "file": "src/about-landing/LandingAuthModal.jsx",
+      "native": 1,
+      "shared": 0
+    },
+    {
+      "file": "src/about-landing/LandingNav.tsx",
+      "native": 1,
+      "shared": 0
+    },
+    {
+      "file": "src/about-landing/LandingPrimitives.tsx",
+      "native": 1,
+      "shared": 0
+    },
+    {
+      "file": "src/about-landing/PartnerAuthDialog.jsx",
+      "native": 5,
+      "shared": 15
+    },
+    {
+      "file": "src/blog/BlogIndexPage.jsx",
+      "native": 1,
+      "shared": 0
+    },
+    {
+      "file": "src/detailing/TechCardPage.jsx",
+      "native": 0,
+      "shared": 1
+    },
+    {
+      "file": "src/detailing/TechCardsPage.jsx",
+      "native": 0,
+      "shared": 1
+    },
+    {
+      "file": "src/ui/AppDialog.jsx",
+      "native": 1,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/AuthChangePasswordSection.jsx",
+      "native": 0,
+      "shared": 8
+    },
+    {
+      "file": "src/ui/AuthForgotPasswordBlock.jsx",
+      "native": 2,
+      "shared": 3
+    },
+    {
+      "file": "src/ui/CarDocumentCards.jsx",
+      "native": 1,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/CarHistoryTable.jsx",
+      "native": 5,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/CarMaintenance.jsx",
+      "native": 3,
+      "shared": 10
+    },
+    {
+      "file": "src/ui/CarWishlist.jsx",
+      "native": 4,
+      "shared": 8
+    },
+    {
+      "file": "src/ui/CityComboBox.jsx",
+      "native": 0,
+      "shared": 1
+    },
+    {
+      "file": "src/ui/ComboBox.jsx",
+      "native": 3,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/CookieBanner.jsx",
+      "native": 1,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/GarageWelcomeBanner.jsx",
+      "native": 1,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/MediaBannerAvatarBlock.jsx",
+      "native": 5,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/OwnerGarageAddCarHint.jsx",
+      "native": 0,
+      "shared": 1
+    },
+    {
+      "file": "src/ui/OwnerShareButton.jsx",
+      "native": 4,
+      "shared": 1
+    },
+    {
+      "file": "src/ui/PartsItemsEditor.jsx",
+      "native": 7,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/PhotoLightbox.jsx",
+      "native": 3,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/RootErrorBoundary.jsx",
+      "native": 2,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/SectionTabs.jsx",
+      "native": 1,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/VisitFormServicesBlock.jsx",
+      "native": 12,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/WorkItemsEditor.jsx",
+      "native": 5,
+      "shared": 0
+    },
+    {
+      "file": "src/ui/components.jsx",
+      "native": 22,
+      "shared": 2
+    },
+    {
+      "file": "src/ui/pages/AdminLoginPage.jsx",
+      "native": 0,
+      "shared": 5
+    },
+    {
+      "file": "src/ui/pages/AdminPanelPage.jsx",
+      "native": 25,
+      "shared": 52
+    },
+    {
+      "file": "src/ui/pages/CarEditPage.jsx",
+      "native": 4,
+      "shared": 32
+    },
+    {
+      "file": "src/ui/pages/CarPage.jsx",
+      "native": 3,
+      "shared": 5
+    },
+    {
+      "file": "src/ui/pages/ConsultationPage.jsx",
+      "native": 5,
+      "shared": 1
+    },
+    {
+      "file": "src/ui/pages/DetailingClientsPage.jsx",
+      "native": 12,
+      "shared": 6
+    },
+    {
+      "file": "src/ui/pages/DetailingSettingsPage.jsx",
+      "native": 12,
+      "shared": 28
+    },
+    {
+      "file": "src/ui/pages/DocsPage.jsx",
+      "native": 4,
+      "shared": 6
+    },
+    {
+      "file": "src/ui/pages/GarageSettingsPage.jsx",
+      "native": 4,
+      "shared": 10
+    },
+    {
+      "file": "src/ui/pages/HistoryPage.jsx",
+      "native": 15,
+      "shared": 22
+    },
+    {
+      "file": "src/ui/pages/NotFoundPage.jsx",
+      "native": 0,
+      "shared": 1
+    },
+    {
+      "file": "src/ui/pages/NotificationsPage.jsx",
+      "native": 1,
+      "shared": 5
+    },
+    {
+      "file": "src/ui/pages/OwnerAuthPage.jsx",
+      "native": 2,
+      "shared": 11
+    },
+    {
+      "file": "src/ui/pages/OwnerGaragePage.jsx",
+      "native": 1,
+      "shared": 3
+    },
+    {
+      "file": "src/ui/pages/PublicCarPage.jsx",
+      "native": 1,
+      "shared": 8
+    },
+    {
+      "file": "src/ui/pages/PublicDetailingPage.jsx",
+      "native": 1,
+      "shared": 7
+    },
+    {
+      "file": "src/ui/pages/RequestsPage.jsx",
+      "native": 2,
+      "shared": 4
+    },
+    {
+      "file": "src/ui/pages/UiKitPage.jsx",
+      "native": 0,
+      "shared": 50
+    },
+    {
+      "file": "src/ui/support/SupportHub.jsx",
+      "native": 4,
+      "shared": 6
+    },
+    {
+      "file": "src/ui/toast.jsx",
+      "native": 1,
+      "shared": 0
+    }
+  ]
+}

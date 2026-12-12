@@ -110,13 +110,13 @@ export function HomeShowcaseScreens() {
         </clipPath>
       </defs>
       <g clipPath={`url(#${carClip})`}>
-        <rect x="850" y="145" width="290" height="630" fill="#f8f6f1" />
+        <rect x="850" y="145" width="290" height="630" fill="var(--bg-base)" />
         <foreignObject width="1672" height="941">
           <CarScreen />
         </foreignObject>
       </g>
       <g clipPath={`url(#${historyClip})`}>
-        <rect x="1170" y="232" width="255" height="525" fill="#f8f6f1" />
+        <rect x="1170" y="232" width="255" height="525" fill="var(--bg-base)" />
         <foreignObject width="1672" height="941">
           <HistoryScreen />
         </foreignObject>

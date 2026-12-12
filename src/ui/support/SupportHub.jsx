@@ -10,6 +10,7 @@ import { showToast } from '../toast.jsx'
 import { SupportContext } from './supportContext.js'
 import { supportPageTitle } from './supportPageTitle.js'
 import { useSupport } from './useSupport.js'
+import { useModalFocus } from '../useModalFocus.js'
 
 async function buildSupportContext(r, { pathname, mode, detailingId, detailing, carId }) {
   const page_title = supportPageTitle(pathname)
@@ -151,14 +152,7 @@ export function SupportProvider({ children }) {
     }
   }, [previewTicket, refreshUnread, closeModal])
 
-  useEffect(() => {
-    if (!modalOpen) return undefined
-    const onKey = (e) => {
-      if (e.key === 'Escape') closeModal()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [modalOpen, closeModal])
+  const dialogRef = useModalFocus(modalOpen, closeModal)
 
   const onBackdrop = (e) => {
     if (e.target === overlayRef.current) closeModal()
@@ -250,6 +244,8 @@ export function SupportProvider({ children }) {
         >
           <div
             className="supportModal card pad"
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="support-modal-title"

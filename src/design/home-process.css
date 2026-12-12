@@ -1,11 +1,11 @@
 /* Самостоятельная композиция второго экрана главной. */
 .homeSection.homeSection--process {
-  --process-accent: #8b6341;
-  --process-ink: #261c15;
-  --process-text: #66594e;
+  --process-accent: var(--accent);
+  --process-ink: var(--text-primary);
+  --process-text: var(--text-secondary);
   padding-block: clamp(28px, 4.7svh, 46px) clamp(34px, 9svh, 90px);
-  border-radius: 24px;
-  background: radial-gradient(ellipse at 59% 36%, #fbf6f0 0, transparent 68%), var(--home-sand);
+  border-radius: var(--radius-display);
+  background: radial-gradient(ellipse at 59% 36%, var(--bg-surface) 0, transparent 68%), var(--home-sand);
 }
 
 .homeProcess {
@@ -42,7 +42,7 @@
   overflow: hidden;
   margin: 0;
   border-radius: clamp(20px, 3vw, 48px);
-  background: #e1d4c6;
+  background: var(--bg-elevated);
 }
 
 .homeProcess__photo {
@@ -70,7 +70,7 @@
   padding: clamp(19px, 1.86vw, 32px);
   border-radius: clamp(20px, 2.2vw, 36px);
   background: var(--bg-surface);
-  box-shadow: 0 17px 30px #52361d13;
+  box-shadow: var(--shadow);
 }
 
 .homeProcessSteps__heading {
@@ -86,15 +86,15 @@
   width: clamp(32px, 3vw, 48px);
   aspect-ratio: 1;
   border-radius: clamp(8px, .8vw, 12px);
-  background: #efe4d7;
-  color: #795334;
+  background: var(--accent-dim);
+  color: var(--accent);
 }
 
 .homeProcessSteps__icon svg { width: 63%; height: 63%; }
 
 .homeProcessSteps__number {
   display: block;
-  color: #936746;
+  color: var(--accent);
   font-size: clamp(13px, 1.42vw, 24px);
   line-height: 1.14;
   font-weight: 750;
@@ -158,7 +158,7 @@
     gap: 13px;
   }
 
-  .homeProcess__intro { margin-top: 12px; font-size: 15px; line-height: 1.42; }
+  .homeProcess__intro { margin-top: 12px; font-size: var(--font-size-body); line-height: 1.42; }
   .homeProcess__visual { aspect-ratio: 2; }
   .homeProcessSteps {
     grid-template-columns: minmax(0, 1fr);
@@ -167,7 +167,7 @@
   }
 
   .homeProcessSteps__item { padding: 12px 14px; }
-  .homeProcessSteps__icon { width: 26px; border-radius: 8px; }
+  .homeProcessSteps__icon { width: 26px; border-radius: var(--radius-sm); }
   .homeProcessSteps__heading h3 { margin-top: 2px; }
   .homeProcessSteps__item p { margin-top: 7px; }
   .homeProcessSteps__arrow { display: none; }

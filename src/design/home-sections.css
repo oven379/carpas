@@ -4,7 +4,7 @@
   --home-nav-inset: 20px;
   --home-nav-height: 68px;
   --home-nav-size: calc(var(--home-nav-height) + var(--home-nav-inset));
-  --home-sand: #f6efe8;
+  --home-sand: var(--bg-elevated);
 }
 
 .homeContainer {
@@ -120,7 +120,7 @@
 
 /* Два сценария работы. */
 .homeSection--audiences {
-  border-radius: 24px;
+  border-radius: var(--radius-display);
   background: var(--home-sand);
 }
 
@@ -175,7 +175,7 @@
   flex-direction: column;
   align-items: flex-start;
   padding: clamp(18px, 2.35vw, 34px);
-  border-radius: 24px;
+  border-radius: var(--radius-display);
   background: var(--bg-surface);
   box-shadow: var(--shadow);
 }
@@ -275,7 +275,7 @@
   display: grid;
   margin-inline: var(--home-download-gutter);
   overflow: hidden;
-  border-radius: 27px;
+  border-radius: var(--radius-display);
   background: var(--home-sand);
 }
 
@@ -302,7 +302,7 @@
 }
 
 .homeDownload .al-appDl__title {
-  color: #000;
+  color: var(--text-primary);
   font-size: clamp(14px, 1.05vw, 18px);
   letter-spacing: .02em;
 }
@@ -336,7 +336,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  font-size: 12px;
+  font-size: var(--font-size-caption);
 }
 
 .homeLight .al-footer__telegram {
@@ -405,15 +405,15 @@
   .homeLight { --home-section-space: 32px; }
 
   .homeAudienceHighlights { display: flex; flex-wrap: wrap; gap: 8px; }
-  .homeAudienceHighlights li { min-height: 34px; padding: 5px 10px; font-size: 13px; }
+  .homeAudienceHighlights li { min-height: 34px; padding: 5px 10px; font-size: var(--font-size-label); }
 
   .homeAudience__item {
     padding: 14px;
-    border-radius: 17px;
+    border-radius: var(--radius-lg);
   }
 
   .homeAudience__item p {
-    font-size: 13px;
+    font-size: var(--font-size-label);
     line-height: 1.45;
   }
 }
@@ -489,7 +489,7 @@
     gap: 8px 0;
   }
 
-  .homeHeroBenefits strong { font-size: calc(13px * var(--benefit-type-scale)); }
-  .homeHeroBenefits span { font-size: calc(11px * var(--benefit-type-scale)); }
+  .homeHeroBenefits strong { font-size: calc(var(--font-size-label) * var(--benefit-type-scale)); }
+  .homeHeroBenefits span { font-size: calc(var(--font-size-caption) * var(--benefit-type-scale)); }
   .homeHeroBenefits svg { width: 22px; height: 22px; }
 }

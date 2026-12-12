@@ -41,7 +41,7 @@ body {
   background-color: var(--bg-base);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: var(--font-size-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -85,17 +85,17 @@ h3 {
 }
 
 h1 {
-  font-size: 28px;
+  font-size: var(--font-size-title);
   letter-spacing: -.035em;
 }
 
 h2 {
-  font-size: 20px;
+  font-size: var(--font-size-title-sm);
   letter-spacing: -.02em;
 }
 
 h3 {
-  font-size: 15px;
+  font-size: var(--font-size-body);
 }
 
 p {
@@ -125,7 +125,7 @@ code,
 }
 
 code {
-  font-size: 15px;
+  font-size: var(--font-size-body);
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);

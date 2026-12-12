@@ -1,413 +1,358 @@
 {
-  "$schema": "https://tr.designtokens.org/format/",
-  "$description": "КарПас — светлая тема. Общий источник цветов: src/design/theme.css. Токены для импорта в Figma.",
-  "color": {
-    "bg": {
-      "$value": "#F8F6F1",
-      "$type": "color",
-      "$description": "CSS --bg-base"
-    },
-    "text": {
-      "$value": "#514941",
-      "$type": "color",
-      "$description": "CSS --text-secondary"
-    },
-    "textHeading": {
-      "$value": "#231F1B",
-      "$type": "color",
-      "$description": "CSS --text-primary"
-    },
-    "border": {
-      "$value": "#DDD5C8",
-      "$type": "color",
-      "$description": "CSS --border-default"
-    },
-    "codeBg": {
-      "$value": "#FFFEFA",
-      "$type": "color",
-      "$description": "CSS --bg-surface"
-    },
-    "accent": {
-      "$value": "#81551F",
-      "$type": "color",
-      "$description": "CSS --accent"
-    },
-    "accentBg": {
-      "$value": "#F0E5D1",
-      "$type": "color",
-      "$description": "CSS --accent-dim"
-    },
-    "accentBorder": {
-      "$value": "#B5905C",
-      "$type": "color",
-      "$description": "CSS --accent-border"
-    },
-    "openAction": {
-      "$value": "#6B491F",
-      "$type": "color",
-      "$description": "CSS --open-action"
-    },
-    "muted": {
-      "$value": "#665D51",
-      "$type": "color",
-      "$description": "CSS --text-muted"
-    },
-    "socialBg": {
-      "$value": "#F0ECE3",
-      "$type": "color",
-      "$description": "CSS --bg-elevated"
-    },
-    "white": {
-      "$value": "#ffffff",
-      "$type": "color"
-    },
-    "danger": {
-      "$value": "#9C302D",
-      "$type": "color",
-      "$description": "CSS --danger"
-    },
-    "cardFill": {
-      "$value": "#FFFEFA",
-      "$type": "color",
-      "$description": "CSS --bg-surface"
-    },
-    "overlayDark": {
-      "$value": "rgba(37, 29, 22, 0.8)",
-      "$type": "color",
-      "$description": "Подложка текста поверх фото"
-    },
-    "bgElevated": {
-      "$value": "#F0ECE3",
-      "$type": "color",
-      "$description": "CSS --bg-elevated"
-    },
-    "borderStrong": {
-      "$value": "#A89A86",
-      "$type": "color",
-      "$description": "CSS --border-strong"
-    },
-    "accentSolid": {
-      "$value": "#774A1B",
-      "$type": "color",
-      "$description": "CSS --accent-solid"
-    },
-    "accentHover": {
-      "$value": "#593610",
-      "$type": "color",
-      "$description": "CSS --accent-hover"
-    },
-    "onAccent": {
-      "$value": "#FFFEFA",
-      "$type": "color",
-      "$description": "CSS --on-accent"
-    },
-    "focus": {
-      "$value": "#926124",
-      "$type": "color",
-      "$description": "CSS --focus"
-    },
-    "dangerSoft": {
-      "$value": "#F8E7E3",
-      "$type": "color",
-      "$description": "CSS --danger-soft"
-    },
-    "dangerBorder": {
-      "$value": "#CD8F83",
-      "$type": "color",
-      "$description": "CSS --danger-border"
-    },
-    "success": {
-      "$value": "#266344",
-      "$type": "color",
-      "$description": "CSS --success"
-    },
-    "successSoft": {
-      "$value": "#E6EFE6",
-      "$type": "color",
-      "$description": "CSS --success-soft"
-    },
-    "onSuccess": {
-      "$value": "#FFFEFA",
-      "$type": "color",
-      "$description": "CSS --on-success"
-    },
-    "warning": {
-      "$value": "#805116",
-      "$type": "color",
-      "$description": "CSS --warning"
-    },
-    "warningSoft": {
-      "$value": "#F7ECD6",
-      "$type": "color",
-      "$description": "CSS --warning-soft"
-    },
-    "warningBorder": {
-      "$value": "#D7B574",
-      "$type": "color",
-      "$description": "CSS --warning-border"
-    },
-    "info": {
-      "$value": "#315C74",
-      "$type": "color",
-      "$description": "CSS --info"
-    },
-    "onMedia": {
-      "$value": "#FFFEFA",
-      "$type": "color",
-      "$description": "CSS --on-media"
-    },
-    "mediaScrim": {
-      "$value": "#251D16",
-      "$type": "color",
-      "$description": "CSS --media-scrim"
-    },
-    "dialogScrim": {
-      "$value": "#231F1B99",
-      "$type": "color",
-      "$description": "CSS --dialog-scrim"
-    }
+  "$description": "Generated from src/design/theme.css. Run npm run design:tokens. CSS expressions are preserved as other tokens.",
+  "bg-base": {
+    "$type": "color",
+    "$value": "#f8f6f1",
+    "$description": "CSS --bg-base"
   },
-  "dimension": {
-    "radius": {
-      "sm": {
-        "$value": "8px",
-        "$type": "dimension",
-        "$description": "небольшие метки"
-      },
-      "md": {
-        "$value": "12px",
-        "$type": "dimension",
-        "$description": "кнопки, поля, меню"
-      },
-      "lg": {
-        "$value": "20px",
-        "$type": "dimension",
-        "$description": "карточки"
-      },
-      "xl": {
-        "$value": "28px",
-        "$type": "dimension",
-        "$description": "крупные блоки"
-      },
-      "pill": {
-        "$value": "999px",
-        "$type": "dimension"
-      }
-    },
-    "space": {
-      "2": {
-        "$value": "8px",
-        "$type": "dimension"
-      },
-      "2.5": {
-        "$value": "10px",
-        "$type": "dimension"
-      },
-      "3": {
-        "$value": "12px",
-        "$type": "dimension"
-      },
-      "3.5": {
-        "$value": "14px",
-        "$type": "dimension"
-      },
-      "4": {
-        "$value": "16px",
-        "$type": "dimension"
-      },
-      "5": {
-        "$value": "20px",
-        "$type": "dimension"
-      },
-      "5.5": {
-        "$value": "22px",
-        "$type": "dimension"
-      },
-      "6": {
-        "$value": "24px",
-        "$type": "dimension"
-      },
-      "7": {
-        "$value": "28px",
-        "$type": "dimension"
-      }
-    },
-    "layout": {
-      "maxContent": {
-        "$value": "1126px",
-        "$type": "dimension",
-        "$description": ".nav__inner"
-      },
-      "touchMin": {
-        "$value": "44px",
-        "$type": "dimension",
-        "$description": "min-height кликабельных зон"
-      }
-    }
+  "bg-surface": {
+    "$type": "color",
+    "$value": "#fffefa",
+    "$description": "CSS --bg-surface"
   },
-  "fontFamily": {
-    "sans": {
-      "$value": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-      "$type": "fontFamily",
-      "$description": "tailwind + index"
-    },
-    "heading": {
-      "$value": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-      "$type": "fontFamily"
-    },
-    "mono": {
-      "$value": "ui-monospace, Consolas, monospace",
-      "$type": "fontFamily"
-    }
+  "bg-elevated": {
+    "$type": "color",
+    "$value": "#f0ece3",
+    "$description": "CSS --bg-elevated"
   },
-  "fontSize": {
-    "xs": {
-      "$value": "12px",
-      "$type": "dimension",
-      "$description": "field hint"
-    },
-    "sm": {
-      "$value": "13px",
-      "$type": "dimension",
-      "$description": "pill"
-    },
-    "base": {
-      "$value": "14px",
-      "$type": "dimension"
-    },
-    "body": {
-      "$value": "15px",
-      "$type": "dimension",
-      "$description": "кнопки, поля"
-    },
-    "bodyRoot": {
-      "$value": "15px",
-      "$type": "dimension"
-    },
-    "bodyRootMobile": {
-      "$value": "15px",
-      "$type": "dimension"
-    },
-    "h2": {
-      "$value": "20px",
-      "$type": "dimension"
-    },
-    "h1": {
-      "$value": "32px",
-      "$type": "dimension"
-    }
+  "bg-row-hover": {
+    "$type": "other",
+    "$value": "color-mix(in oklab, #f0ece3 35%, #fffefa)",
+    "$description": "CSS --bg-row-hover"
   },
-  "fontWeight": {
-    "heading": {
-      "$value": "500",
-      "$type": "fontWeight",
-      "$description": "heading text"
-    },
-    "label": {
-      "$value": "650",
-      "$type": "fontWeight",
-      "$description": "field label, nav brand"
-    }
+  "bg-field": {
+    "$type": "color",
+    "$value": "#f1ede6",
+    "$description": "CSS --bg-field"
   },
-  "lineHeight": {
-    "tight": {
-      "$value": "1.1",
-      "$type": "number",
-      "$description": "h1"
-    },
-    "snug": {
-      "$value": "1.2",
-      "$type": "number",
-      "$description": "h2, кнопки"
-    },
-    "body": {
-      "$value": "1.45",
-      "$type": "number",
-      "$description": ":root"
-    },
-    "field": {
-      "$value": "1.3",
-      "$type": "number",
-      "$description": "input"
-    }
+  "border-subtle": {
+    "$type": "color",
+    "$value": "#ece6db",
+    "$description": "CSS --border-subtle"
   },
-  "letterSpacing": {
-    "body": {
-      "$value": "0.18px",
-      "$type": "dimension"
-    },
-    "h1": {
-      "$value": "-0.8px",
-      "$type": "dimension"
-    },
-    "h2": {
-      "$value": "-0.2px",
-      "$type": "dimension"
-    }
+  "border-default": {
+    "$type": "color",
+    "$value": "#ddd5c8",
+    "$description": "CSS --border-default"
   },
-  "opacity": {
-    "disabled": {
-      "$value": "0.55",
-      "$type": "number",
-      "$description": "кнопки disabled"
-    }
+  "border-strong": {
+    "$type": "color",
+    "$value": "#a89a86",
+    "$description": "CSS --border-strong"
+  },
+  "text-primary": {
+    "$type": "color",
+    "$value": "#231f1b",
+    "$description": "CSS --text-primary"
+  },
+  "text-secondary": {
+    "$type": "color",
+    "$value": "#514941",
+    "$description": "CSS --text-secondary"
+  },
+  "text-muted": {
+    "$type": "color",
+    "$value": "#665d51",
+    "$description": "CSS --text-muted"
+  },
+  "accent": {
+    "$type": "color",
+    "$value": "#81551f",
+    "$description": "CSS --accent"
+  },
+  "accent-dim": {
+    "$type": "color",
+    "$value": "#f0e5d1",
+    "$description": "CSS --accent-dim"
+  },
+  "accent-line": {
+    "$type": "other",
+    "$value": "linear-gradient(to right, #81551f, transparent)",
+    "$description": "CSS --accent-line"
+  },
+  "accent-border": {
+    "$type": "color",
+    "$value": "#b5905c",
+    "$description": "CSS --accent-border"
+  },
+  "accent-solid": {
+    "$type": "color",
+    "$value": "#79583f",
+    "$description": "CSS --accent-solid"
+  },
+  "accent-hover": {
+    "$type": "color",
+    "$value": "#61422f",
+    "$description": "CSS --accent-hover"
+  },
+  "on-accent": {
+    "$type": "color",
+    "$value": "#fffdf9",
+    "$description": "CSS --on-accent"
+  },
+  "focus": {
+    "$type": "color",
+    "$value": "#926124",
+    "$description": "CSS --focus"
+  },
+  "danger": {
+    "$type": "color",
+    "$value": "#9c302d",
+    "$description": "CSS --danger"
+  },
+  "status-red-bright": {
+    "$type": "color",
+    "$value": "#ef4444",
+    "$description": "CSS --status-red-bright"
+  },
+  "danger-soft": {
+    "$type": "color",
+    "$value": "#f8e7e3",
+    "$description": "CSS --danger-soft"
+  },
+  "danger-border": {
+    "$type": "color",
+    "$value": "#cd8f83",
+    "$description": "CSS --danger-border"
+  },
+  "success": {
+    "$type": "color",
+    "$value": "#266344",
+    "$description": "CSS --success"
+  },
+  "success-soft": {
+    "$type": "color",
+    "$value": "#e6efe6",
+    "$description": "CSS --success-soft"
+  },
+  "on-success": {
+    "$type": "color",
+    "$value": "#fffefa",
+    "$description": "CSS --on-success"
+  },
+  "warning": {
+    "$type": "color",
+    "$value": "#805116",
+    "$description": "CSS --warning"
+  },
+  "warning-soft": {
+    "$type": "color",
+    "$value": "#f7ecd6",
+    "$description": "CSS --warning-soft"
+  },
+  "warning-border": {
+    "$type": "color",
+    "$value": "#d7b574",
+    "$description": "CSS --warning-border"
+  },
+  "info": {
+    "$type": "color",
+    "$value": "#315c74",
+    "$description": "CSS --info"
+  },
+  "on-media": {
+    "$type": "color",
+    "$value": "#fffefa",
+    "$description": "CSS --on-media"
+  },
+  "media-scrim": {
+    "$type": "color",
+    "$value": "#251d16",
+    "$description": "CSS --media-scrim"
+  },
+  "dialog-scrim": {
+    "$type": "color",
+    "$value": "#231f1b99",
+    "$description": "CSS --dialog-scrim"
+  },
+  "open-action": {
+    "$type": "color",
+    "$value": "#6b491f",
+    "$description": "CSS --open-action"
+  },
+  "social-bg": {
+    "$type": "color",
+    "$value": "#f0ece3",
+    "$description": "CSS --social-bg"
+  },
+  "font-sans": {
+    "$type": "fontFamily",
+    "$value": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "$description": "CSS --font-sans"
+  },
+  "font-weight-heading": {
+    "$type": "fontWeight",
+    "$value": 400,
+    "$description": "CSS --font-weight-heading"
+  },
+  "radius-sm": {
+    "$type": "dimension",
+    "$value": "8px",
+    "$description": "CSS --radius-sm"
+  },
+  "radius-md": {
+    "$type": "dimension",
+    "$value": "12px",
+    "$description": "CSS --radius-md"
+  },
+  "radius-primary-button": {
+    "$type": "dimension",
+    "$value": "14px",
+    "$description": "CSS --radius-primary-button"
+  },
+  "button-height": {
+    "$type": "dimension",
+    "$value": "44px",
+    "$description": "CSS --button-height"
+  },
+  "radius-lg": {
+    "$type": "dimension",
+    "$value": "20px",
+    "$description": "CSS --radius-lg"
+  },
+  "radius-display": {
+    "$type": "dimension",
+    "$value": "28px",
+    "$description": "CSS --radius-display"
   },
   "shadow": {
-    "card": {
-      "$value": {
-        "color": "#31261B0B",
-        "offsetX": "0px",
-        "offsetY": "10px",
-        "blur": "28px",
-        "spread": "0px"
-      },
-      "$type": "other",
-      "$description": "CSS box-shadow из :root --shadow; в Figma — два Drop shadow или один слой по вкусу"
-    }
+    "$type": "other",
+    "$value": "none",
+    "$description": "CSS --shadow"
   },
-  "number": {
-    "motionFast": {
-      "$value": "120",
-      "$type": "number",
-      "$description": "transition ms"
-    },
-    "zNav": {
-      "$value": "5",
-      "$type": "number"
-    },
-    "zModal": {
-      "$value": "20",
-      "$type": "number",
-      "$description": "cb__menu"
-    }
+  "shadow-float": {
+    "$type": "other",
+    "$value": "0 8px 28px #31261b26",
+    "$description": "CSS --shadow-float"
   },
-  "component": {
-    "button": {
-      "paddingX": {
-        "$value": "12px",
-        "$type": "dimension"
-      },
-      "paddingY": {
-        "$value": "10px",
-        "$type": "dimension"
-      },
-      "gap": {
-        "$value": "8px",
-        "$type": "dimension"
-      }
-    },
-    "card": {
-      "padding": {
-        "$value": "22px 24px",
-        "$type": "dimension",
-        "$description": ".pad — в Figma два токена или auto-layout"
-      }
-    },
-    "field": {
-      "gap": {
-        "$value": "8px",
-        "$type": "dimension"
-      }
-    }
+  "font-size-caption": {
+    "$type": "dimension",
+    "$value": "12px",
+    "$description": "CSS --font-size-caption"
+  },
+  "font-size-label": {
+    "$type": "dimension",
+    "$value": "14px",
+    "$description": "CSS --font-size-label"
+  },
+  "font-size-body": {
+    "$type": "dimension",
+    "$value": "15px",
+    "$description": "CSS --font-size-body"
+  },
+  "font-size-input": {
+    "$type": "dimension",
+    "$value": "16px",
+    "$description": "CSS --font-size-input"
+  },
+  "font-size-lead": {
+    "$type": "dimension",
+    "$value": "18px",
+    "$description": "CSS --font-size-lead"
+  },
+  "font-size-title-sm": {
+    "$type": "dimension",
+    "$value": "20px",
+    "$description": "CSS --font-size-title-sm"
+  },
+  "font-size-title": {
+    "$type": "dimension",
+    "$value": "28px",
+    "$description": "CSS --font-size-title"
+  },
+  "font-size-title-lg": {
+    "$type": "dimension",
+    "$value": "32px",
+    "$description": "CSS --font-size-title-lg"
+  },
+  "font-size-display": {
+    "$type": "other",
+    "$value": "clamp(32px, 5vw, 56px)",
+    "$description": "CSS --font-size-display"
+  },
+  "font-weight-control": {
+    "$type": "fontWeight",
+    "$value": 600,
+    "$description": "CSS --font-weight-control"
+  },
+  "line-height-body": {
+    "$type": "number",
+    "$value": 1.6,
+    "$description": "CSS --line-height-body"
+  },
+  "line-height-heading": {
+    "$type": "number",
+    "$value": 1.2,
+    "$description": "CSS --line-height-heading"
+  },
+  "space-1": {
+    "$type": "dimension",
+    "$value": "4px",
+    "$description": "CSS --space-1"
+  },
+  "space-2": {
+    "$type": "dimension",
+    "$value": "8px",
+    "$description": "CSS --space-2"
+  },
+  "space-3": {
+    "$type": "dimension",
+    "$value": "12px",
+    "$description": "CSS --space-3"
+  },
+  "space-4": {
+    "$type": "dimension",
+    "$value": "16px",
+    "$description": "CSS --space-4"
+  },
+  "space-5": {
+    "$type": "dimension",
+    "$value": "20px",
+    "$description": "CSS --space-5"
+  },
+  "space-6": {
+    "$type": "dimension",
+    "$value": "24px",
+    "$description": "CSS --space-6"
+  },
+  "space-7": {
+    "$type": "dimension",
+    "$value": "32px",
+    "$description": "CSS --space-7"
+  },
+  "space-8": {
+    "$type": "dimension",
+    "$value": "48px",
+    "$description": "CSS --space-8"
+  },
+  "control-height-sm": {
+    "$type": "dimension",
+    "$value": "44px",
+    "$description": "CSS --control-height-sm"
+  },
+  "control-height-md": {
+    "$type": "dimension",
+    "$value": "44px",
+    "$description": "CSS --control-height-md"
+  },
+  "control-height-lg": {
+    "$type": "dimension",
+    "$value": "48px",
+    "$description": "CSS --control-height-lg"
+  },
+  "focus-ring": {
+    "$type": "other",
+    "$value": "2px solid #926124",
+    "$description": "CSS --focus-ring"
+  },
+  "transition-control": {
+    "$type": "other",
+    "$value": "150ms ease",
+    "$description": "CSS --transition-control"
+  },
+  "info-soft": {
+    "$type": "color",
+    "$value": "#e8eff3",
+    "$description": "CSS --info-soft"
   }
 }

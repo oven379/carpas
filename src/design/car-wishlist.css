@@ -9,7 +9,7 @@
   justify-items: center;
   padding: 16px;
   background: var(--bg-base);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
 }
 
 .carWishlist__scheme {
@@ -80,7 +80,7 @@
 }
 
 .carWishlist__field {
-  font-size: .875rem;
+  font-size: var(--font-size-label);
   min-width: 0;
 }
 
@@ -103,7 +103,7 @@
   grid-template-columns: 44px minmax(0, 1fr);
   align-items: start;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 @media (hover: hover) {
@@ -152,12 +152,11 @@
 
 .carWishlist__completion input:checked + span {
   background: var(--accent-solid);
-  color: white;
+  color: var(--on-accent);
 }
 
 .carWishlist__completion input:focus-visible + span {
-  outline: 2px solid currentColor;
-  outline-color: var(--accent-solid);
+  outline: var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -180,7 +179,7 @@
   background: transparent;
   color: var(--accent-solid);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--font-size-label);
   font-weight: 600;
   cursor: pointer;
 }

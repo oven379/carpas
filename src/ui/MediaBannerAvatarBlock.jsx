@@ -171,7 +171,7 @@ export default function MediaBannerAvatarBlock({
               <span className="garageSettings__mediaSublabel">{bannerLabel}</span>
             </div>
             <div className="garageSettings__thumbWrap">
-              <input ref={bannerRef} type="file" accept="image/*" className="srOnly" onChange={onBannerFile} />
+              <input ref={bannerRef} type="file" accept="image/*" hidden aria-label={`Загрузить ${bannerLabel.toLowerCase()}`} onChange={onBannerFile} />
               <button
                 type="button"
                 className={`garageSettings__thumb garageSettings__thumb--banner${bannerUrl ? " photoFrame" : ""}`}

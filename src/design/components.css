@@ -1,0 +1,168 @@
+/* Shared visual contract. Screen CSS owns placement; this file owns controls. */
+body { font-size: var(--font-size-body); line-height: var(--line-height-body); }
+h1, .h1 { font-size: var(--font-size-title); line-height: var(--line-height-heading); }
+h2, .h2 { font-size: var(--font-size-title-sm); line-height: var(--line-height-heading); }
+h3, .h3 { font-size: var(--font-size-body); line-height: 1.4; }
+
+.btn, button[data-variant], .al-btnPrimarySolid, .al-btnOutline, .al-nav__btnGold, .al-nav__btnGhost {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  position: relative;
+  max-width: 100%;
+  min-height: var(--control-height-md);
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--radius-primary-button);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-control);
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--transition-control), color var(--transition-control), opacity var(--transition-control);
+}
+.btn:visited { color: var(--text-secondary); }
+.btn[data-variant='primary'], button[data-variant='primary'], .al-btnPrimarySolid, .al-nav__btnGold,
+.btn.authHub__btn--cta { background: var(--accent-solid); color: var(--on-accent); }
+a.btn[data-variant='primary']:visited, a.btn.authHub__btn--cta:visited, a.al-btnPrimarySolid:visited, a.al-nav__btnGold:visited { color: var(--on-accent); }
+.btn[data-variant='outline'], .btn[data-variant='secondary'], .btn[data-variant='ghost'],
+button[data-variant='outline'], button[data-variant='secondary'], button[data-variant='ghost'],
+.al-btnOutline, .al-nav__btnGhost, .btn.authHub__btn--neutral { background: var(--bg-elevated); color: var(--text-secondary); }
+.btn.authHub__btn--accent { background: var(--accent-dim); color: var(--accent); }
+.btn[data-variant='text'], button[data-variant='text'] { background: transparent; color: var(--accent); }
+.btn[data-variant='danger'], button[data-variant='danger'] { background: var(--danger-soft); color: var(--danger); }
+a.btn[data-variant='danger']:visited { color: var(--danger); }
+:is(.btn, button[data-variant], .al-btnPrimarySolid, .al-btnOutline, .al-nav__btnGold, .al-nav__btnGhost):not(:disabled):hover { background: color-mix(in oklab, var(--accent) 12%, var(--bg-elevated)); color: var(--text-primary); }
+:is(.btn[data-variant='primary'], button[data-variant='primary'], .al-btnPrimarySolid, .al-nav__btnGold, .btn.authHub__btn--cta):not(:disabled):hover { background: var(--accent-hover); color: var(--on-accent); }
+:is(.btn[data-variant='danger'], button[data-variant='danger']):not(:disabled):hover { background: color-mix(in oklab, var(--danger) 10%, var(--danger-soft)); color: var(--danger); }
+:is(.btn, button[data-variant], .al-btnPrimarySolid, .al-btnOutline):disabled { opacity: .55; cursor: not-allowed; }
+.btn[data-size='sm'] { min-height: var(--control-height-sm); padding-inline: var(--space-3); font-size: var(--font-size-caption); }
+.btn[data-size='lg'] { min-height: var(--control-height-lg); padding-inline: var(--space-6); }
+.button__label { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.btn[aria-busy='true'] .button__label { opacity: 0; }
+.button__spinner { position: absolute; inset: 0; display: grid; place-items: center; }
+.button__spinner svg { animation: ui-spin .8s linear infinite; }
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+.ui-icon-button, .iconButton { width: var(--control-height-md); min-width: var(--control-height-md); min-height: var(--control-height-md); padding: 0; border-radius: var(--radius-md); }
+:is(.btn, button[data-variant], .iconButton, .al-btnPrimarySolid, .al-btnOutline, .al-nav__btnGold, .al-nav__btnGhost):focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+
+.input, .textarea {
+  box-sizing: border-box;
+  width: 100%; max-width: 100%; min-width: 0;
+  border: 0; border-radius: var(--radius-md);
+  background-color: var(--bg-field); color: var(--text-primary);
+  padding: 10px 14px;
+  font-family: var(--font-sans); font-size: var(--font-size-input); line-height: 1.35;
+  transition: background-color var(--transition-control), outline-color var(--transition-control);
+}
+.input:not(textarea) { min-height: var(--control-height-md); }
+.textarea { min-height: 112px; resize: vertical; }
+:is(.input, .textarea)::placeholder { color: var(--text-muted); opacity: 1; }
+:is(.input, .textarea):focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+:is(.input, .textarea)[aria-invalid='true'] { background-color: var(--danger-soft); outline: 1px solid var(--danger); }
+:is(.input, .textarea):disabled { opacity: .6; cursor: not-allowed; }
+:is(.input, .textarea)[readonly] { background-color: var(--bg-elevated); color: var(--text-secondary); }
+.field__label { font-size: var(--font-size-label); font-weight: var(--font-weight-control); color: var(--text-primary); }
+.field__hint, .field__error { font-size: var(--font-size-caption); line-height: 1.5; }
+.field__error { color: var(--danger); }
+/* Embedded native labels retain room above their values. */
+.field__native > span { font-size: var(--font-size-caption); }
+.field__native > .input { min-height: 52px; }
+.phoneRuField { min-height: var(--control-height-md); padding-block: 0; font-size: var(--font-size-input); }
+.phoneRuField__input.input { min-height: var(--control-height-md); padding: 0; background: transparent; border-radius: 0; }
+.phoneRuField:has(input[aria-invalid='true']) { background: var(--danger-soft); outline: 1px solid var(--danger); }
+.phoneRuField:has(input:disabled) { opacity: .6; }
+.phoneRuField:has(input:disabled) input { opacity: 1; }
+.phoneRuField:focus-within { outline: var(--focus-ring); outline-offset: 2px; }
+.phoneRuField__input.input:focus-visible { outline: none; }
+:is(.input, .textarea)[aria-invalid='true']:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.phoneRuField:has(input[aria-invalid='true']):focus-within { outline: var(--focus-ring); outline-offset: 2px; }
+/* The composite wrapper owns the focus ring around its country prefix. */
+.phoneRuField__input.input[aria-invalid='true']:focus-visible { outline: none; }
+.passwordInputWrap__input { padding-right: 48px; }
+.cb__input--withCaret { padding-right: 44px; }
+.cb__menu, .svcdd__menu { background: var(--bg-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-float); }
+.cb__item { min-height: var(--control-height-md); font-size: var(--font-size-label); }
+
+.ui-choice, .ui-switch { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-md); font-size: var(--font-size-label); color: var(--text-primary); cursor: pointer; }
+.ui-choice__input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: var(--accent-solid); }
+.ui-choice:has(input:disabled), .ui-switch:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+.ui-switch { position: relative; }
+.ui-switch__input { position: absolute; width: 44px; height: 44px; margin: 0; opacity: 0; }
+.ui-switch__track { width: 44px; height: 26px; padding: 3px; box-sizing: border-box; border-radius: 999px; background: var(--border-strong); transition: background var(--transition-control); flex-shrink: 0; }
+.ui-switch__thumb { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--bg-surface); transition: transform var(--transition-control); }
+.ui-switch__input:checked + .ui-switch__track { background: var(--accent-solid); }
+.ui-switch__input:checked + .ui-switch__track .ui-switch__thumb { transform: translateX(18px); }
+.ui-switch__input:focus-visible + .ui-switch__track { outline: var(--focus-ring); outline-offset: 3px; }
+
+.card { background: var(--bg-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.pill { border-radius: var(--radius-sm); font-size: var(--font-size-caption); background: var(--bg-elevated); color: var(--text-secondary); }
+.pill[data-tone='accent'] { background: var(--accent-dim); color: var(--accent); }
+.pill[data-tone='success'] { background: var(--success-soft); color: var(--success); }
+.pill[data-tone='warning'] { background: var(--warning-soft); color: var(--warning); }
+.pill[data-tone='danger'] { background: var(--danger-soft); color: var(--danger); }
+.garageDash__tab { min-height: var(--control-height-md); font-family: var(--font-sans); font-size: var(--font-size-label); border-radius: var(--radius-md); }
+.ui-alert { padding: var(--space-4); border-radius: var(--radius-md); background: var(--info-soft); color: var(--info); font-size: var(--font-size-label); }
+.ui-alert[data-tone='success'] { background: var(--success-soft); color: var(--success); }
+.ui-alert[data-tone='warning'] { background: var(--warning-soft); color: var(--warning); }
+.ui-alert[data-tone='danger'] { background: var(--danger-soft); color: var(--danger); }
+.ui-alert__title { display: block; font-weight: var(--font-weight-control); margin-bottom: var(--space-1); }
+.ui-empty-state { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-7) var(--space-4); text-align: center; color: var(--text-secondary); }
+.ui-empty-state h3 { font-size: var(--font-size-title-sm); color: var(--text-primary); }
+.ui-empty-state p { max-width: 48ch; }
+
+/* Additional action roles. These adapters retain established screen placement.
+ * text: transparent action on a page; surface: icon on a raised/light surface;
+ * media: high-contrast icon above photos; danger-icon: photo removal.
+ * Whole cards and lightbox tap zones remain structural hit regions, not buttons.
+ */
+.btn[data-variant='surface'], .carLight__vehicleSwitcher .btn {
+  background: var(--bg-surface); color: var(--text-primary);
+}
+.btn[data-variant='surface']:not(:disabled):hover, .carLight__vehicleSwitcher .btn:not(:disabled):hover {
+  background: var(--bg-elevated); color: var(--text-primary);
+}
+.btn.cookieBanner__btn { background: var(--accent-dim); color: var(--accent); }
+.btn.cookieBanner__btn:not(:disabled):hover { background: var(--bg-elevated); color: var(--text-primary); }
+.nav__action.nav__action--showcaseLogin,
+.btn.garageWelcome__close { background: transparent; color: var(--text-primary); }
+.nav__action.nav__action--showcaseLogin:hover,
+.btn.garageWelcome__close:not(:disabled):hover { background: var(--bg-elevated); color: var(--text-primary); }
+.btn[data-variant='media'], .photoLightbox .photoLightbox__close {
+  background: color-mix(in oklab, var(--media-scrim) 88%, transparent);
+  color: var(--on-media);
+}
+.btn[data-variant='media']:not(:disabled):hover,
+.photoLightbox .photoLightbox__close:not(:disabled):hover {
+  background: var(--media-scrim); color: var(--on-media);
+}
+.btn[data-variant='media']:focus-visible,
+.photoLightbox .photoLightbox__close:focus-visible { outline-color: var(--on-media); }
+/* Photo removal stays an overlay, with a full 44px target and no moving hover. */
+.thumbX {
+  width: var(--control-height-md); height: var(--control-height-md);
+  min-width: var(--control-height-md); min-height: var(--control-height-md);
+  border: 0; border-radius: var(--radius-md);
+  background: var(--danger-soft); color: var(--danger);
+  transition: background-color var(--transition-control);
+}
+.thumbX:hover { transform: none; background: color-mix(in oklab, var(--danger) 10%, var(--danger-soft)); box-shadow: none; }
+.profileCenter__close { width: var(--control-height-md); height: var(--control-height-md); }
+:is(.thumbX, .profileCenter__close):focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root :is(.btn, button[data-variant], .iconButton, .input, .textarea,
+    .ui-switch__track, .ui-switch__thumb, .nav__action, .nav__notifyLink,
+    .al-btnPrimarySolid, .al-btnOutline, .al-nav__btnGold, .al-nav__btnGhost,
+    .garageDash__tab, .cb__item, .thumbX, .profileCenter__close,
+    .dropdownCaretBtn, .passwordInputWrap__toggle) { transition: none; animation: none; }
+  .button__spinner svg { animation: none; }
+}

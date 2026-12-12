@@ -8,6 +8,7 @@ import { getApi } from '../../api/index.js'
 import { formatHttpErrorMessage } from '../../api/http.js'
 import { OPEN_SERVICE_ABOUT_STATE } from '../../lib/serviceLandingNav.js'
 import { publicDetailingPath } from '../serviceLinkUi.js'
+import { useModalFocus } from '../useModalFocus.js'
 import { BUSINESS_TYPES, businessTypeLabel } from '../../lib/businessTypes.js'
 
 const NAV = [
@@ -21,6 +22,7 @@ const NAV = [
 ]
 
 function AdminDetailModal({ open, title, loading, err, onClose, children }) {
+  const dialogRef = useModalFocus(open, onClose)
   if (!open) return null
   return (
     <div
@@ -30,7 +32,7 @@ function AdminDetailModal({ open, title, loading, err, onClose, children }) {
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="adminModal card pad" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <div ref={dialogRef} tabIndex={-1} className="adminModal card pad" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
         <div className="row spread gap wrap" style={{ marginBottom: 12, alignItems: 'flex-start' }}>
           <h2 id="adminModalTitle" className="h2 adminPreview__panelTitle" style={{ margin: 0 }}>
             {title}
@@ -641,7 +643,7 @@ function PanelPush() {
         ) : null}
 
         <div className="adminPushSettings">
-          <h3 className="adminPreview__panelTitle" style={{ fontSize: 15, margin: '0 0 10px' }}>
+          <h3 className="adminPreview__panelTitle" style={{ fontSize: 'var(--font-size-body)', margin: '0 0 10px' }}>
             Настройки сервиса
           </h3>
           <label className="adminPushSettings__row">
@@ -1483,7 +1485,7 @@ function PanelCars() {
                     <td style={{ maxWidth: 140, wordBreak: 'break-all' }}>{row.vin || '—'}</td>
                     <td>{row.plate || '—'}</td>
                     <td>
-                      <div style={{ fontSize: 13 }}>{row.ownerEmail || '—'}</div>
+                      <div style={{ fontSize: 'var(--font-size-label)' }}>{row.ownerEmail || '—'}</div>
                       <div className="muted small">{row.ownerName || ''}</div>
                     </td>
                     <td className="muted small">{row.detailingName || '—'}</td>
@@ -1655,7 +1657,7 @@ function PanelPartners({ onPartnersPipelineChanged }) {
               <td>{row.name || '—'}</td>
               <td>{businessTypeLabel(row.businessType || 'detailing')}</td>
               <td>
-                <div style={{ fontSize: 13 }}>{row.email || '—'}</div>
+                <div style={{ fontSize: 'var(--font-size-label)' }}>{row.email || '—'}</div>
                 <div className="muted small">{[row.contactName, row.phone].filter(Boolean).join(' · ') || '—'}</div>
               </td>
               <td>{row.city || '—'}</td>
@@ -1768,7 +1770,7 @@ function PanelPartners({ onPartnersPipelineChanged }) {
 
         {!loading ? (
           <>
-            <p className="adminPreview__panelTitle" style={{ fontSize: 15, margin: '16px 0 8px' }}>
+            <p className="adminPreview__panelTitle" style={{ fontSize: 'var(--font-size-body)', margin: '16px 0 8px' }}>
               Заявки на проверке
               {pending.length ? (
                 <Pill tone="accent" className="adminPreview__inlinePill">
@@ -1784,7 +1786,7 @@ function PanelPartners({ onPartnersPipelineChanged }) {
               pendingTable
             )}
 
-            <p className="adminPreview__panelTitle" style={{ fontSize: 15, margin: '24px 0 8px' }}>
+            <p className="adminPreview__panelTitle" style={{ fontSize: 'var(--font-size-body)', margin: '24px 0 8px' }}>
               Подтверждённые партнёры
             </p>
             {approved.length === 0 ? (
@@ -1795,7 +1797,7 @@ function PanelPartners({ onPartnersPipelineChanged }) {
                   <li key={`a-${p.id}`} className="adminPreview__partnerRow">
                     <div>
                       <div className="adminPreview__partnerName">{p.name || '—'}</div>
-                      <div className="muted" style={{ fontSize: 12 }}>
+                      <div className="muted" style={{ fontSize: 'var(--font-size-caption)' }}>
                         {businessTypeLabel(p.businessType || 'detailing')} · {p.city || '—'} · авто в базе: {p.carsCount ?? 0} ·{' '}
                         <code className="adminMono">{p.id}</code>
                       </div>
@@ -1938,7 +1940,7 @@ export default function AdminPanelPage() {
       />
       <div className="adminPreview__layout">
         <aside className="adminPreview__aside card pad" aria-label="Разделы админки">
-          <div className="adminPreview__brand muted" style={{ fontSize: 12, marginBottom: 12 }}>
+          <div className="adminPreview__brand muted" style={{ fontSize: 'var(--font-size-caption)', marginBottom: 12 }}>
             КарПас · администрирование
           </div>
           <nav className="adminPreview__nav">

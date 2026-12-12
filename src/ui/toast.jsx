@@ -100,13 +100,14 @@ function Toaster({ toasts, onDismiss }) {
             <span role={t.type === 'error' ? 'alert' : 'status'} style={{ flex: 1 }}>{t.message}</span>
             <button
               type="button"
+              className="iconButton"
               onClick={() => onDismiss(t.id)}
               style={{
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
                 color: 'var(--text-muted)',
-                padding: '0 0 0 4px',
+                padding: 0,
                 fontSize: '1.1em',
                 lineHeight: 1,
                 flexShrink: 0,

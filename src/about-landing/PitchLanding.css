@@ -29,19 +29,19 @@
   padding: 20px;
   background: var(--bg-surface);
   border: 0.5px solid var(--border-default);
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
 }
 
 .pl-painCard__title {
   margin: 0 0 8px;
-  font-size: 16px;
+  font-size: var(--font-size-input);
   color: var(--text-primary);
   line-height: 1.35;
 }
 
 .pl-painCard__text {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.55;
   color: var(--text-secondary);
 }
@@ -51,8 +51,8 @@
   padding: 20px 22px;
   background: var(--accent-dim);
   border: 1px solid var(--accent-border);
-  border-radius: 14px;
-  font-size: 16px;
+  border-radius: var(--radius-primary-button);
+  font-size: var(--font-size-input);
   line-height: 1.5;
   color: var(--text-primary);
 }
@@ -85,7 +85,7 @@
   padding: 22px;
   background: var(--bg-surface);
   border: 0.5px solid var(--border-default);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   height: 100%;
   box-sizing: border-box;
 }
@@ -99,7 +99,7 @@
   display: inline-block;
   margin-bottom: 14px;
   padding: 4px 10px;
-  font-size: 11px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -118,7 +118,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
+  font-size: var(--font-size-title);
   color: var(--accent);
   transform: rotate(90deg);
 }
@@ -132,7 +132,7 @@
 .pl-sides__note {
   margin-top: 20px;
   padding: 16px 20px;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.55;
   color: var(--text-secondary);
   border-left: 2px solid var(--accent-border);
@@ -166,7 +166,7 @@
   padding: 20px;
   background: var(--bg-surface);
   border: 0.5px solid var(--border-default);
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
 }
 
 .pl-valueCard__num {
@@ -176,7 +176,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   font-weight: 700;
   color: var(--accent);
   border: 1px solid var(--accent-border);
@@ -186,14 +186,14 @@
 
 .pl-valueCard__title {
   margin: 4px 0 6px;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   color: var(--text-primary);
   line-height: 1.35;
 }
 
 .pl-valueCard__text {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.55;
   color: var(--text-secondary);
 }
@@ -207,13 +207,13 @@
   text-align: center;
   background: linear-gradient(180deg, var(--accent-dim), var(--bg-surface));
   border: 1px solid var(--accent-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
 }
 
 .pl-gift__badge {
   align-self: center;
   padding: 5px 14px;
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--accent);
@@ -223,7 +223,7 @@
 
 .pl-gift__text {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--font-size-body);
   line-height: 1.55;
   color: var(--text-secondary);
 }
@@ -260,11 +260,11 @@
   padding: 24px 20px;
   background: var(--bg-surface);
   border: 0.5px solid var(--border-default);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
 }
 
 .pl-finalCta__label {
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -272,7 +272,7 @@
 }
 
 .pl-finalCta__note {
-  font-size: 13px;
+  font-size: var(--font-size-label);
   color: var(--text-muted);
 }
 

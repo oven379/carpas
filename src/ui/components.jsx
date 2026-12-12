@@ -1,7 +1,8 @@
-import { cloneElement, forwardRef, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { cloneElement, forwardRef, isValidElement, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import Logo from './Logo.jsx'
+import { trapDialogTab, useModalFocus } from './useModalFocus.js'
 import { useDetailing } from './useDetailing.js'
 import { useRepo } from './useRepo.js'
 import { getSessionOwner, hasOwnerSession } from './auth.js'
@@ -20,50 +21,70 @@ import {
 
 export { PageLoadSpinner }
 
-export function Button({ variant = 'primary', onClick, disabled, type = 'button', className, ...props }) {
+export function Button({ variant = 'primary', size = 'md', loading = false, onClick, disabled, type = 'button', className = '', children, ...props }) {
   const lockRef = useRef(false)
   const [pending, setPending] = useState(false)
-
-  const handleClick = useCallback(
-    (e) => {
-      if (disabled || lockRef.current) return
-      if (!onClick) return
-      let result
-      try {
-        result = onClick(e)
-      } catch {
-        return
-      }
-      if (result != null && typeof result.then === 'function') {
-        lockRef.current = true
-        setPending(true)
-        Promise.resolve(result).finally(() => {
-          lockRef.current = false
-          setPending(false)
-        })
-      }
-    },
-    [onClick, disabled],
-  )
-
-  const mergedClass = [className].filter(Boolean).join(' ') || undefined
+  const busy = loading || pending
+  const handleClick = useCallback((event) => {
+    if (disabled || loading || lockRef.current || !onClick) return
+    const result = onClick(event)
+    if (result != null && typeof result.then === 'function') {
+      lockRef.current = true
+      setPending(true)
+      const finish = () => { lockRef.current = false; setPending(false) }
+      // Handle both outcomes without creating a rejected Promise from finally().
+      Promise.resolve(result).then(finish, finish)
+    }
+  }, [onClick, disabled, loading])
 
   return (
     <button
       type={type}
       data-variant={variant}
-      className={mergedClass}
+      data-size={size}
+      className={`btn ${className}`.trim()}
       {...props}
-      disabled={disabled || pending}
-      aria-busy={pending ? true : undefined}
+      disabled={disabled || busy}
+      aria-busy={busy || undefined}
       onClick={handleClick}
-    />
+    >
+      <span className="button__label">{children}</span>
+      {busy ? <span className="button__spinner" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" opacity=".25" /><path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></span> : null}
+    </button>
   )
 }
 
-export const Input = forwardRef(function Input(props, ref) {
-  return <input ref={ref} {...props} />
+export const Input = forwardRef(function Input({ className = '', ...props }, ref) {
+  return <input ref={ref} className={`input ${className}`.trim()} {...props} />
 })
+
+export const Select = forwardRef(function Select({ className = '', children, ...props }, ref) {
+  return <select ref={ref} className={`input ui-select ${className}`.trim()} {...props}>{children}</select>
+})
+
+export function IconButton({ label, children, className = '', variant = 'secondary', ...props }) {
+  return <Button variant={variant} className={`ui-icon-button ${className}`.trim()} aria-label={label} title={label} {...props}>{children}</Button>
+}
+
+export const Checkbox = forwardRef(function Checkbox({ label, className = '', ...props }, ref) {
+  return <label className={`ui-choice ${className}`.trim()}><input ref={ref} className="ui-choice__input" type="checkbox" {...props} /><span className="ui-choice__label">{label}</span></label>
+})
+
+export const Radio = forwardRef(function Radio({ label, className = '', ...props }, ref) {
+  return <label className={`ui-choice ${className}`.trim()}><input ref={ref} className="ui-choice__input" type="radio" {...props} /><span className="ui-choice__label">{label}</span></label>
+})
+
+export const Switch = forwardRef(function Switch({ label, className = '', ...props }, ref) {
+  return <label className={`ui-switch ${className}`.trim()}><input ref={ref} className="ui-switch__input" type="checkbox" role="switch" {...props} /><span className="ui-switch__track" aria-hidden="true"><span className="ui-switch__thumb" /></span><span className="ui-switch__label">{label}</span></label>
+})
+
+export function Alert({ tone = 'info', title, children, className = '', ...props }) {
+  return <div className={`ui-alert ${className}`.trim()} data-tone={tone} role={tone === 'danger' ? 'alert' : 'status'} {...props}>{title ? <strong className="ui-alert__title">{title}</strong> : null}<div className="ui-alert__body">{children}</div></div>
+}
+
+export function EmptyState({ title, children, action, className = '' }) {
+  return <div className={`ui-empty-state ${className}`.trim()}><h3>{title}</h3>{children ? <p>{children}</p> : null}{action ? <div className="ui-empty-state__action">{action}</div> : null}</div>
+}
 
 function PasswordVisibilityEyeIcon() {
   return (
@@ -227,32 +248,36 @@ export function CarDataConsent({ inputId = 'car-data-consent', checked, onChange
   )
 }
 
-export function Field({ label, hint, children, className = '', insetLabel = false }) {
-  const hintId = useId()
-  const describedBy = [children.props['aria-describedby'], hint && hintId].filter(Boolean).join(' ') || undefined
-  const hasNativeLabel = children.type === 'select' || children.props.type === 'date'
+export function Field({ label, hint, error, required, id, children, className = '', insetLabel = false }) {
+  const generatedId = useId()
+  if (!isValidElement(children)) return null
+  const controlId = children.props.id || id || `field-${generatedId}`
+  const hintId = `${controlId}-hint`
+  const errorId = `${controlId}-error`
+  const describedBy = [children.props['aria-describedby'], hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined
+  const hasNativeLabel = children.type === 'select' || children.type === Select || children.props.type === 'date'
+  const embeddedLabel = hasNativeLabel || insetLabel
+  const isRequired = required ?? children.props.required
   const control = cloneElement(children, {
+    id: controlId,
+    required: isRequired,
     'aria-label': children.props['aria-label'] ?? label,
     'aria-describedby': describedBy,
+    'aria-invalid': error ? true : children.props['aria-invalid'],
     ...(hasNativeLabel ? {} : { placeholder: children.props.placeholder ?? (insetLabel ? '' : label) }),
   })
-
-  const fieldControl = hasNativeLabel ? (
-    <label className="field__native">
-      <span aria-hidden="true">{label}</span>
-      {control}
-    </label>
-  ) : insetLabel ? (
-    <div className="field__native field__inset">
-      <span aria-hidden="true">{label}</span>
-      {control}
-    </div>
-  ) : control
+  const labelText = <>{label}{isRequired ? <span aria-hidden="true"> *</span> : null}</>
 
   return (
     <div className={`field ${className}`.trim()}>
-      {fieldControl}
+      {embeddedLabel ? (
+        <label className={`field__native${insetLabel ? ' field__inset' : ''}`} htmlFor={controlId}>
+          <span aria-hidden="true">{labelText}</span>
+          {control}
+        </label>
+      ) : <><label className="field__label" htmlFor={controlId}>{labelText}</label>{control}</>}
       {hint ? <span className="field__hint" id={hintId}>{hint}</span> : null}
+      {error ? <span className="field__error" id={errorId}>{error}</span> : null}
     </div>
   )
 }
@@ -525,20 +550,7 @@ function PartnerToolsMenu({ open, onClose, onLogout }) {
 
 function PartnerActivityOverlay({ open, pendingClaims, unreadNotifications, onClose }) {
   const nav = useNavigate()
-
-  useEffect(() => {
-    if (!open) return undefined
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = prevOverflow
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [onClose, open])
+  const dialogRef = useModalFocus(open, onClose)
 
   if (!open) return null
 
@@ -548,7 +560,7 @@ function PartnerActivityOverlay({ open, pendingClaims, unreadNotifications, onCl
   }
 
   const content = (
-    <div className="profileCenter partnerActivity" role="dialog" aria-modal="true" aria-label="Центр активности">
+    <div ref={dialogRef} tabIndex={-1} className="profileCenter partnerActivity" role="dialog" aria-modal="true" aria-label="Центр активности">
       <div className="profileCenter__sheet partnerActivity__sheet">
         <div className="profileCenter__head">
           <div className="profileCenter__profile">
@@ -610,7 +622,6 @@ export function TopNav() {
   const { detailingId, mode, detailing, owner } = useDetailing()
   const detailingOnboarding =
     mode === 'detailing' && detailing && detailing.profileCompleted === false
-  const linkClass = ({ isActive }) => `nav__action${isActive ? ' is-active' : ''}`
   /** Публичные страницы /d/: в шапке «Войти» (прозрачная кнопка с обводкой). */
   const isPublicDetailingPage = /^\/d\/[^/]+\/?$/.test(loc.pathname)
   const isPublicShowcasePage = isPublicDetailingPage
@@ -720,7 +731,13 @@ export function TopNav() {
               <>
                 {!detailingOnboarding ? (
                   <>
-                    <NavLink to="/detailing/clients" className={linkClass} data-variant="primary">
+                    <NavLink
+                      to="/detailing/clients"
+                      className="btn nav__clientsLink"
+                      data-variant="outline"
+                      aria-label="Клиенты"
+                      title="Клиенты"
+                    >
                       Клиенты
                     </NavLink>
                     <button
@@ -812,6 +829,8 @@ export function TopNav() {
         <dialog
           ref={profileDialogRef}
           className="navProfileDialog"
+          tabIndex={-1}
+          onKeyDown={trapDialogTab}
           aria-label="Меню профиля"
           onClick={(event) => {
             if (event.target === event.currentTarget) event.currentTarget.close()

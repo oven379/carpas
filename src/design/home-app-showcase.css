@@ -1,5 +1,5 @@
 .homeSection.homeSection--features {
-  --showcase-accent: #7b4e2b;
+  --showcase-accent: var(--accent);
   overflow: clip;
   background: var(--bg-base);
 }
@@ -96,12 +96,12 @@
 
 .homeShowcase__connectors {
   overflow: visible;
-  fill: #fffdfb;
+  fill: var(--on-media);
 }
 
 .homeShowcase__connectors path {
   fill: none;
-  stroke: #fffdfb;
+  stroke: var(--on-media);
   stroke-width: 2.4;
 }
 
@@ -122,8 +122,8 @@
   min-height: 6.1cqi;
   padding: .86cqi;
   border-radius: 1.62cqi;
-  background: #fcf5f0ef;
-  box-shadow: 0 1.15cqi 2.1cqi #6b40222a;
+  background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
+  box-shadow: var(--shadow-float);
 }
 
 .homeShowcase__feature--history { top: 24.2%; left: 37.1%; }
@@ -136,7 +136,7 @@
   place-items: center;
   aspect-ratio: 1;
   border-radius: 38%;
-  background: #f8e9dd;
+  background: var(--accent-dim);
   color: var(--showcase-accent);
 }
 
@@ -152,7 +152,7 @@
 
 .homeShowcase__feature strong {
   color: var(--text-primary);
-  font-size: clamp(11px, 1cqi, 19px);
+  font-size: clamp(12px, 1cqi, 19px);
   font-weight: var(--font-weight-heading);
   line-height: 1.15;
   letter-spacing: -.025em;
@@ -161,7 +161,7 @@
 .homeShowcase__feature div > span {
   margin-top: .4cqi;
   color: var(--text-secondary);
-  font-size: clamp(10px, .9cqi, 17px);
+  font-size: clamp(12px, .9cqi, 17px);
   line-height: 1.23;
 }
 
@@ -222,12 +222,12 @@
     gap: 7px;
     align-items: center;
     padding: 8px;
-    border-radius: 12px;
-    box-shadow: 0 4px 14px #6b402213;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-float);
   }
 
-  .homeShowcase__feature strong { font-size: 12px; }
-  .homeShowcase__feature div > span { margin-top: 2px; font-size: 10.5px; }
+  .homeShowcase__feature strong { font-size: var(--font-size-caption); }
+  .homeShowcase__feature div > span { margin-top: 2px; font-size: var(--font-size-caption); }
 }
 
 /* Иллюстрации интерфейса в исходных координатах макета телефона. */
@@ -275,7 +275,7 @@
   padding: 5px 8px;
   min-height: 36px;
   border-radius: 12px;
-  background: #fffefa;
+  background: var(--bg-surface);
 }
 
 .homePhone__bar > :first-child { margin-inline-end: auto; }
@@ -287,11 +287,11 @@
   flex: 0 0 26px;
   min-height: 26px;
   border-radius: 8px;
-  background: #efebe1;
+  background: var(--bg-elevated);
 }
 
-.homePhone__avatar { border-radius: 50%; color: #fffefa; background: #365f59; font-size: 10px; }
-.homePhone__crumb { margin: 11px 0 5px; color: #665d51; font-size: 9px; }
+.homePhone__avatar { border-radius: 50%; color: var(--bg-surface); background: var(--success); font-size: 10px; }
+.homePhone__crumb { margin: 11px 0 5px; color: var(--text-muted); font-size: 9px; }
 .homePhone__heading { margin-bottom: 10px; }
 .homePhone__heading strong { flex: 1; font-size: 21px; font-weight: 500; letter-spacing: -.055em; white-space: nowrap; }
 
@@ -310,7 +310,7 @@
   margin: 0 0 8px;
   padding: 9px;
   border-radius: 12px;
-  background: #fffefa;
+  background: var(--bg-surface);
 }
 
 .homePhone__specs {
@@ -322,7 +322,7 @@
 
 .homePhone__specs > div { grid-column: span 2; }
 .homePhone__specs > div:nth-child(4) { grid-column: span 4; }
-.homePhone__specs dt { display: flex; align-items: center; gap: 3px; margin-bottom: 2px; color: #665d51; font-size: 9px; }
+.homePhone__specs dt { display: flex; align-items: center; gap: 3px; margin-bottom: 2px; color: var(--text-muted); font-size: 9px; }
 .homePhone__specs dd { margin: 0; font-size: 11px; font-weight: 650; white-space: nowrap; }
 .homePhone__specs > div:first-child dd { font-size: 15px; }
 
@@ -331,7 +331,7 @@
   margin-top: 7px;
   padding: 5px;
   border-radius: 7px;
-  background: #efebe1;
+  background: var(--bg-elevated);
   text-align: center;
   font-size: 10px;
   font-weight: 650;
@@ -343,15 +343,15 @@
 }
 
 .homePhone__service > div { justify-content: space-between; font-size: 11px; }
-.homePhone__service > div > strong:nth-child(2) { color: #27834f; }
-.homePhone small { color: #665d51; font-size: 10px; }
+.homePhone__service > div > strong:nth-child(2) { color: var(--success); }
+.homePhone small { color: var(--text-muted); font-size: 10px; }
 
 .homePhone__progress {
   display: block;
   height: 4px;
   margin: 5px 0 3px;
   border-radius: 999px;
-  background: linear-gradient(to right, #20a357 70.9%, #e8e2d5 70.9%);
+  background: linear-gradient(to right, var(--success) 70.9%, var(--border-default) 70.9%);
 }
 
 .homePhone__tabs {
@@ -364,12 +364,12 @@
   white-space: nowrap;
 }
 
-.homePhone__tabs span { padding: 5px 7px; color: #665d51; }
-.homePhone__tabs span[data-current="true"] { border-radius: 999px; background: #e2dbcf; color: #231f1b; }
+.homePhone__tabs span { padding: 5px 7px; color: var(--text-muted); }
+.homePhone__tabs span[data-current="true"] { border-radius: 999px; background: var(--bg-elevated); color: var(--text-primary); }
 .homePhone__history { padding: 10px; }
 .homePhone__historyHead { gap: 5px; margin-bottom: 8px; }
 .homePhone__historyHead strong { margin-inline-end: auto; font-size: 14px; font-weight: 500; white-space: nowrap; }
-.homePhone__sort { display: flex; align-items: center; gap: 3px; padding: 6px; border-radius: 7px; background: #efebe1; font-size: 10px; white-space: nowrap; }
+.homePhone__sort { display: flex; align-items: center; gap: 3px; padding: 6px; border-radius: 7px; background: var(--bg-elevated); font-size: 10px; white-space: nowrap; }
 
 .homePhone__visit {
   display: grid;
@@ -381,8 +381,8 @@
   font-size: 11px;
 }
 
-.homePhone__visit:nth-child(even) { background: #f8f6f1; }
+.homePhone__visit:nth-child(even) { background: var(--bg-base); }
 .homePhone__visit > :is(small, strong) { grid-column: 1 / -1; }
 .homePhone__visit strong { font-size: 12px; font-weight: 600; }
-.homePhone__more { padding: 5px 6px; border-radius: 6px; background: #efebe1; font-size: 9px; font-weight: 650; }
-.homePhone__pagination { justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid #ece6db; font-size: 10px; color: #665d51; }
+.homePhone__more { padding: 5px 6px; border-radius: 6px; background: var(--bg-elevated); font-size: 9px; font-weight: 650; }
+.homePhone__pagination { justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); font-size: 10px; color: var(--text-muted); }

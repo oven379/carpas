@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { DropdownCaretIcon } from './DropdownCaretIcon.jsx'
 
 function norm(s) {
@@ -18,7 +18,15 @@ export function ComboBox({
   onBlur,
   emptyText = 'Ничего не найдено',
   maxItems = 80,
+  id,
+  className,
+  onFocus,
+  onKeyDown,
+  ...inputProps
 }) {
+  const generatedId = useId()
+  const inputId = id ?? generatedId
+  const menuId = `${inputId}-options`
   const rootRef = useRef(null)
   const inputRef = useRef(null)
   const [open, setOpen] = useState(false)
@@ -67,22 +75,33 @@ export function ComboBox({
     <div className="cb" ref={rootRef}>
       <div className="cb__fieldWrap">
         <input
+          {...inputProps}
           ref={inputRef}
-          className="input cb__input cb__input--withCaret"
+          id={inputId}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={open ? menuId : undefined}
+          aria-activedescendant={open && activeIdx >= 0 && activeIdx < filtered.length ? `${menuId}-${activeIdx}` : undefined}
+          className={['input cb__input cb__input--withCaret', className].filter(Boolean).join(' ')}
           value={query}
           placeholder={placeholder}
           aria-label={label}
           aria-describedby={describedBy}
           disabled={disabled}
-          onFocus={() => setOpen(true)}
-          onBlur={() => onBlur?.()}
+          onFocus={(event) => { setOpen(true); onFocus?.(event) }}
+          onBlur={(event) => { setOpen(false); setActiveIdx(-1); onBlur?.(event) }}
           onChange={(e) => {
             onChange?.(e.target.value)
             setOpen(true)
             setActiveIdx(-1)
           }}
           onKeyDown={(e) => {
-            if (e.key === 'Escape') {
+            onKeyDown?.(e)
+            if (e.defaultPrevented) return
+            if (e.key === 'Escape' && open) {
+              e.preventDefault()
+              e.stopPropagation()
               setOpen(false)
               setActiveIdx(-1)
               return
@@ -96,7 +115,7 @@ export function ComboBox({
             if (e.key === 'ArrowUp') {
               e.preventDefault()
               setOpen(true)
-              setActiveIdx((i) => Math.max(0, i - 1))
+              setActiveIdx((i) => filtered.length ? Math.max(0, i - 1) : -1)
               return
             }
             if (e.key === 'Enter') {
@@ -112,6 +131,7 @@ export function ComboBox({
           className="dropdownCaretBtn dropdownCaretBtn--suffix"
           tabIndex={-1}
           aria-expanded={open}
+          aria-controls={open ? menuId : undefined}
           aria-label="Показать или скрыть список"
           title="Список"
           disabled={disabled}
@@ -126,18 +146,22 @@ export function ComboBox({
       </div>
 
       {open ? (
-        <div className="cb__menu" role="listbox">
+        <div className="cb__menu" id={menuId} role="listbox" aria-label={label || placeholder}>
           {filtered.length ? (
             filtered.map((opt, idx) => (
               <button
                 key={`${opt}-${idx}`}
                 type="button"
+                id={`${menuId}-${idx}`}
+                role="option"
+                aria-selected={value === opt}
+                tabIndex={-1}
                 className={`cb__item ${idx === activeIdx ? 'is-active' : ''}`}
                 onMouseEnter={() => setActiveIdx(idx)}
                 onMouseDown={(e) => {
                   e.preventDefault()
-                  commit(opt)
                 }}
+                onClick={() => commit(opt)}
               >
                 {opt}
               </button>

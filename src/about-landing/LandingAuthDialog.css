@@ -16,15 +16,15 @@ html:has(.landingAuthDialog[open]) {
   overscroll-behavior: contain;
   scroll-padding-block-start: 52px;
   border: 0;
-  border-radius: 26px;
+  border-radius: var(--radius-lg);
   background: var(--bg-surface);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  box-shadow: 0 24px 80px #30201538;
+  box-shadow: var(--shadow-float);
 }
 
 .landingAuthDialog::backdrop {
-  background: #30201565;
+  background: var(--dialog-scrim);
   backdrop-filter: blur(5px);
 }
 
@@ -71,7 +71,7 @@ html:has(.landingAuthDialog[open]) {
 .landingAuthDialog__description {
   margin: 8px 0 20px;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.5;
 }
 
@@ -81,18 +81,18 @@ html:has(.landingAuthDialog[open]) {
   gap: 4px;
   padding: 4px;
   margin-bottom: 20px;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
   background: var(--bg-elevated);
 }
 
 .landingAuthDialog__modes button {
   min-height: 44px;
   padding: 6px;
-  border-radius: 11px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   cursor: pointer;
 }
 
@@ -100,7 +100,7 @@ html:has(.landingAuthDialog[open]) {
   background: var(--bg-surface);
   color: var(--text-primary);
   font-weight: 600;
-  box-shadow: 0 2px 6px #3020150c;
+  box-shadow: var(--shadow);
 }
 
 .landingAuthDialog__form,
@@ -117,8 +117,8 @@ html:has(.landingAuthDialog[open]) {
 }
 
 .landingAuthDialog .input {
-  min-height: 46px;
-  font-size: 16px;
+  min-height: var(--control-height-md);
+  font-size: var(--font-size-input);
 }
 
 .landingAuthDialog .input[aria-invalid='true'] {
@@ -126,7 +126,7 @@ html:has(.landingAuthDialog[open]) {
 }
 
 .landingAuthDialog .phoneRuField {
-  min-height: 46px;
+  min-height: var(--control-height-md);
   padding-block: 0;
 }
 
@@ -137,7 +137,7 @@ html:has(.landingAuthDialog[open]) {
 
 .landingAuthDialog .authConsent__text {
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--font-size-caption);
   line-height: 1.45;
 }
 
@@ -152,7 +152,7 @@ html:has(.landingAuthDialog[open]) {
   background: transparent;
   color: var(--accent);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-label);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -168,15 +168,15 @@ html:has(.landingAuthDialog[open]) {
   width: 100%;
   justify-content: center;
   gap: 9px;
-  border-radius: 14px;
+  border-radius: var(--radius-primary-button);
 }
 
 .landingAuthDialog__feedback {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--accent-dim);
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--font-size-label);
   line-height: 1.4;
   white-space: pre-line;
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { trapDialogTab } from './useModalFocus.js'
 
 const SWIPE_PX = 48
 
@@ -9,8 +10,10 @@ const SWIPE_PX = 48
  */
 export function PhotoLightbox({ open, items, startIndex = 0, onClose }) {
   const list = Array.isArray(items) ? items.filter((x) => x && String(x.url || '').trim()) : []
+  const hasPhotos = list.length > 0
   const [index, setIndex] = useState(0)
   const closeRef = useRef(null)
+  const dialogRef = useRef(null)
   const stageRef = useRef(null)
   const pointerStartX = useRef(null)
   const pointerActive = useRef(false)
@@ -62,8 +65,13 @@ export function PhotoLightbox({ open, items, startIndex = 0, onClose }) {
   }, [open])
 
   useEffect(() => {
-    if (open) closeRef.current?.focus()
-  }, [open])
+    if (!open || !hasPhotos) return
+    const previousFocus = document.activeElement
+    closeRef.current?.focus()
+    return () => {
+      if (previousFocus?.isConnected) previousFocus.focus()
+    }
+  }, [open, hasPhotos])
 
   useEffect(() => {
     if (!open || list.length <= 1) return
@@ -84,7 +92,7 @@ export function PhotoLightbox({ open, items, startIndex = 0, onClose }) {
 
   if (!open || list.length === 0) return null
 
-  const cur = list[index]
+  const cur = list[Math.min(index, list.length - 1)]
   const label = cur.title || 'Фото'
   const showNav = list.length > 1
 
@@ -137,7 +145,10 @@ export function PhotoLightbox({ open, items, startIndex = 0, onClose }) {
 
   const node = (
     <div
+      ref={dialogRef}
       className="photoLightbox"
+      tabIndex={-1}
+      onKeyDown={trapDialogTab}
       role="dialog"
       aria-modal="true"
       aria-label="Просмотр фотографии"

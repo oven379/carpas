@@ -300,22 +300,23 @@ export default function NotificationsPage() {
                 key={n.id}
                 className="notificationsItem"
                 data-importance={importance}
-                role="button"
-                tabIndex={0}
                 onClick={() => void openNotification(n)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    void openNotification(n)
-                  }
-                }}
               >
                 <div className="notificationsItem__top">
                   <span className="notificationsItem__kind">{importance === 'important' ? 'Важное' : 'Среднее'}</span>
                   <span className="muted small">{fmtDateTime(n.createdAt)}</span>
                 </div>
                 <h2 className="notificationsItem__title">
-                  {actionDetails?.title || n.title || 'Уведомление'}
+                  <button
+                    type="button"
+                    className="notificationsItem__open"
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      void openNotification(n)
+                    }}
+                  >
+                    {actionDetails?.title || n.title || 'Уведомление'}
+                  </button>
                 </h2>
                 {actionDetails ? (
                   <div className="notificationsItem__details" aria-label="Детали заявки">
