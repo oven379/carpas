@@ -465,7 +465,7 @@ export default function CarPage({ vehicleSwitch }) {
                 {key === 'history' ? (
                   <>
                     <Card className="card pad">
-                      <CarHistoryTable key={id} events={historyEvents} carId={id} fromParam={fromParam} />
+                      <CarHistoryTable key={id} events={historyEvents} car={car} fromParam={fromParam} />
                     </Card>
                   </>
                 ) : key === 'wishlist' ? (

@@ -726,6 +726,9 @@ html:active-view-transition-type(car-next, car-previous)::view-transition-new(ve
   clip-path: inset(0 round var(--radius-md));
   background: color-mix(in oklab, var(--bg-elevated) 65%, var(--bg-surface));
 }
+.carHistoryTable__identity { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; vertical-align: middle; }
+.carHistoryTable__identity .carPage__historyServiceAvatar { width: 28px; height: 28px; }
+.carHistoryTable__studioCheck { margin-inline-start: 4px; color: oklch(from var(--success) calc(l + 0.13) calc(c + 0.11) h); vertical-align: middle; }
 .carHistoryTable__author, .carHistoryTable__title { overflow-wrap: anywhere; }
 .carHistoryTable__date, .carHistoryTable__cost { white-space: nowrap; }
 .carHistoryTable__date { font-size: var(--font-size-label); }

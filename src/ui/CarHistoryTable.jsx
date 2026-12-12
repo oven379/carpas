@@ -1,6 +1,8 @@
-import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import DefaultAvatar from './DefaultAvatar.jsx'
+import { resolvePublicMediaUrl } from '../lib/mediaUrl.js'
 import { fmtDate } from '../lib/format.js'
 import { buildCarSubRoutePath } from './carNav.js'
 import { calcWorkItemsTotal } from './WorkItemsEditor.jsx'
@@ -21,7 +23,21 @@ function compareValues(a, b, direction) {
   return direction === 'ascending' ? a - b : b - a
 }
 
-export function CarHistoryTable({ events, carId, fromParam }) {
+function VisitAuthor({ event, car }) {
+  const personal = event.source === 'owner'
+  const name = personal ? car.ownerName : event.detailingName?.trim() || 'Детейлинг'
+  const image = resolvePublicMediaUrl(personal ? car.ownerGarageAvatar : event.detailingLogo)
+  return (
+    <span className="carHistoryTable__identity">
+      <span className="carPage__historyServiceAvatar">
+        {image ? <img src={image} alt="" /> : <DefaultAvatar email={personal ? car.ownerEmail : ''} fallback={name || 'Владелец'} />}
+      </span>
+      <span>{personal ? 'Мой' : name}{!personal && <Check className="carHistoryTable__studioCheck" size={14} strokeWidth={3} aria-hidden="true" />}</span>
+    </span>
+  )
+}
+
+export function CarHistoryTable({ events, car, fromParam }) {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
@@ -137,11 +153,11 @@ export function CarHistoryTable({ events, carId, fromParam }) {
                 <tr key={event.id}>
                   <td className="carHistoryTable__date">{date != null ? fmtDate(event.at) : '—'}</td>
                   <td className="carHistoryTable__author" data-label="Кто добавил">
-                    {event.source === 'owner' ? 'Мой' : event.detailingName?.trim() || 'Детейлинг'}
+                    <VisitAuthor event={event} car={car} />
                   </td>
                   <td className="carHistoryTable__title">{title}</td>
                   <td className="carHistoryTable__cost" data-label="Стоимость услуг">{cost != null ? money.format(cost) : <span className="muted" title="Стоимость услуг не указана">—</span>}</td>
-                  <td className="carHistoryTable__action"><Link className="btn" data-variant="ghost" aria-label={`Подробнее о визите: ${title}`} to={buildCarSubRoutePath(carId, 'history', fromParam, { visit: String(event.id) })}>Подробнее</Link></td>
+                  <td className="carHistoryTable__action"><Link className="btn" data-variant="ghost" aria-label={`Подробнее о визите: ${title}`} to={buildCarSubRoutePath(car.id, 'history', fromParam, { visit: String(event.id) })}>Подробнее</Link></td>
                 </tr>
               ))}
             </tbody>
