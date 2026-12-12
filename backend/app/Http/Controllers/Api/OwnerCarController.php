@@ -56,6 +56,28 @@ class OwnerCarController extends Controller
         }
     }
 
+    /** Один VIN — один владелец: машину из чужого гаража не завести второй раз (docs/FLOWS.md). */
+    private function assertVinNotInOtherGarage(Owner $owner, string $vin, ?int $exceptCarId = null): void
+    {
+        $vin = mb_strtolower(trim($vin), 'UTF-8');
+        if ($vin === '') {
+            return;
+        }
+        $poolId = PendingOwnerPool::detailingId();
+        $taken = Car::query()
+            ->whereRaw('lower(trim(vin)) = ?', [$vin])
+            ->when($exceptCarId, static fn ($q) => $q->whereKeyNot($exceptCarId))
+            ->where(static fn ($q) => $q
+                ->where(static fn ($q) => $q->whereNotNull('owner_id')->where('owner_id', '!=', $owner->id))
+                ->when($poolId, static fn ($q) => $q->orWhere('detailing_id', $poolId)))
+            ->exists();
+        if ($taken) {
+            throw ValidationException::withMessages([
+                'vin' => ['По этому VIN машина уже привязана к владельцу в КарПас. Добавить её к себе нельзя.'],
+            ]);
+        }
+    }
+
     public function index(Request $request)
     {
         /** @var Owner $owner */
@@ -112,6 +134,7 @@ class OwnerCarController extends Controller
         }
 
         $this->assertOwnerCarIdentifiersUnique($owner, $vin, $plate, $region, null);
+        $this->assertVinNotInOtherGarage($owner, $vin);
 
         $car = Car::query()->create([
             'detailing_id' => null,
@@ -173,6 +196,9 @@ class OwnerCarController extends Controller
 
         if (array_key_exists('vin', $data) && ($msg = VinPlateValidator::vinError($nextVin))) {
             throw ValidationException::withMessages(['vin' => [$msg]]);
+        }
+        if (mb_strtolower($nextVin, 'UTF-8') !== mb_strtolower(trim((string) $car->vin), 'UTF-8')) {
+            $this->assertVinNotInOtherGarage($owner, $nextVin, (int) $car->id);
         }
         if (
             (array_key_exists('plate', $data) || array_key_exists('plateRegion', $data))
@@ -307,6 +333,7 @@ class OwnerCarController extends Controller
             (string) ($car->plate_region ?? ''),
             null,
         );
+        $this->assertVinNotInOtherGarage($owner, (string) ($car->vin ?? ''), (int) $car->id);
 
         // Карточка уходит в личный гараж, но сервис, который её завёл, остаётся с ней связан.
         CarGarageMerge::rememberHomeCabinet($car, $car->detailing_id);

@@ -101,4 +101,24 @@ class FlowHolesTest extends FeatureTestCase
         $this->deleteJson("/api/cars/{$car->id}")->assertOk();
         $this->assertDatabaseMissing('cars', ['id' => $car->id]);
     }
+
+    public function test_car_from_another_garage_cannot_be_added_again_by_vin(): void
+    {
+        $first = $this->owner();
+        $vin = 'WBA12345678901234';
+        Car::query()->create(['owner_id' => $first->id, 'vin' => $vin, 'make' => 'BMW']);
+
+        $second = $this->owner();
+        Sanctum::actingAs($second);
+        $this->postJson('/api/owners/cars', ['vin' => $vin, 'make' => 'BMW', 'model' => 'X5', 'legalConsentAccepted' => true])
+            ->assertStatus(422)->assertJsonValidationErrors('vin');
+
+        $own = $this->postJson('/api/owners/cars', ['vin' => 'WBA12345678909999', 'make' => 'Kia', 'model' => 'K5', 'legalConsentAccepted' => true])
+            ->assertOk()->json('id');
+        $this->patchJson("/api/owners/cars/{$own}", ['vin' => $vin])->assertStatus(422)->assertJsonValidationErrors('vin');
+        // Остальное в своей машине править можно.
+        $this->patchJson("/api/owners/cars/{$own}", ['model' => 'K8'])->assertOk();
+        $this->assertSame(1, Car::query()->where('vin', $vin)->count());
+    }
+
 }
