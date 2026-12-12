@@ -23,7 +23,7 @@ import { dedupeOfferedStrings } from '../../lib/serviceCatalogs.js'
 import { staleVisitDays } from '../../lib/businessTypes.js'
 
 const CLIENT_FILTERS = new Set(['all', 'today', 'stale', 'nocar'])
-const PAGE_SIZE = 5
+const PAGE_SIZE = 15
 /** «Визиты в ноябре»: бэкенд считает визиты с начала текущего месяца. */
 const MONTH_IN_PREPOSITIONAL = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре']
 

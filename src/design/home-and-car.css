@@ -718,6 +718,7 @@ html:active-view-transition-type(car-next, car-previous)::view-transition-new(ve
   color: var(--text-muted);
 }
 .carHistoryTable td { padding: 16px 12px; border-top: 1px solid var(--border-subtle); }
+.detCrmRow:nth-child(even),
 .carHistoryTable tbody tr:nth-child(even) {
   background: color-mix(in oklab, var(--bg-elevated) 28%, var(--bg-surface));
 }
@@ -725,7 +726,10 @@ html:active-view-transition-type(car-next, car-previous)::view-transition-new(ve
   clip-path: inset(0 round var(--radius-md));
   background: color-mix(in oklab, var(--bg-elevated) 65%, var(--bg-surface));
 }
-.carHistoryTable__title { overflow-wrap: anywhere; }
+.carHistoryTable__identity { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; vertical-align: middle; }
+.carHistoryTable__identity .carPage__historyServiceAvatar { width: 28px; height: 28px; }
+.carHistoryTable__studioCheck { margin-inline-start: 4px; color: oklch(from var(--success) calc(l + 0.13) calc(c + 0.11) h); vertical-align: middle; }
+.carHistoryTable__author, .carHistoryTable__title { overflow-wrap: anywhere; }
 .carHistoryTable__date, .carHistoryTable__cost { white-space: nowrap; }
 .carHistoryTable__date { font-size: var(--font-size-label); }
 .carHistoryTable__action { text-align: right; }
@@ -737,11 +741,11 @@ html:active-view-transition-type(car-next, car-previous)::view-transition-new(ve
   .carHistoryTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .carHistoryTable tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; padding: 16px 8px; border-top: 1px solid var(--border-subtle); }
   .carHistoryTable td { padding: 0; border: 0; }
-  .carHistoryTable__title { grid-column: 1 / -1; }
+  .carHistoryTable__author, .carHistoryTable__title { grid-column: 1 / -1; }
   .carHistoryTable__date { grid-column: 1 / -1; color: var(--text-muted); }
   .carHistoryTable__cost { grid-column: 1; align-self: center; }
-  .carHistoryTable__cost::before { content: attr(data-label) ': '; color: var(--text-muted); font-size: var(--font-size-caption); }
-  .carHistoryTable__action { grid-column: 2; grid-row: 3; align-self: center; }
+  .carHistoryTable__author::before, .carHistoryTable__cost::before { content: attr(data-label) ': '; color: var(--text-muted); font-size: var(--font-size-caption); }
+  .carHistoryTable__action { grid-column: 2; align-self: center; }
 }
 
 .carHistoryTable__pagination .carHistoryTable__pageArrow { width: 40px; padding: 8px; }
