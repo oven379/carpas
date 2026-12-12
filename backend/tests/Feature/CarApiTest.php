@@ -150,9 +150,9 @@ class CarApiTest extends FeatureTestCase
             ->assertOk()
             ->assertJsonPath('status', 'approved');
 
+        $this->assertDatabaseHas('detailing_cabinet_cars', ['car_id' => $car->id, 'detailing_id' => $d->id]);
         $this->assertDatabaseHas('cars', [
             'id' => $car->id,
-            'detailing_id' => $d->id,
             'owner_id' => $owner->id,
         ]);
     }

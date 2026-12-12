@@ -45,7 +45,7 @@ class CarUnilateralRemoveTest extends FeatureTestCase
         ])->assertOk();
 
         $car->refresh();
-        $this->assertSame((int) $studio->id, (int) $car->detailing_id);
+        $this->assertTrue($car->detailingsWithCabinetLink()->whereKey($studio->id)->exists());
 
         $evt = CarEvent::query()->create([
             'detailing_id' => $studio->id,
@@ -126,10 +126,10 @@ class CarUnilateralRemoveTest extends FeatureTestCase
         Sanctum::actingAs($owner);
         $this->deleteJson('/api/owners/cars/'.$car->id)->assertOk()->assertJsonPath('ok', true);
 
+        $this->assertDatabaseHas('detailing_cabinet_cars', ['car_id' => $car->id, 'detailing_id' => $studio->id]);
         $this->assertDatabaseHas('cars', [
             'id' => $car->id,
             'owner_id' => null,
-            'detailing_id' => $studio->id,
         ]);
 
         Sanctum::actingAs($studio);

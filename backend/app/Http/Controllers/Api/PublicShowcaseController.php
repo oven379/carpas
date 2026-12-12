@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Support\OwnerGarageCar;
+use App\Http\Support\DetailingCarAccess;
 use App\Http\Support\CarMileageSync;
 
 use App\Http\Controllers\Controller;
@@ -87,10 +89,9 @@ class PublicShowcaseController extends Controller
 
         $cars = Car::query()
             ->whereHas(
-                'detailing',
+                'detailingsWithCabinetLink',
                 fn ($q) => $q->whereNotNull('verification_approved_at'),
             )
-            ->with('detailing')
             ->orderByDesc('updated_at')
             ->limit(400)
             ->get();
@@ -106,6 +107,7 @@ class PublicShowcaseController extends Controller
             if (! $photo) {
                 continue;
             }
+            $service = OwnerGarageCar::primaryService($car);
             $out[] = [
                 'id' => (string) $car->id,
                 'make' => $car->make ?? '',
@@ -113,9 +115,9 @@ class PublicShowcaseController extends Controller
                 'year' => $car->year,
                 'mileageKm' => CarMileageSync::effectiveMileage($car),
                 'photo' => $photo,
-                'detailingId' => (string) ($car->detailing_id ?? ''),
-                'detailingName' => $car->detailing?->name ?? '',
-                'detailingLogo' => MediaStorage::publicUrl($car->detailing?->logo ?? null),
+                'detailingId' => (string) ($service?->id ?? ''),
+                'detailingName' => $service?->name ?? '',
+                'detailingLogo' => MediaStorage::publicUrl($service?->logo ?? null),
             ];
         }
 
@@ -157,7 +159,7 @@ class PublicShowcaseController extends Controller
             abort(404);
         }
 
-        $cars = Car::query()->where('detailing_id', $d->id)->get();
+        $cars = DetailingCarAccess::cabinetCarsQuery($d)->get();
         $best = [];
         foreach ($cars as $car) {
             /** Последний по дате сервисный визит, у которого есть фото в car_docs (не только «последний визит» без вложений). */

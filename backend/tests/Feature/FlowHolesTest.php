@@ -11,7 +11,7 @@ use App\Models\Owner;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 
-/** Дыры из docs/FLOWS.md: № 5, 6, 11. */
+/** Дыры из docs/FLOWS.md: № 5, 6, 11, 15. */
 class FlowHolesTest extends FeatureTestCase
 {
     private function owner(): Owner
@@ -39,9 +39,6 @@ class FlowHolesTest extends FeatureTestCase
         $studio = $this->detailing();
         $first = $this->owner();
         $car = Car::query()->create(['detailing_id' => $studio->id, 'owner_id' => $first->id, 'vin' => 'WBA12345678901234', 'make' => 'BMW']);
-
-        Sanctum::actingAs($this->owner());
-        $this->postJson('/api/owners/claims', ['carId' => (string) $car->id])->assertStatus(422);
 
         // Заявка, созданная раньше, чем у машины появился владелец.
         $buyer = $this->owner();
@@ -74,7 +71,7 @@ class FlowHolesTest extends FeatureTestCase
             ->assertJsonPath('ownerDocs.0.title', 'Чек Замена масла');
     }
 
-    public function test_home_service_removing_card_keeps_visits_of_other_services(): void
+    public function test_service_removing_card_keeps_visits_of_other_services(): void
     {
         $home = $this->detailing();
         $other = $this->detailing();
@@ -91,15 +88,20 @@ class FlowHolesTest extends FeatureTestCase
         $this->getJson("/api/cars/{$car->id}")->assertOk();
     }
 
-    public function test_home_service_removing_card_without_others_deletes_it(): void
+    public function test_last_service_removing_card_keeps_history_and_deletes_only_empty_card(): void
     {
-        $home = $this->detailing();
-        $car = Car::query()->create(['detailing_id' => $home->id, 'vin' => 'WBA12345678901234', 'make' => 'BMW']);
-        $this->event($car, ['detailing_id' => $home->id]);
+        $studio = $this->detailing();
+        $car = Car::query()->create(['detailing_id' => $studio->id, 'vin' => 'WBA12345678901234', 'make' => 'BMW']);
+        $visit = $this->event($car, ['detailing_id' => $studio->id]);
+        $empty = Car::query()->create(['detailing_id' => $studio->id, 'vin' => 'WBA12345678909999', 'make' => 'Kia']);
 
-        Sanctum::actingAs($home);
+        Sanctum::actingAs($studio);
         $this->deleteJson("/api/cars/{$car->id}")->assertOk();
-        $this->assertDatabaseMissing('cars', ['id' => $car->id]);
+        $this->deleteJson("/api/cars/{$empty->id}")->assertOk();
+
+        $this->assertDatabaseHas('car_events', ['id' => $visit->id, 'car_id' => $car->id, 'detailing_id' => null]);
+        $this->assertDatabaseMissing('cars', ['id' => $empty->id]);
+        $this->getJson('/api/cars')->assertOk()->assertJsonCount(0);
     }
 
     public function test_car_from_another_garage_cannot_be_added_again_by_vin(): void

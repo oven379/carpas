@@ -110,7 +110,7 @@ class ServiceClientPreservedTest extends FeatureTestCase
         $this->postJson('/api/owners/cars/attach-existing', ['carId' => $car->id])->assertOk();
         $this->deleteJson('/api/owners/cars/'.$car->id)->assertOk();
 
-        $this->assertDatabaseHas('cars', ['id' => $car->id, 'detailing_id' => $home->id]);
+        $this->assertDatabaseHas('detailing_cabinet_cars', ['car_id' => $car->id, 'detailing_id' => $home->id]);
         Sanctum::actingAs($other);
         $this->getJson('/api/detailings/crm/clients')
             ->assertOk()

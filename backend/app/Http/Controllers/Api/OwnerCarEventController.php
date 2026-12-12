@@ -110,7 +110,7 @@ class OwnerCarEventController extends Controller
         }
 
         $evt = CarEvent::query()->create([
-            'detailing_id' => $car->detailing_id,
+            'detailing_id' => null,
             'car_id' => $car->id,
             'owner_id' => $owner->id,
             'source' => 'owner',

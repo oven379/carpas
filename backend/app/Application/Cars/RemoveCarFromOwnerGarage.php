@@ -3,9 +3,8 @@
 namespace App\Application\Cars;
 
 use App\Application\Crm\ServiceClients;
-use App\Http\Support\CarGarageMerge;
 use App\Http\Support\MediaStorage;
-use App\Http\Support\PendingOwnerPool;
+use App\Http\Support\OwnerGarageCar;
 use App\Models\Car;
 use App\Models\CarClaim;
 use App\Models\CarDoc;
@@ -40,7 +39,6 @@ final class RemoveCarFromOwnerGarage
             $files = self::deletePrivateData($owner, $locked);
             ServiceClients::releaseOwner($locked, (int) $owner->id);
             $locked->owner_id = null;
-            $locked->detailing_id ??= CarGarageMerge::formerHomeId($locked);
             $locked->owner_phone = '';
             $locked->pending_owner_email = null;
             $locked->save();
@@ -55,12 +53,7 @@ final class RemoveCarFromOwnerGarage
 
     private static function isUsedByService(Car $car): bool
     {
-        $hasHomeService = $car->detailing_id !== null
-            && ! PendingOwnerPool::isPoolDetailingId((int) $car->detailing_id);
-
-        return $hasHomeService
-            || $car->detailingsWithCabinetLink()->exists()
-            || $car->events()->where('source', 'service')->exists();
+        return OwnerGarageCar::hasServices($car) || $car->events()->where('source', 'service')->exists();
     }
 
     /** @return array<int, string> файлы, которые нужно удалить после фиксации транзакции */

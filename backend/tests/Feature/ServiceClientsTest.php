@@ -97,10 +97,10 @@ class ServiceClientsTest extends FeatureTestCase
         $this->assertSame(10, $row['client']['discountPercent']);
         $this->assertTrue($row['client']['isRegisteredOwner']);
         $this->assertFalse($row['isFormerCar']);
-        // Визитов не было: карточка владельца закрыта, но клиент и его авто видны.
-        $this->assertFalse($row['carAccessible']);
+        // Визитов не было, но сервис сам завёл машину — она остаётся у него и в гараже владельца.
+        $this->assertTrue($row['carAccessible']);
         $this->assertSame('BMW', $row['car']['make']);
-        $this->getJson("/api/cars/{$carId}")->assertNotFound();
+        $this->getJson("/api/cars/{$carId}")->assertOk();
     }
 
     public function test_other_owner_does_not_replace_client_and_his_contacts_stay_hidden(): void

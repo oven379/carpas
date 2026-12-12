@@ -89,8 +89,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $car1 = Car::query()->updateOrCreate(
-            ['detailing_id' => $studio->id, 'vin' => 'XTA210900R1234567'],
+            ['vin' => 'XTA210900R1234567'],
             [
+                'detailing_id' => $studio->id,
                 'owner_id' => $owner->id,
                 'plate' => 'A001AA',
                 'plate_region' => '77',
@@ -109,8 +110,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $car2 = Car::query()->updateOrCreate(
-            ['detailing_id' => $studio->id, 'vin' => 'WBA5A31050G123456'],
+            ['vin' => 'WBA5A31050G123456'],
             [
+                'detailing_id' => $studio->id,
                 'owner_id' => $owner->id,
                 'plate' => 'B777BB',
                 'plate_region' => '199',
@@ -126,8 +128,9 @@ class DatabaseSeeder extends Seeder
         );
 
         $carUnclaimed = Car::query()->updateOrCreate(
-            ['detailing_id' => $studio->id, 'vin' => 'XW8ZZZ61ZJG123456'],
+            ['vin' => 'XW8ZZZ61ZJG123456'],
             [
+                'detailing_id' => $studio->id,
                 'owner_id' => null,
                 'plate' => 'C999CC',
                 'plate_region' => '78',
@@ -143,8 +146,9 @@ class DatabaseSeeder extends Seeder
         );
 
         Car::query()->updateOrCreate(
-            ['detailing_id' => $legacyDetailing->id, 'vin' => 'LEGACYSEEDVIN00001'],
+            ['vin' => 'LEGACYSEEDVIN00001'],
             [
+                'detailing_id' => $legacyDetailing->id,
                 'owner_id' => null,
                 'plate' => 'T001TT',
                 'plate_region' => '99',

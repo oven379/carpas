@@ -110,5 +110,7 @@ php artisan migrate --force                  # остальные миграци
 
 До последней команды в CRM у всех авто будет «Контакт не указан», поэтому не откладывайте её.
 Повторить перенос безопасно: `php artisan crm:backfill-clients`.
+Последним `migrate` выполнит и `2026_12_12_110000_drop_home_service_of_cars`: домашний сервис переходит в кабинет сервиса.
+Он обязан идти после переноса клиентов — порядок дат миграций это обеспечивает.
 
 Android APK: backend/storage/app/carpas-release.apk, выдача /api/download/android.
