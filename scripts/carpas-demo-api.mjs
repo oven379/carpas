@@ -89,7 +89,6 @@ const ownerRoutes = new Map([
   [`${carPath}/events`, visits],
   [`${carPath}/docs`, docs],
   [`${carPath}/shares`, []],
-  [`${carPath}/share-eligibility`, { eligible: false, visits: 2, requiredVisits: 6, requiredMonths: 3 }],
   ['/api/notifications', { items: [], unread_count: 0 }],
   ['/api/notifications/unread-count', { unread_count: 0 }],
   ['/api/support/inbox', []],

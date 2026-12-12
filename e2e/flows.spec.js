@@ -1,6 +1,6 @@
 import { addVisit, api, expect, randomVin, test } from './helpers.js'
 
-/** Пробег и публичная ссылка: docs/FLOWS.md, № 6, 9, 10. */
+/** Пробег и публичная ссылка: docs/FLOWS.md, № 6, 9, 10; ссылка доступна сразу. */
 
 test('владелец вносит старую запись с меньшим пробегом, а пробег, который падает со временем, не проходит', async ({ openAs, accounts }) => {
   const owner = await openAs('client')
@@ -26,4 +26,17 @@ test('ошибку в пробеге карточки владелец испр�
   await expect(api(accounts.client, 'PATCH', `owners/cars/${car.id}`, { mileageKm: 50000 })).rejects.toThrow(/422/)
   const fixed = await api(accounts.client, 'PATCH', `owners/cars/${car.id}`, { mileageKm: 51000 })
   expect(fixed.mileageKm).toBe(51000)
+})
+
+test('владелец делится историей сразу, без условий по числу записей', async ({ openAs, accounts }) => {
+  const owner = await openAs('client')
+  const car = await api(accounts.client, 'POST', 'owners/cars', { vin: randomVin(), make: 'Lada', model: 'Vesta', year: 2020, mileageKm: 1000, legalConsentAccepted: true })
+  owner.on('dialog', (dialog) => void dialog.dismiss())
+  await owner.goto(`/car/${car.id}`)
+  await owner.getByRole('button', { name: 'Поделиться историей автомобиля' }).click()
+  const dialog = owner.getByRole('dialog', { name: 'Поделиться историей' })
+  await dialog.getByRole('button', { name: 'Создать и скопировать ссылку' }).click()
+  await expect(dialog.getByText('/share/')).toBeVisible()
+  const shares = await api(accounts.client, 'GET', `owners/cars/${car.id}/shares`)
+  expect(shares).toHaveLength(1)
 })

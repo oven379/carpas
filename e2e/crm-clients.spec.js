@@ -92,7 +92,7 @@ test('сервис, который завёл машину, не теряет е
   await service.goto('/detailing/clients')
   await expect(clientRow(service, accounts.client.name)).toContainText('BMW X5')
   await clientRow(service, accounts.client.name).getByRole('link', { name: /^Новый визит/ }).click()
-  await expect(service).toHaveURL(new RegExp(`/car/${serviceCar.id}/history\?.*\bnew=1\b`))
+  await expect(service).toHaveURL(new RegExp(String.raw`/car/${serviceCar.id}/history\?.*\bnew=1\b`))
 })
 
 test('заметка и скидка остаются после того, как клиент завёл аккаунт', async ({ openAs, accounts, serviceCar }) => {

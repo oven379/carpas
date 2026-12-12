@@ -5,26 +5,25 @@ import { useAsyncActionLock } from './useAsyncActionLock.js'
 import { showToast } from './toast.jsx'
 import { AppDialog } from './AppDialog.jsx'
 import { absoluteUrl } from '../lib/siteOrigin.js'
-import { shareEligibilityHint } from '../lib/shareEligibility.js'
 
 /**
  * Кнопка «Поделиться» в шапке карточки владельца: публичная ссылка /share/:token на историю.
- * Доступность определяет бэкенд (6 своих визитов или 3 месяца ведения истории).
+ * Ссылку можно создать сразу, условий по числу записей нет.
  */
 export function OwnerShareButton({ carId }) {
   const r = useRepo()
   const lock = useAsyncActionLock()
   const dialog = useRef(null)
-  const [state, setState] = useState({ loading: false, error: false, eligibility: null, share: null })
+  const [state, setState] = useState({ loading: false, error: false, share: null })
 
   const load = useCallback(async () => {
     setState((s) => ({ ...s, loading: true, error: false }))
     try {
-      const [eligibility, shares] = await Promise.all([r.getShareEligibility(carId), r.listShares(carId)])
+      const shares = await r.listShares(carId)
       const share = Array.isArray(shares) ? shares.find((s) => !s.revokedAt) || null : null
-      setState({ loading: false, error: false, eligibility, share })
+      setState({ loading: false, error: false, share })
     } catch {
-      setState({ loading: false, error: true, eligibility: null, share: null })
+      setState({ loading: false, error: true, share: null })
     }
   }, [r, carId])
 
@@ -33,7 +32,7 @@ export function OwnerShareButton({ carId }) {
     void load()
   }
 
-  const { loading, error, eligibility, share } = state
+  const { loading, error, share } = state
   const url = share ? absoluteUrl(`/share/${share.token}`) : ''
 
   async function copy(text) {
@@ -77,12 +76,12 @@ export function OwnerShareButton({ carId }) {
         <Share size={20} aria-hidden="true" />
       </button>
       <AppDialog ref={dialog} title="Поделиться историей">
-        {loading ? <p className="muted small" role="status">Проверяем доступность ссылки…</p> : error ? (
+        {loading ? <p className="muted small" role="status">Загружаем…</p> : error ? (
           <div className="row gap wrap" role="status">
             <span className="muted small">Не получилось загрузить данные.</span>
             <button type="button" className="link" onClick={load}>Попробовать снова</button>
           </div>
-        ) : eligibility?.eligible ? (
+        ) : (
           <>
             <p className="muted small">
               Ссылка откроет историю автомобиля любому, у кого она есть, например покупателю: даты, пробег, работы и фото.
@@ -96,9 +95,7 @@ export function OwnerShareButton({ carId }) {
               </button>
             </div>
           </>
-        ) : eligibility ? (
-          <p className="muted small">{shareEligibilityHint(eligibility)}</p>
-        ) : null}
+        )}
       </AppDialog>
     </>
   )
