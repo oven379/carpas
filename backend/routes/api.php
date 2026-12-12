@@ -144,7 +144,6 @@ Route::middleware(['auth:sanctum', 'ensure.owner'])->group(function () {
 
     Route::post('/owners/service-booking-requests', [ServiceBookingRequestController::class, 'storeOwner']);
 
-    Route::post('/owners/claims', [CarClaimController::class, 'store']);
     Route::get('/owners/claims', [CarClaimController::class, 'mine']);
     Route::patch('/owners/claims/{id}', [CarClaimController::class, 'reviewByOwner']);
 });

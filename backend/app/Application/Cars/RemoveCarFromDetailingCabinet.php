@@ -3,6 +3,7 @@
 namespace App\Application\Cars;
 
 use App\Application\Crm\ServiceClients;
+use App\Http\Support\DetailingCarAccess;
 use App\Models\Car;
 use App\Models\CarDoc;
 use App\Models\CarEvent;
@@ -11,9 +12,9 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Снимает привязку и сохраняет снимок партнёра в визитах, если у карточки есть владелец или другой кабинет.
- * Удаляет строку и медиа (boot модели Car), если карточка осталась только в текущем кабинете
- * и в ней нет визитов и документов других сервисов.
+ * Сервис убирает карточку из своего кабинета: связь снимается, его визиты остаются в истории авто
+ * со снимком названия и логотипа. Карточку удаляем целиком (с медиа), только если она пустая и никому не нужна:
+ * нет владельца, других кабинетов, визитов и документов. История авто остаётся в сервисе истории.
  */
 final class RemoveCarFromDetailingCabinet
 {
@@ -21,42 +22,30 @@ final class RemoveCarFromDetailingCabinet
     {
         DB::transaction(function () use ($detailing, $carId) {
             $car = Car::query()->lockForUpdate()->findOrFail($carId);
-            $isHome = (int) $car->detailing_id === (int) $detailing->id;
+            $hadHistory = DetailingCarAccess::detailingHasServiceHistoryForCar($detailing, $car);
             $removedLink = $car->detailingsWithCabinetLink()->detach($detailing->id);
-            if (! $isHome && $removedLink === 0) {
+            if ($removedLink === 0 && ! $hadHistory) {
                 throw (new ModelNotFoundException)->setModel(Car::class, [$carId]);
             }
 
             ServiceClients::releaseService($detailing, $car);
 
-            if ($isHome && $car->owner_id === null && ! $car->detailingsWithCabinetLink()->exists() && ! $this->hasOthersHistory($detailing, $car)) {
+            if ($car->owner_id === null && $car->detailing_id === null
+                && ! $car->detailingsWithCabinetLink()->exists() && ! $this->hasHistory($car)) {
                 $car->delete();
 
                 return;
             }
 
             $this->detachServiceHistory($detailing, $car);
-            if ($isHome) {
-                $car->detailing_id = null;
-                $car->save();
-            }
         });
     }
 
-    /** Визиты и документы других сервисов (или без сервиса) — с ними карточку удалять нельзя. */
-    private function hasOthersHistory(Detailing $detailing, Car $car): bool
+    /** Подтверждённые визиты или документы — с ними карточку не удаляем. */
+    private function hasHistory(Car $car): bool
     {
-        foreach ([CarEvent::class, CarDoc::class] as $model) {
-            $others = $model::query()
-                ->where('car_id', $car->id)
-                ->where(fn ($q) => $q->whereNull('detailing_id')->orWhere('detailing_id', '!=', $detailing->id))
-                ->exists();
-            if ($others) {
-                return true;
-            }
-        }
-
-        return false;
+        return CarEvent::query()->where('car_id', $car->id)->where('is_draft', false)->exists()
+            || CarDoc::query()->where('car_id', $car->id)->exists();
     }
 
     private function detachServiceHistory(Detailing $detailing, Car $car): void

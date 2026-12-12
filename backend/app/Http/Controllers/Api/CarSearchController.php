@@ -34,11 +34,11 @@ class CarSearchController extends Controller
         return $d;
     }
 
-    /** Карточки с привязкой к кабинету партнёра (в т.ч. служебный пул ожидания владельца). */
+    /** Карточки, с которыми работал хотя бы один сервис, и зарезервированные за пулом ожидания владельца. */
     private static function studioLinkedCarsQuery()
     {
         return Car::query()
-            ->whereNotNull('detailing_id')
+            ->where(fn ($q) => $q->withServices()->orWhereNotNull('detailing_id'))
             ->with(['detailing', 'owner']);
     }
 
@@ -55,7 +55,7 @@ class CarSearchController extends Controller
 
         return $cars->map(function (Car $c) use ($detailing, $cabinetIds) {
             $row = ApiResources::carSearchResult($c);
-            $row['detailingName'] = $c->detailing?->name ?? '';
+            $row['detailingName'] = OwnerGarageCar::primaryService($c)?->name ?? '';
             $row['vinHitFromOwnerGarage'] = OwnerGarageCar::isGarageOnly($c);
             if ($detailing !== null) {
                 $inCabinet = $cabinetIds->has($c->id);
@@ -119,7 +119,7 @@ class CarSearchController extends Controller
         $pushMatches($narrowAndLoad(self::studioLinkedCarsQuery()));
         if ($includePersonalGarageCars) {
             $pushMatches($narrowAndLoad(
-                Car::query()->whereNotNull('owner_id')->whereNull('detailing_id'),
+                Car::query()->personalOnly(),
             ));
         }
 
@@ -152,7 +152,7 @@ class CarSearchController extends Controller
             $vin = mb_strtolower($vinNorm, 'UTF-8');
             $cars = Car::query()
                 ->whereRaw('lower(trim(vin)) = ?', [$vin])
-                ->whereNotNull('detailing_id')
+                ->where(fn ($q) => $q->withServices()->orWhereNotNull('detailing_id'))
                 ->with(['detailing', 'owner'])
                 ->orderByDesc('updated_at')
                 ->limit(50)
@@ -235,8 +235,7 @@ class CarSearchController extends Controller
             );
             $found = $found->merge(
                 Car::query()
-                    ->whereNotNull('owner_id')
-                    ->whereNull('detailing_id')
+                    ->personalOnly()
                     ->whereRaw('lower(trim(plate)) = ?', [$pb])
                     ->whereRaw('lower(trim(plate_region)) = ?', [$pr])
                     ->with(['detailing', 'owner'])
@@ -259,7 +258,7 @@ class CarSearchController extends Controller
 
         $cars = Car::query()
             ->whereRaw('lower(trim(vin)) = ?', [$vin])
-            ->whereNotNull('detailing_id')
+            ->where(fn ($q) => $q->withServices()->orWhereNotNull('detailing_id'))
             ->with(['detailing', 'owner'])
             ->orderByDesc('updated_at')
             ->limit(50)
@@ -268,7 +267,7 @@ class CarSearchController extends Controller
         return response()->json(
             $cars->map(function (Car $c) {
                 $row = ApiResources::carSearchResult($c);
-                $row['detailingName'] = $c->detailing?->name ?? '';
+                $row['detailingName'] = OwnerGarageCar::primaryService($c)?->name ?? '';
 
                 return $row;
             })->values(),
@@ -286,7 +285,7 @@ class CarSearchController extends Controller
         $cars = Car::query()
             ->whereRaw('lower(trim(plate)) = ?', [$plate])
             ->whereRaw('lower(trim(plate_region)) = ?', [$region])
-            ->whereNotNull('detailing_id')
+            ->where(fn ($q) => $q->withServices()->orWhereNotNull('detailing_id'))
             ->with(['detailing', 'owner'])
             ->orderByDesc('updated_at')
             ->limit(50)
@@ -295,7 +294,7 @@ class CarSearchController extends Controller
         return response()->json(
             $cars->map(function (Car $c) {
                 $row = ApiResources::carSearchResult($c);
-                $row['detailingName'] = $c->detailing?->name ?? '';
+                $row['detailingName'] = OwnerGarageCar::primaryService($c)?->name ?? '';
 
                 return $row;
             })->values(),

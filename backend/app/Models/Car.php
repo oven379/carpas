@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Http\Support\MediaStorage;
+use App\Http\Support\PendingOwnerPool;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -62,6 +64,22 @@ class Car extends Model
         return $this->belongsToMany(Detailing::class, 'detailing_cabinet_cars');
     }
 
+    /** Машина, с которой работал хотя бы один сервис: в кабинете или с визитами. */
+    public function scopeWithServices(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->whereHas('detailingsWithCabinetLink')
+            ->orWhereHas('events', fn (Builder $e) => $e->where('source', 'service')->whereNotNull('detailing_id')));
+    }
+
+    /** Машина только в гараже владельца: ни один сервис с ней не работал. */
+    public function scopePersonalOnly(Builder $query): Builder
+    {
+        return $query->whereNotNull('owner_id')
+            ->whereDoesntHave('detailingsWithCabinetLink')
+            ->whereDoesntHave('events', fn (Builder $e) => $e->where('source', 'service')->whereNotNull('detailing_id'));
+    }
+
     public function events(): HasMany
     {
         return $this->hasMany(CarEvent::class, 'car_id');
@@ -77,6 +95,19 @@ class Car extends Model
         // Пробег при создании карточки — ручной ввод.
         static::creating(function (Car $car) {
             $car->manual_mileage_km ??= (int) $car->mileage_km;
+        });
+        // cars.detailing_id больше не «домашний сервис»: все сервисы равны. Указанный в поле сервис
+        // получает карточку в кабинет (was_home — «завёл карточку», нужен только переносу клиентов CRM).
+        // В поле остаётся только служебный пул ожидания владельца.
+        static::saved(function (Car $car) {
+            $detailingId = (int) $car->detailing_id;
+            if ($detailingId === 0 || Detailing::query()->whereKey($detailingId)->value('email') === PendingOwnerPool::DETAILING_EMAIL) {
+                return;
+            }
+            $car->detailingsWithCabinetLink()->syncWithoutDetaching([$detailingId => ['was_home' => true]]);
+            // Прямым запросом: внутри saved сравнение с original ещё не обновлено и save() может ничего не записать.
+            static::query()->whereKey($car->id)->update(['detailing_id' => null]);
+            $car->detailing_id = null;
         });
         static::deleting(function (Car $car) {
             MediaStorage::deleteCarMediaDirectory((int) $car->id);

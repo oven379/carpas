@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ApiResources;
+use App\Http\Support\DetailingCarAccess;
 use App\Http\Support\CarGarageMerge;
 use App\Models\Car;
 use App\Models\CarClaim;
@@ -13,53 +14,10 @@ use App\Models\Owner;
 use App\Services\InternalNotificationService;
 use Illuminate\Http\Request;
 use App\Services\TelegramNotifier;
-use Illuminate\Validation\ValidationException;
 
 class CarClaimController extends Controller
 {
     public function __construct(private readonly InternalNotificationService $notifications) {}
-
-    public function store(Request $request)
-    {
-        /** @var Owner $owner */
-        $owner = $request->user();
-
-        $data = $request->validate([
-            'carId' => ['required', 'string'],
-            'evidence' => ['nullable', 'array'],
-        ]);
-
-        $car = Car::query()->findOrFail((int) $data['carId']);
-        if (! $car->detailing_id) {
-            abort(422, 'invalid_car');
-        }
-        // Машину с владельцем можно получить только от него самого, не через сервис.
-        if ($car->owner_id !== null) {
-            abort(422, 'car_has_owner');
-        }
-
-        $pending = CarClaim::query()
-            ->where('car_id', $car->id)
-            ->where('owner_id', $owner->id)
-            ->where('direction', 'owner_to_detailing')
-            ->where('status', 'pending')
-            ->exists();
-        if ($pending) {
-            throw ValidationException::withMessages(['carId' => 'already_pending']);
-        }
-
-        $claim = CarClaim::query()->create([
-            'car_id' => $car->id,
-            'owner_id' => $owner->id,
-            'detailing_id' => $car->detailing_id,
-            'status' => 'pending',
-            'direction' => 'owner_to_detailing',
-            'evidence' => $data['evidence'] ?? [],
-        ]);
-        $claim->load('owner');
-
-        return response()->json(ApiResources::claim($claim));
-    }
 
     public function storeDetailing(Request $request)
     {
@@ -75,7 +33,7 @@ class CarClaimController extends Controller
         if (! $car->owner_id || ! $car->owner) {
             abort(422, 'owner_required');
         }
-        if ((int) ($car->detailing_id ?? 0) === (int) $detailing->id) {
+        if (DetailingCarAccess::detailingHasCar($detailing, $car)) {
             abort(422, 'already_linked');
         }
 
@@ -141,6 +99,7 @@ class CarClaimController extends Controller
             $car = Car::query()->findOrFail($claim->car_id);
             $car->owner_id = $claim->owner_id;
             $car->save();
+            $car->detailingsWithCabinetLink()->syncWithoutDetaching([$d->id]);
             $owner = Owner::query()->find($claim->owner_id);
             if ($owner) {
                 CarGarageMerge::mergeOwnerPersonalDuplicatesIntoCar($car, $owner);
@@ -188,8 +147,7 @@ class CarClaimController extends Controller
             if ((int) ($car->owner_id ?? 0) !== (int) $owner->id) {
                 abort(422, 'owner_mismatch');
             }
-            $car->detailing_id = $claim->detailing_id;
-            $car->save();
+            $car->detailingsWithCabinetLink()->syncWithoutDetaching([(int) $claim->detailing_id]);
             ServiceClients::connectOwner((int) $claim->detailing_id, $car, $owner);
         }
 
