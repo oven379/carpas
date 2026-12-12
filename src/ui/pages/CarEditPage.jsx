@@ -52,7 +52,7 @@ import { formatHttpErrorMessage } from '../../api/http.js'
 import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
 import { useAsyncActionLock } from '../useAsyncActionLock.js'
 import { getPathAfterCarRemovedFromScope } from '../navAfterCarRemoved.js'
-import { resolveEffectiveMileageKm, resolveMinMileageKmForVisitForm } from '../../lib/carMileage.js'
+import { resolveEffectiveMileageKm, resolveMaxVisitMileageKm, resolveMinMileageKmForVisitForm } from '../../lib/carMileage.js'
 
 /** Контакты клиента из ссылки «Добавить авто» в CRM. */
 function clientContactsFromQuery(sp) {
@@ -165,8 +165,13 @@ export default function CarEditPage({ mode }) {
   }, [mode, id, who])
 
 
+  // Владелец может опустить пробег до самого большого в визитах (исправить ошибку), сервис — только поднять.
   const minMileageKm =
-    mode === 'edit' && car ? resolveMinMileageKmForVisitForm(car, carEditEvents, null) : 0
+    mode === 'edit' && car
+      ? who === 'owner'
+        ? resolveMaxVisitMileageKm(carEditEvents)
+        : resolveMinMileageKmForVisitForm(car, carEditEvents, null)
+      : 0
   const makes = useMemo(() => {
     const labels = (Array.isArray(carBrands) ? carBrands : [])
       .map((x) => String(x?.label || '').trim())
@@ -1012,7 +1017,7 @@ export default function CarEditPage({ mode }) {
                   if (mode === 'edit') {
                     const nextMileage = Number(String(draft.mileageKm || '0')) || 0
                     if (nextMileage < minMileageKm) {
-                      toast(`Пробег не может быть меньше ${fmtInt(minMileageKm)} км — по карточке и истории визитов.`, 'warn')
+                      toast(`Пробег не может быть меньше ${fmtInt(minMileageKm)} км — по истории визитов.`, 'warn')
                       return
                     }
                   }

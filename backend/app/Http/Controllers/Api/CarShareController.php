@@ -72,6 +72,7 @@ class CarShareController extends Controller
         $ownerEvents = CarEvent::query()
             ->where('car_id', $car->id)
             ->where('source', 'owner')
+            ->where('is_draft', false)
             ->orderByDesc('at')
             ->get();
 
@@ -79,7 +80,7 @@ class CarShareController extends Controller
         $ownerDocs = CarDoc::query()
             ->where('car_id', $car->id)
             ->where('source', 'owner')
-            ->whereNotNull('event_id')
+            ->whereIn('event_id', $ownerEvents->modelKeys())
             ->orderByDesc('created_at')
             ->get();
 

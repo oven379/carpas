@@ -33,6 +33,10 @@ class CarClaimController extends Controller
         if (! $car->detailing_id) {
             abort(422, 'invalid_car');
         }
+        // Машину с владельцем можно получить только от него самого, не через сервис.
+        if ($car->owner_id !== null) {
+            abort(422, 'car_has_owner');
+        }
 
         $pending = CarClaim::query()
             ->where('car_id', $car->id)
@@ -122,6 +126,11 @@ class CarClaimController extends Controller
 
         if (!in_array($claim->status, ['pending'], true)) {
             abort(422, 'already_reviewed');
+        }
+        // Пока заявка ждала, у машины появился владелец — забрать её у него сервис не может.
+        $claimedCar = Car::query()->findOrFail($claim->car_id);
+        if ($data['status'] === 'approved' && $claimedCar->owner_id !== null && (int) $claimedCar->owner_id !== (int) $claim->owner_id) {
+            abort(422, 'car_has_owner');
         }
 
         $claim->status = $data['status'];

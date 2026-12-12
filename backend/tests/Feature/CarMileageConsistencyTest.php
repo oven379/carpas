@@ -20,11 +20,19 @@ class CarMileageConsistencyTest extends FeatureTestCase
         $this->assertSame(15000, CarMileageSync::effectiveMileage($car));
     }
 
-    public function test_removing_a_visit_does_not_roll_back_current_odometer(): void
+    public function test_mileage_is_recalculated_from_manual_value_and_visits(): void
     {
         $car = Car::query()->create(['mileage_km' => 15000]);
         CarEvent::query()->create(['car_id' => $car->id, 'source' => 'owner', 'mileage_km' => 10000, 'is_draft' => false]);
-        CarMileageSync::refreshCarMileageAfterEventDeleted($car);
+        CarMileageSync::recalculate($car);
+        $this->assertSame(15000, $car->fresh()->mileage_km);
+
+        // Ошибочный визит поднял пробег, после удаления пробег вернулся.
+        $typo = CarEvent::query()->create(['car_id' => $car->id, 'source' => 'owner', 'mileage_km' => 1500000, 'is_draft' => false]);
+        CarMileageSync::recalculate($car);
+        $this->assertSame(1500000, $car->fresh()->mileage_km);
+        $typo->delete();
+        CarMileageSync::recalculate($car);
         $this->assertSame(15000, $car->fresh()->mileage_km);
     }
 }

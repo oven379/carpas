@@ -17,7 +17,6 @@ import {
   displayRuPhone,
   fmtDate,
   fmtDateTime,
-  fmtInt,
   fmtKm,
   normDigits,
   PHOTO_UPLOAD_EMPTY_THUMB_HINT,
@@ -50,7 +49,7 @@ import { VisitFormServicesBlock } from '../VisitFormServicesBlock.jsx'
 import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
 import DefaultAvatar from '../DefaultAvatar.jsx'
 import { carDocDeletableByOwner } from '../../lib/carDocDisplay.js'
-import { resolveMinMileageKmForVisitForm } from '../../lib/carMileage.js'
+import { resolveMinMileageKmForVisitForm, resolveVisitMileageRange, visitMileageError, visitMileageHint } from '../../lib/carMileage.js'
 import { photoBgStyle } from '../../lib/photoBg.js'
 
 const VISIT_INTERNAL_NOTE_MAX_LEN = 1000
@@ -506,6 +505,7 @@ export default function HistoryPage() {
     note: '',
     internalNote: '',
     nextContactAt: '',
+    visitDate: '',
     services: [],
     maintenanceServices: [],
     type: 'visit',
@@ -525,10 +525,19 @@ export default function HistoryPage() {
     enabled: Boolean(id) && (mode === 'owner' || mode === 'detailing') && !showNew && !editingId,
     intervalMs: 30_000,
   })
-  const minMileageKmForVisitForm = useMemo(
-    () => (car ? resolveMinMileageKmForVisitForm(car, events, editingId) : 0),
-    [car, events, editingId],
+  /** Дата записи: у владельца — из поля «Дата», иначе дата редактируемого визита или сейчас. */
+  const visitAtForForm = useMemo(() => {
+    const original = editingId ? events.find((x) => x.id === editingId)?.at : null
+    if (mode === 'owner' && draft.visitDate && draft.visitDate !== dateInputFromIso(original)) {
+      return isoFromDateInput(draft.visitDate)
+    }
+    return original || new Date().toISOString()
+  }, [mode, draft.visitDate, editingId, events])
+  const mileageRange = useMemo(
+    () => resolveVisitMileageRange(events, visitAtForForm, editingId),
+    [events, visitAtForForm, editingId],
   )
+  const minMileageKmForVisitForm = mileageRange.min
   const [photoLb, setPhotoLb] = useState(null)
   const formRef = useRef(null)
   const formTopRef = useRef(null)
@@ -612,6 +621,7 @@ export default function HistoryPage() {
             : visitFormNoteFromEvent(ne),
         internalNote: mode === 'detailing' ? clampVisitInternalNoteInput(ne.internalNote || '') : '',
         nextContactAt: mode === 'detailing' ? dateInputFromIso(ne.nextContactAt) : '',
+        visitDate: mode === 'owner' ? dateInputFromIso(ne.at) : '',
         services:
           (mode === 'detailing' || mode === 'owner') && Array.isArray(ne.services) ? [...ne.services] : [],
         maintenanceServices:
@@ -664,6 +674,7 @@ export default function HistoryPage() {
                 : visitFormNoteFromEvent(ne),
             internalNote: mode === 'detailing' ? clampVisitInternalNoteInput(ne.internalNote || '') : '',
             nextContactAt: mode === 'detailing' ? dateInputFromIso(ne.nextContactAt) : '',
+        visitDate: mode === 'owner' ? dateInputFromIso(ne.at) : '',
             services:
               (mode === 'detailing' || mode === 'owner') && Array.isArray(ne.services) ? [...ne.services] : [],
             maintenanceServices:
@@ -803,9 +814,12 @@ export default function HistoryPage() {
             maintenanceServices: dedupeOfferedStrings(draft.maintenanceServices, OFFERED_SERVICE_MAX_LEN),
           }
         : { services: [], maintenanceServices: [] }
+    const originalAt = editingId ? events.find((x) => x.id === editingId)?.at : null
+    const dateChanged = mode === 'owner' && draft.visitDate && draft.visitDate !== dateInputFromIso(originalAt || new Date().toISOString())
     return {
       title: clampVisitTitle(draft.title),
       mileageKm: draft.mileageKm,
+      ...(dateChanged ? { at: isoFromDateInput(draft.visitDate) } : {}),
       note: String(draft.note || '').trim().slice(0, VISIT_NOTE_MAX_LEN) || null,
       ...visitServicesPayload,
       ...(mode === 'detailing'
@@ -852,6 +866,9 @@ export default function HistoryPage() {
     draft.warrantyText,
     draft.workItems,
     draft.partsItems,
+    draft.visitDate,
+    editingId,
+    events,
   ])
 
   const closeVisitFormInUrl = () => {
@@ -970,10 +987,9 @@ export default function HistoryPage() {
       let eventId = editingId
       if (!eventId) {
         const nextMileage = Number(String(draft.mileageKm || '0')) || 0
-        if (minMileageKmForVisitForm && nextMileage < minMileageKmForVisitForm) {
-          alert(
-            `Пробег визита должен быть больше текущего (${fmtInt(minMileageKmForVisitForm)} км). Укажите корректный пробег и попробуйте снова.`,
-          )
+        const mileageError = visitMileageError(nextMileage, mileageRange)
+        if (mileageError) {
+          alert(mileageError)
           return
         }
         const evt = await r.addEvent(scope, id, { type: 'visit', ...buildVisitPayload() })
@@ -1533,10 +1549,25 @@ export default function HistoryPage() {
                 />
               </Field>
             </div>
+            {mode === 'owner' ? (
+              <div className="field">
+                <Field label="Дата" insetLabel>
+                  <Input
+                    className="input"
+                    type="date"
+                    aria-label="Дата записи"
+                    value={draft.visitDate || dateInputFromIso(new Date().toISOString())}
+                    max={dateInputFromIso(new Date().toISOString())}
+                    disabled={formLocked}
+                    onChange={(e) => setDraft((d) => ({ ...d, visitDate: e.target.value }))}
+                  />
+                </Field>
+              </div>
+            ) : null}
             <div className="field serviceHint__fieldWrap">
               <Field
                 label="Пробег (км)" insetLabel
-                hint={minMileageKmForVisitForm ? `Минимум ${fmtInt(minMileageKmForVisitForm)} км` : undefined}
+                hint={visitMileageHint(mileageRange)}
               >
                 <Input
                   className="input"
@@ -1897,13 +1928,14 @@ export default function HistoryPage() {
                     return
                   }
                   const nextMileage = Number(String(draft.mileageKm || '0')) || 0
-                  if (minMileageKmForVisitForm && nextMileage < minMileageKmForVisitForm) {
-                    alert(`Пробег визита должен быть больше текущего (${fmtInt(minMileageKmForVisitForm)} км).`)
+                  const mileageError = visitMileageError(nextMileage, mileageRange)
+                  if (mileageError) {
+                    alert(mileageError)
                     return
                   }
                   if (mode === 'detailing' && editingEvent?.isDraft && isIncompleteDetailingDraft(draft, minMileageKmForVisitForm)) {
                     alert(
-                      'Чтобы сохранить визит в истории, укажите заголовок, услугу и пробег больше текущего по авто.',
+                      'Чтобы сохранить визит в истории, укажите заголовок, услугу и пробег не меньше текущего по авто.',
                     )
                     return
                   }
@@ -1989,8 +2021,9 @@ export default function HistoryPage() {
                       return
                     }
                     const nextMileage = Number(String(draft.mileageKm || '0')) || 0
-                    if (minMileageKmForVisitForm && nextMileage < minMileageKmForVisitForm) {
-                      alert(`Пробег визита должен быть больше текущего (${fmtInt(minMileageKmForVisitForm)} км).`)
+                    const mileageError = visitMileageError(nextMileage, mileageRange)
+                    if (mileageError) {
+                      alert(mileageError)
                       return
                     }
                     const payload = buildVisitPayload()

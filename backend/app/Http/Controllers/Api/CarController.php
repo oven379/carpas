@@ -350,14 +350,7 @@ class CarController extends Controller
             $car->year = VinPlateValidator::normalizeOptionalYear($data['year']);
         }
         if (array_key_exists('mileageKm', $data)) {
-            $next = (int) ($data['mileageKm'] ?? 0);
-            $floor = max((int) ($car->mileage_km ?? 0), CarMileageSync::maxMileageAmongFinalizedEvents((int) $car->id));
-            if ($next < $floor) {
-                throw ValidationException::withMessages([
-                    'mileageKm' => ['Не меньше '.$floor.' км — по сохранённым визитам в истории.'],
-                ]);
-            }
-            $car->mileage_km = $next;
+            CarMileageSync::setManual($car, (int) ($data['mileageKm'] ?? 0), $car->owner_id === null);
         }
         if (array_key_exists('priceRub', $data)) {
             $car->price_rub = (int) ($data['priceRub'] ?? 0);

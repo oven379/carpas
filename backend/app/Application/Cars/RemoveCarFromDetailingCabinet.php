@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Снимает привязку и сохраняет снимок партнёра в визитах, если у карточки есть владелец или другой кабинет.
- * Удаляет строку и медиа (boot модели Car), если карточка осталась только в текущем кабинете.
+ * Удаляет строку и медиа (boot модели Car), если карточка осталась только в текущем кабинете
+ * и в ней нет визитов и документов других сервисов.
  */
 final class RemoveCarFromDetailingCabinet
 {
@@ -28,7 +29,7 @@ final class RemoveCarFromDetailingCabinet
 
             ServiceClients::releaseService($detailing, $car);
 
-            if ($isHome && $car->owner_id === null && ! $car->detailingsWithCabinetLink()->exists()) {
+            if ($isHome && $car->owner_id === null && ! $car->detailingsWithCabinetLink()->exists() && ! $this->hasOthersHistory($detailing, $car)) {
                 $car->delete();
 
                 return;
@@ -40,6 +41,22 @@ final class RemoveCarFromDetailingCabinet
                 $car->save();
             }
         });
+    }
+
+    /** Визиты и документы других сервисов (или без сервиса) — с ними карточку удалять нельзя. */
+    private function hasOthersHistory(Detailing $detailing, Car $car): bool
+    {
+        foreach ([CarEvent::class, CarDoc::class] as $model) {
+            $others = $model::query()
+                ->where('car_id', $car->id)
+                ->where(fn ($q) => $q->whereNull('detailing_id')->orWhere('detailing_id', '!=', $detailing->id))
+                ->exists();
+            if ($others) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function detachServiceHistory(Detailing $detailing, Car $car): void

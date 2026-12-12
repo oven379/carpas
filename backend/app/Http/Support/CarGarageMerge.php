@@ -70,7 +70,7 @@ final class CarGarageMerge
                     ->update(['detailing_id' => $target->detailing_id]);
                 self::fillEmptyScalars($target, $dup);
                 self::keepServiceClient($target, $dup);
-                CarMileageSync::bumpCarMileageFromEvents($target->fresh());
+                CarMileageSync::recalculate($target->fresh());
                 Car::withoutEvents(static fn () => $dup->delete());
             });
             $target->refresh();
@@ -140,6 +140,7 @@ final class CarGarageMerge
             $into->hero = $from->hero;
         }
         $into->mileage_km = max((int) ($into->mileage_km ?? 0), (int) ($from->mileage_km ?? 0));
+        $into->manual_mileage_km = max((int) $into->manual_mileage_km, (int) $from->manual_mileage_km);
         if ($into->year === null && $from->year !== null) {
             $into->year = $from->year;
         }
@@ -193,7 +194,7 @@ final class CarGarageMerge
                 CarDoc::query()->where('car_id', $dup->id)->update(['car_id' => $target->id]);
                 self::fillEmptyScalars($target, $dup);
                 self::keepServiceClient($target, $dup);
-                CarMileageSync::bumpCarMileageFromEvents($target->fresh());
+                CarMileageSync::recalculate($target->fresh());
                 Car::withoutEvents(static fn () => $dup->delete());
             });
             $target->refresh();

@@ -1,0 +1,104 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Car;
+use App\Models\CarClaim;
+use App\Models\CarDoc;
+use App\Models\CarEvent;
+use App\Models\CarShare;
+use App\Models\Owner;
+use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\Sanctum;
+
+/** Дыры из docs/FLOWS.md: № 5, 6, 11. */
+class FlowHolesTest extends FeatureTestCase
+{
+    private function owner(): Owner
+    {
+        return Owner::query()->create([
+            'email' => 'o-'.uniqid('', true).'@example.test',
+            'password' => Hash::make('secret'),
+            'name' => 'Пётр',
+        ]);
+    }
+
+    private function event(Car $car, array $attributes = []): CarEvent
+    {
+        return CarEvent::query()->create(array_merge([
+            'car_id' => $car->id,
+            'is_draft' => false,
+            'at' => now(),
+            'title' => 'Визит',
+            'source' => 'service',
+        ], $attributes));
+    }
+
+    public function test_claim_cannot_take_car_from_its_owner(): void
+    {
+        $studio = $this->detailing();
+        $first = $this->owner();
+        $car = Car::query()->create(['detailing_id' => $studio->id, 'owner_id' => $first->id, 'vin' => 'WBA12345678901234', 'make' => 'BMW']);
+
+        Sanctum::actingAs($this->owner());
+        $this->postJson('/api/owners/claims', ['carId' => (string) $car->id])->assertStatus(422);
+
+        // Заявка, созданная раньше, чем у машины появился владелец.
+        $buyer = $this->owner();
+        $claim = CarClaim::query()->create([
+            'car_id' => $car->id, 'owner_id' => $buyer->id, 'detailing_id' => $studio->id,
+            'status' => 'pending', 'direction' => 'owner_to_detailing', 'evidence' => [],
+        ]);
+        Sanctum::actingAs($studio);
+        $this->patchJson("/api/claims/{$claim->id}", ['status' => 'approved'])->assertStatus(422);
+
+        $this->assertDatabaseHas('cars', ['id' => $car->id, 'owner_id' => $first->id]);
+        $this->assertDatabaseHas('car_claims', ['id' => $claim->id, 'status' => 'pending']);
+    }
+
+    public function test_public_link_hides_drafts(): void
+    {
+        $owner = $this->owner();
+        $car = Car::query()->create(['owner_id' => $owner->id, 'vin' => 'WBA12345678901234', 'make' => 'BMW']);
+        $done = $this->event($car, ['source' => 'owner', 'owner_id' => $owner->id, 'title' => 'Замена масла']);
+        $draft = $this->event($car, ['source' => 'owner', 'owner_id' => $owner->id, 'title' => 'Черновик', 'is_draft' => true]);
+        foreach ([$done, $draft] as $e) {
+            CarDoc::query()->create(['car_id' => $car->id, 'owner_id' => $owner->id, 'source' => 'owner', 'event_id' => $e->id, 'title' => 'Чек '.$e->title, 'kind' => 'photo', 'url' => 'x.jpg', 'created_at' => now()]);
+        }
+        CarShare::query()->create(['car_id' => $car->id, 'token' => 'tok', 'created_at' => now()]);
+
+        $this->getJson('/api/share/tok')->assertOk()
+            ->assertJsonCount(1, 'ownerEvents')
+            ->assertJsonPath('ownerEvents.0.title', 'Замена масла')
+            ->assertJsonCount(1, 'ownerDocs')
+            ->assertJsonPath('ownerDocs.0.title', 'Чек Замена масла');
+    }
+
+    public function test_home_service_removing_card_keeps_visits_of_other_services(): void
+    {
+        $home = $this->detailing();
+        $other = $this->detailing();
+        $car = Car::query()->create(['detailing_id' => $home->id, 'vin' => 'WBA12345678901234', 'make' => 'BMW']);
+        $this->event($car, ['detailing_id' => $home->id, 'title' => 'Мойка']);
+        $foreign = $this->event($car, ['detailing_id' => $other->id, 'title' => 'Керамика']);
+
+        Sanctum::actingAs($home);
+        $this->deleteJson("/api/cars/{$car->id}")->assertOk();
+
+        $this->assertDatabaseHas('cars', ['id' => $car->id, 'detailing_id' => null]);
+        $this->assertDatabaseHas('car_events', ['id' => $foreign->id, 'detailing_id' => $other->id]);
+        Sanctum::actingAs($other);
+        $this->getJson("/api/cars/{$car->id}")->assertOk();
+    }
+
+    public function test_home_service_removing_card_without_others_deletes_it(): void
+    {
+        $home = $this->detailing();
+        $car = Car::query()->create(['detailing_id' => $home->id, 'vin' => 'WBA12345678901234', 'make' => 'BMW']);
+        $this->event($car, ['detailing_id' => $home->id]);
+
+        Sanctum::actingAs($home);
+        $this->deleteJson("/api/cars/{$car->id}")->assertOk();
+        $this->assertDatabaseMissing('cars', ['id' => $car->id]);
+    }
+}
