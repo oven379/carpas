@@ -1210,12 +1210,7 @@ export default function HistoryPage() {
                       <span className="eventMeta__km">{fmtKm(e.mileageKm)}</span>
                     </div>
                   </div>
-                </div>
-                {mode === 'detailing' && e.isDraft ? (
-                  <div className="historyDraftCardBar row gap wrap" onClick={(ev) => ev.stopPropagation()}>
-                    <span className="pill" data-tone="accent">
-                      Черновик
-                    </span>
+                  {mode === 'detailing' && e.isDraft ? (
                     <button
                       type="button"
                       className="btn historyDraftEditBtn"
@@ -1227,6 +1222,13 @@ export default function HistoryPage() {
                     >
                       Править
                     </button>
+                  ) : null}
+                </div>
+                {mode === 'detailing' && e.isDraft ? (
+                  <div className="historyDraftCardBar row gap wrap" onClick={(ev) => ev.stopPropagation()}>
+                    <span className="pill" data-tone="accent">
+                      Черновик
+                    </span>
                   </div>
                 ) : null}
                 {(() => {
@@ -1848,97 +1850,9 @@ export default function HistoryPage() {
             ) : null}
           </div>
           <div className="formActions historyFormActions">
-            {!(formLocked && editingId) ? (
-            <Button
-              className="btn"
-              variant="primary"
-              disabled={formLocked || awaitingVisitDraft}
-              onClick={async () => {
-                try {
-                  if (editingId && !editAllowed) {
-                    alert(visitReadonlyFormNotice(mode, editingEvent) || 'Редактирование недоступно.')
-                    return
-                  }
-                  const nextMileage = Number(String(draft.mileageKm || '0')) || 0
-                  const mileageError = visitMileageError(nextMileage, mileageRange)
-                  if (mileageError) {
-                    alert(mileageError)
-                    return
-                  }
-                  if (mode === 'detailing' && editingEvent?.isDraft && isIncompleteDetailingDraft(draft, minMileageKmForVisitForm)) {
-                    alert(
-                      'Чтобы сохранить визит в истории, укажите заголовок, услугу и пробег не меньше текущего по авто.',
-                    )
-                    return
-                  }
-                  const payloadBase = buildVisitPayload()
-                  const payload =
-                    (mode === 'detailing' || mode === 'owner') && editingEvent?.isDraft
-                      ? { ...payloadBase, isDraft: false }
-                      : payloadBase
-
-                  const evt = editingId
-                    ? await r.updateEvent(id, editingId, payload)
-                    : await r.addEvent(scope, id, { type: 'visit', ...payload })
-
-                  if (!evt || !evt.id) {
-                    alert(editingId ? 'Не удалось сохранить (нет прав).' : 'Не удалось добавить событие.')
-                    return
-                  }
-
-                  if (typeof r.syncCarWashPhotosFromLatestEvent === 'function') {
-                    r.syncCarWashPhotosFromLatestEvent(id, scope)
-                  }
-
-                  setEvents((prev) =>
-                    Array.isArray(prev)
-                      ? prev.map((x) => (String(x.id) === String(evt.id) ? normalizeCarEventServices(evt) : x))
-                      : prev,
-                  )
-                  setDraft({
-                    title: '',
-                    mileageKm: '',
-                    note: '',
-                    internalNote: '',
-                    nextContactAt: '',
-                    services: [],
-                    maintenanceServices: [],
-                    type: 'visit',
-                    allowPublicPhotos: true,
-                    reason: '',
-                    specialNotes: '',
-                    masterName: '',
-                    warrantyText: '',
-                    workItems: [],
-                    partsItems: [],
-                    ...EMPTY_CARE_DRAFT,
-                  })
-                  invalidateRepo()
-                  setRefreshTick((t) => t + 1)
-                  setShowNew(false)
-                  setEditingId(null)
-                  const next = new URLSearchParams(sp)
-                  next.delete('new')
-                  next.delete('edit')
-                  if (mode === 'owner') {
-                    next.set('t', 'all')
-                    setTab('all')
-                  }
-                  setSp(next, { replace: true })
-                  window.requestAnimationFrame(() => {
-                    historyListTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  })
-                } catch (e) {
-                  alert(formatHttpErrorMessage(e))
-                }
-              }}
-            >
-              Сохранить
-            </Button>
-            ) : null}
             {(mode === 'detailing' || mode === 'owner') && editingEvent?.isDraft && !formLocked ? (
-              <Button type="button" className="btn" variant="ghost" onClick={saveVisitDraftAndGoBack}>
-                Продолжить позже
+              <Button type="button" className="btn historyFormActions__draft" variant="ghost" onClick={saveVisitDraftAndGoBack}>
+                Сохранить черновик
               </Button>
             ) : null}
             {mode === 'detailing' && from && !(formLocked && editingId) && !editingEvent?.isDraft ? (
@@ -2034,6 +1948,94 @@ export default function HistoryPage() {
               >
                 Удалить
               </Button>
+            ) : null}
+            {!(formLocked && editingId) ? (
+            <Button
+              className="btn"
+              variant="primary"
+              disabled={formLocked || awaitingVisitDraft}
+              onClick={async () => {
+                try {
+                  if (editingId && !editAllowed) {
+                    alert(visitReadonlyFormNotice(mode, editingEvent) || 'Редактирование недоступно.')
+                    return
+                  }
+                  const nextMileage = Number(String(draft.mileageKm || '0')) || 0
+                  const mileageError = visitMileageError(nextMileage, mileageRange)
+                  if (mileageError) {
+                    alert(mileageError)
+                    return
+                  }
+                  if (mode === 'detailing' && editingEvent?.isDraft && isIncompleteDetailingDraft(draft, minMileageKmForVisitForm)) {
+                    alert(
+                      'Чтобы сохранить визит в истории, укажите заголовок, услугу и пробег не меньше текущего по авто.',
+                    )
+                    return
+                  }
+                  const payloadBase = buildVisitPayload()
+                  const payload =
+                    (mode === 'detailing' || mode === 'owner') && editingEvent?.isDraft
+                      ? { ...payloadBase, isDraft: false }
+                      : payloadBase
+
+                  const evt = editingId
+                    ? await r.updateEvent(id, editingId, payload)
+                    : await r.addEvent(scope, id, { type: 'visit', ...payload })
+
+                  if (!evt || !evt.id) {
+                    alert(editingId ? 'Не удалось сохранить (нет прав).' : 'Не удалось добавить событие.')
+                    return
+                  }
+
+                  if (typeof r.syncCarWashPhotosFromLatestEvent === 'function') {
+                    r.syncCarWashPhotosFromLatestEvent(id, scope)
+                  }
+
+                  setEvents((prev) =>
+                    Array.isArray(prev)
+                      ? prev.map((x) => (String(x.id) === String(evt.id) ? normalizeCarEventServices(evt) : x))
+                      : prev,
+                  )
+                  setDraft({
+                    title: '',
+                    mileageKm: '',
+                    note: '',
+                    internalNote: '',
+                    nextContactAt: '',
+                    services: [],
+                    maintenanceServices: [],
+                    type: 'visit',
+                    allowPublicPhotos: true,
+                    reason: '',
+                    specialNotes: '',
+                    masterName: '',
+                    warrantyText: '',
+                    workItems: [],
+                    partsItems: [],
+                    ...EMPTY_CARE_DRAFT,
+                  })
+                  invalidateRepo()
+                  setRefreshTick((t) => t + 1)
+                  setShowNew(false)
+                  setEditingId(null)
+                  const next = new URLSearchParams(sp)
+                  next.delete('new')
+                  next.delete('edit')
+                  if (mode === 'owner') {
+                    next.set('t', 'all')
+                    setTab('all')
+                  }
+                  setSp(next, { replace: true })
+                  window.requestAnimationFrame(() => {
+                    historyListTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  })
+                } catch (e) {
+                  alert(formatHttpErrorMessage(e))
+                }
+              }}
+            >
+              Сохранить
+            </Button>
             ) : null}
           </div>
             </>

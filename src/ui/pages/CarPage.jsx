@@ -267,6 +267,9 @@ export default function CarPage({ vehicleSwitch }) {
 
       {mode === 'detailing' && car ? (
         <Card className="card pad carPage__detailingClientCard" style={{ marginBottom: 16 }}>
+          {crmRow?.clientId ? (
+            <Link className="btn carPage__editClient" data-variant="secondary" to={`/detailing/clients?${clientProfileQuery}`}>Редактировать</Link>
+          ) : null}
           {detailingAccess?.label === 'Заявка владельца' ? (
             <div className="carPage__detailingClientCardHead">
               <Pill tone={detailingAccess.tone}>{detailingAccess.label}</Pill>
@@ -356,9 +359,6 @@ export default function CarPage({ vehicleSwitch }) {
           )}
           {crmRow?.client ? (
             <DetailingClientNote key={crmRow.id} carId={id} clientId={crmRow.clientId} client={crmRow.client} onSaved={updateClientNote} />
-          ) : null}
-          {crmRow?.clientId ? (
-            <Link className="btn" data-variant="text" to={`/detailing/clients?${clientProfileQuery}`}>Управление клиентом</Link>
           ) : null}
         </Card>
       ) : null}

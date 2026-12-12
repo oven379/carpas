@@ -288,10 +288,6 @@ export default function DetailingClientsPage() {
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
   const pageRows = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
-  const staleCount = useMemo(
-    () => (data.items || []).filter((row) => isLastVisitStale(row, staleDays)).length,
-    [data.items, staleDays],
-  )
   const noCarCount = data.items.filter((row) => row.isFormerCar).length
   const selected = selectedId
     ? data.items.find((row) => row.id === selectedId) ??
@@ -309,9 +305,9 @@ export default function DetailingClientsPage() {
   const filters = useMemo(() => [
     { id: 'all', label: 'Все' },
     { id: 'today', label: 'Сегодня' },
-    { id: 'stale', label: 'Давно не были', count: staleCount },
+    { id: 'stale', label: 'Давно не были' },
     { id: 'nocar', label: 'Без авто', count: noCarCount },
-  ], [staleCount, noCarCount])
+  ], [noCarCount])
   function setFilter(next) {
     const n = new URLSearchParams(sp)
     if (next === 'all') n.delete('filter')

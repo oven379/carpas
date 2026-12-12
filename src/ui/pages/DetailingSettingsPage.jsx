@@ -1,4 +1,4 @@
-import { Plus, Trash2, X } from 'lucide-react'
+import { ChevronDown, Plus, Trash2, X } from 'lucide-react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -567,12 +567,12 @@ export default function DetailingSettingsPage() {
             <div className="svc svc--compact">
               {DETAILING_SERVICES.map((g) => {
                 const items = Array.isArray(g.items) ? g.items : []
-                const selected = items.filter((x) => draft.servicesOffered.includes(x)).length
+                const selected = items.some((x) => draft.servicesOffered.includes(x))
                 return (
-                  <details key={`d-${g.group}`} className="svc__group" open={selected > 0}>
+                  <details key={`d-${g.group}`} className="svc__group" open={selected}>
                     <summary className="svc__title">
                       <span>{g.group}</span>
-                      <span className="svc__count">{selected ? `${selected}/${items.length}` : `${items.length}`}</span>
+                      <ChevronDown className="svc__chevron" size={18} aria-hidden="true" />
                     </summary>
                     <div className="svc__grid">
                       {items.map((it) => {
@@ -599,12 +599,12 @@ export default function DetailingSettingsPage() {
             <div className="svc svc--compact">
               {MAINTENANCE_SERVICES.map((g) => {
                 const items = Array.isArray(g.items) ? g.items : []
-                const selected = items.filter((x) => draft.servicesOffered.includes(x)).length
+                const selected = items.some((x) => draft.servicesOffered.includes(x))
                 return (
-                  <details key={`m-${g.group}`} className="svc__group" open={selected > 0}>
+                  <details key={`m-${g.group}`} className="svc__group" open={selected}>
                     <summary className="svc__title">
                       <span>{g.group}</span>
-                      <span className="svc__count">{selected ? `${selected}/${items.length}` : `${items.length}`}</span>
+                      <ChevronDown className="svc__chevron" size={18} aria-hidden="true" />
                     </summary>
                     <div className="svc__grid">
                       {items.map((it) => {

@@ -2442,7 +2442,6 @@ summary.carPage__recsSelect::-webkit-details-marker {
 .svc__title {
   color: color-mix(in oklab, var(--text-h) 84%, var(--text) 16%);
   font-weight: var(--font-weight-heading);
-  margin-bottom: 10px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -2455,10 +2454,13 @@ summary.carPage__recsSelect::-webkit-details-marker {
   display: none;
 }
 
-.svc__count {
-  font-family: var(--mono);
-  font-size: var(--font-size-caption);
-  color: var(--text);
+.svc__chevron {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.svc__group[open] > .svc__title .svc__chevron {
+  transform: rotate(180deg);
 }
 
 .svc__grid {
@@ -2611,6 +2613,25 @@ summary.carPage__recsSelect::-webkit-details-marker {
   width: 100%;
   box-sizing: border-box;
   position: relative;
+}
+
+.eventCard--draftVisit.card.pad > .eventRow.row.spread:has(.historyDraftEditBtn) {
+  position: relative;
+}
+
+.eventCard__head:has(.historyDraftEditBtn) {
+  position: static;
+}
+
+.eventCard__head:has(.historyDraftEditBtn) .eventCard__headText {
+  padding-right: 104px;
+  min-height: 44px;
+}
+
+.eventCard__head .btn.historyDraftEditBtn {
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 
 .eventCard__headText {
@@ -3686,6 +3707,17 @@ a.backNav {
 /* Детейлинг: блок «Клиент и доступ» — владелец в приложении */
 .carPage__detailingClientCard {
   overflow: hidden;
+}
+
+.carPage__editClient {
+  float: right;
+  margin-left: 12px;
+}
+
+@media (max-width: 520px) {
+  .carPage__editClient + * {
+    clear: both;
+  }
 }
 
 .carPage__detailingClientCardHead {
@@ -6474,6 +6506,10 @@ a.thumbCard__fileDoc {
   gap: 10px;
 }
 
+.historyFormActions__draft {
+  margin-inline-end: auto;
+}
+
 .historyFormActions {
   margin-top: 20px;
   padding-top: 16px;
@@ -6540,7 +6576,7 @@ a.thumbCard__fileDoc {
   border-radius: var(--radius-primary-button);
 }
 
-.svc.svc--compact .svc__title {
+.svc.svc--compact .svc__group[open] > .svc__title {
   margin-bottom: 8px;
 }
 
