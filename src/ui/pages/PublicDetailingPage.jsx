@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import { useRepo } from '../useRepo.js'
@@ -46,7 +47,7 @@ function mediaUrlToOgImage(url) {
   return absoluteUrl(u.startsWith('/') ? u : `/${u}`)
 }
 
-/** Категория услуг на публичном лендинге: сворачиваемый заголовок со счётчиком.
+/** Категория услуг на публичном лендинге: сворачиваемый заголовок.
  *  По умолчанию раскрыта, если услуг немного (≤ порога), и свёрнута, если их много. */
 function ServiceCategory({ title, items, collapseThreshold = 6 }) {
   const list = (Array.isArray(items) ? items : []).map((s) => String(s).trim()).filter(Boolean)
@@ -56,7 +57,7 @@ function ServiceCategory({ title, items, collapseThreshold = 6 }) {
     <details className="detPublicSvcCat" open={defaultOpen}>
       <summary className="detPublicSvcCat__summary">
         <span className="cardTitle detPublicSvcCat__title">{title}</span>
-        <span className="detPublicSvcCat__count">{list.length}</span>
+        <ChevronDown className="svc__chevron" size={18} aria-hidden="true" />
       </summary>
       <div className="row gap wrap detPublicSvcCat__body">
         {list.map((s, i) => (
