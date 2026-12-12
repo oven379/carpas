@@ -28,9 +28,6 @@ const CLIENT_FILTERS = new Map([
   ['nocar', 'Без авто'],
 ])
 const PAGE_SIZE = 15
-/** «Визиты в ноябре»: бэкенд считает визиты с начала текущего месяца. */
-const MONTH_IN_PREPOSITIONAL = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре']
-
 const LEGACY_SERVICE_LABELS = new Map([
   ['ceramic', 'Керамика'],
   ['wash', 'Мойка'],
@@ -205,11 +202,11 @@ function ClientNoteHint({ note }) {
 
 function StatTrend({ values, value }) {
   const gradient = useId()
-  const points = values?.length > 1 ? values : [value, value]
-  const low = Math.min(...points)
-  const range = Math.max(...points) - low
+  const points = values?.length > 1 && values.at(-1) === value
+    ? (values[0] === 0 ? values : [0, ...values])
+    : [0, value]
   const step = 160 / (points.length - 1)
-  const height = number => 48 - (number - low) * 43 / (range || 1)
+  const height = number => 48 - Math.min(number / value, 1) * 43
   let line = `M0 ${height(points[0])}`
   for (let i = 1; i < points.length; i++) {
     const mid = (i - 0.5) * step
@@ -218,7 +215,7 @@ function StatTrend({ values, value }) {
   }
   return (
     <svg className="detCrmStat__trend" viewBox="0 0 160 64" preserveAspectRatio="none" role="img"
-      aria-label={`С начала месяца: ${points[0]} → ${value}`}>
+      aria-label={`За весь период: ${points[0]} → ${value}`}>
       <defs>
         <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="currentColor" stopOpacity=".3" />
@@ -371,7 +368,10 @@ export default function DetailingClientsPage() {
     )
   }
 
-  const stats = data.stats || {}
+  const stats = {
+    ...data.stats,
+    visits: data.stats.visits ?? data.items.reduce((sum, row) => sum + Number(row.stats?.visitsCount || 0), 0),
+  }
   const clientsQuery = new URLSearchParams(sp)
   clientsQuery.delete('id')
   const from = `/detailing/clients${clientsQuery.size ? `?${clientsQuery}` : ''}`
@@ -399,7 +399,7 @@ export default function DetailingClientsPage() {
           {[
             ['Клиенты', 'clients'],
             ['Авто', 'cars'],
-            [`Визиты в ${MONTH_IN_PREPOSITIONAL[new Date().getMonth()]}`, 'visitsThisMonth'],
+            ['Визиты за всё время', 'visits'],
             ['Авто с визитами', 'withVisits'],
           ].map(([label, key]) => (
             <div className="card detCrmStat" key={label}>
