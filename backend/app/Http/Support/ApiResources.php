@@ -166,15 +166,18 @@ class ApiResources
             $wash,
         ));
 
+        // Сервис для плашки «где обслуживается»: последний визит, иначе первый добавивший машину.
+        $service = OwnerGarageCar::primaryService($c);
+
         return [
             'id' => (string) $c->id,
-            'detailingId' => $c->detailing_id ? (string) $c->detailing_id : '',
-            'detailingPublicSlug' => trim((string) ($c->detailing?->public_slug ?? '')),
-            'detailingIsPersonal' => OwnerGarageCar::isGarageOnly($c),
-            'detailingName' => $c->detailing?->name ?? '',
-            'detailingLogo' => MediaStorage::publicUrl($c->detailing?->logo ?? null),
-            'detailingWebsite' => $c->detailing?->website ?? '',
-            'detailingPhone' => trim((string) ($c->detailing?->phone ?? '')),
+            'detailingId' => $service ? (string) $service->id : '',
+            'detailingPublicSlug' => trim((string) ($service?->public_slug ?? '')),
+            'detailingIsPersonal' => $service === null && $c->owner_id !== null,
+            'detailingName' => $service?->name ?? '',
+            'detailingLogo' => MediaStorage::publicUrl($service?->logo ?? null),
+            'detailingWebsite' => $service?->website ?? '',
+            'detailingPhone' => trim((string) ($service?->phone ?? '')),
             'ownerEmail' => $c->owner?->email ?? '',
             'ownerName' => trim((string) ($c->owner?->name ?? '')),
             'ownerAccountPhone' => trim((string) ($c->owner?->phone ?? '')),
@@ -226,9 +229,8 @@ class ApiResources
                 'clientEmail' => $client->email,
             ];
         }
-        $ownerIsKnown = $car->owner_id !== null && (
-            (int) $car->detailing_id === (int) $detailing->id || (int) $client?->owner_id === (int) $car->owner_id
-        );
+        // Контакты аккаунта владельца сервис видит, только если владелец — его клиент (заявка, согласие, запись).
+        $ownerIsKnown = $car->owner_id !== null && (int) $client?->owner_id === (int) $car->owner_id;
         if (! $ownerIsKnown) {
             $data = array_filter($data, static fn (string $key) => ! str_starts_with($key, 'owner'), ARRAY_FILTER_USE_KEY);
         }

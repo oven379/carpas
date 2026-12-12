@@ -58,10 +58,13 @@ class DetailingCrmController extends Controller
         $client = $this->findClient($request, $clientId);
 
         DB::transaction(static function () use ($client) {
-            // Старые поля авто ещё читает поиск дублей — в них контакты удалённого клиента тоже не нужны.
+            // Старые поля авто ещё читает поиск дублей — стираем их, если там контакты именно этого клиента.
             Car::query()
-                ->where('detailing_id', $client->detailing_id)
                 ->whereIn('id', $client->cars()->whereNotNull('car_id')->select('car_id'))
+                ->where(fn ($q) => $q
+                    ->when(trim((string) $client->phone) !== '', fn ($q) => $q->orWhere('client_phone', $client->phone))
+                    ->when(trim((string) $client->email) !== '', fn ($q) => $q->orWhereRaw('lower(client_email) = ?', [mb_strtolower($client->email)]))
+                    ->orWhere(fn ($q) => $q->where('client_phone', '')->where('client_email', '')->where('client_name', (string) $client->name)))
                 ->update(['client_name' => '', 'client_phone' => '', 'client_email' => '']);
             $client->delete();
         });

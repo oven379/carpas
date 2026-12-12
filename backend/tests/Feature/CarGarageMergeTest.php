@@ -87,10 +87,10 @@ class CarGarageMergeTest extends FeatureTestCase
             ->assertOk();
 
         $this->assertDatabaseMissing('cars', ['id' => $personalCar->id]);
+        $this->assertDatabaseHas('detailing_cabinet_cars', ['car_id' => $serviceCar->id, 'detailing_id' => $studio->id]);
         $this->assertDatabaseHas('cars', [
             'id' => $serviceCar->id,
             'owner_id' => $owner->id,
-            'detailing_id' => $studio->id,
         ]);
 
         $this->assertDatabaseHas('car_events', [
@@ -140,11 +140,8 @@ class CarGarageMergeTest extends FeatureTestCase
             ->assertOk()
             ->assertJsonPath('id', (string) $car->id);
 
-        $this->assertDatabaseHas('cars', [
-            'id' => $car->id,
-            'detailing_id' => $studio->id,
-            'owner_id' => $owner->id,
-        ]);
+        $this->assertDatabaseHas('detailing_cabinet_cars', ['car_id' => $car->id, 'detailing_id' => $studio->id]);
+        $this->assertDatabaseHas('cars', ['id' => $car->id, 'owner_id' => $owner->id]);
 
         $this->patchJson("/api/cars/{$car->id}", [
             'make' => 'Audi',

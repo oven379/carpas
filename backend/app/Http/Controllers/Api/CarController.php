@@ -9,9 +9,7 @@ use App\Http\Support\ApiResources;
 use App\Http\Support\CarGarageMerge;
 use App\Http\Support\CarMileageSync;
 use App\Http\Support\DetailingCarAccess;
-use App\Http\Support\OwnerGarageCar;
 use App\Http\Support\MediaStorage;
-use App\Http\Support\PendingOwnerPool;
 use App\Http\Support\VinPlateValidator;
 use App\Models\Car;
 use App\Models\CarClaim;
@@ -117,15 +115,15 @@ class CarController extends Controller
         }
 
         $vinKey = mb_strtolower($vin, 'UTF-8');
-        $poolId = PendingOwnerPool::detailingId();
 
+        // Авто в гараже владельца, которого у этого сервиса ещё нет, — только с согласия владельца.
         $ownerGarageCar = Car::query()
             ->whereRaw('lower(trim(vin)) = ?', [$vinKey])
             ->whereNotNull('owner_id')
             ->whereNull('detailing_id')
             ->with('owner')
             ->first();
-        if ($ownerGarageCar instanceof Car) {
+        if ($ownerGarageCar instanceof Car && ! DetailingCarAccess::detailingHasCar($d, $ownerGarageCar)) {
             $claim = CarClaim::query()->firstOrCreate(
                 [
                     'car_id' => $ownerGarageCar->id,
@@ -173,14 +171,9 @@ class CarController extends Controller
             ], $claim->wasRecentlyCreated ? 202 : 200);
         }
 
-        $candidate = Car::query()
+        $candidate = $ownerGarageCar ?? Car::query()
             ->whereRaw('lower(trim(vin)) = ?', [$vinKey])
-            ->whereRaw('NOT(owner_id IS NOT NULL AND detailing_id IS NULL)')
-            ->where(function ($q) use ($poolId) {
-                $q->whereNull('detailing_id')
-                    ->orWhere('detailing_id', '!=', $poolId);
-            })
-            ->orderByRaw('CASE WHEN detailing_id = ? THEN 0 ELSE 1 END', [$d->id])
+            ->whereNull('detailing_id')
             ->orderByDesc('updated_at')
             ->first();
 
@@ -235,14 +228,8 @@ class CarController extends Controller
         }
 
         $vinKey = mb_strtolower($vin, 'UTF-8');
-        $poolId = PendingOwnerPool::detailingId();
         $dup = Car::query()
             ->whereRaw('lower(trim(vin)) = ?', [$vinKey])
-            ->whereRaw('NOT(owner_id IS NOT NULL AND detailing_id IS NULL)')
-            ->where(function ($q) use ($poolId) {
-                $q->whereNull('detailing_id')
-                    ->orWhere('detailing_id', '!=', $poolId);
-            })
             ->exists();
         if ($dup) {
             throw ValidationException::withMessages([
@@ -251,7 +238,6 @@ class CarController extends Controller
         }
 
         $car = Car::query()->create([
-            'detailing_id' => $d->id,
             'owner_id' => null,
             'vin' => $vin,
             'plate' => $plate,
@@ -272,6 +258,7 @@ class CarController extends Controller
             'client_email' => trim((string) ($data['clientEmail'] ?? '')),
             'wash_photos' => [],
         ]);
+        $car->detailingsWithCabinetLink()->syncWithoutDetaching([$d->id => ['was_home' => true]]);
 
         if (array_key_exists('hero', $data) && is_string($data['hero']) && trim($data['hero']) !== '') {
             $car->hero = MediaStorage::ingestScalar(
@@ -366,12 +353,7 @@ class CarController extends Controller
             $contactFields,
             static fn (string $key) => array_key_exists($key, $data),
         ));
-        // Поля авто пока читают поиск дублей и админка; писать в них может только домашний сервис.
-        if (DetailingCarAccess::detailingOwnsCarRow($d, $car)) {
-            foreach ($contacts as $field => $value) {
-                $car->{'client_'.$field} = $value;
-            }
-        }
+        // Старые поля cars.client_* общие для всех сервисов — после создания карточки их не трогаем.
         if (array_key_exists('hero', $data) && (! $ownerLinked || trim((string) ($car->hero ?? '')) === '')) {
             $raw = is_string($data['hero'] ?? null) ? trim((string) $data['hero']) : '';
             $car->hero = MediaStorage::ingestScalar(
@@ -427,12 +409,7 @@ class CarController extends Controller
                 'carId' => ['Карточка без владельца — привязка из гаража недоступна.'],
             ]);
         }
-        if (! OwnerGarageCar::isGarageOnly($car)) {
-            throw ValidationException::withMessages([
-                'carId' => ['Доступно только для авто из личного гаража владельца. У другого сервиса создайте новую карточку или дождитесь заявки клиента.'],
-            ]);
-        }
-        if ((int) $car->detailing_id === (int) $d->id) {
+        if (DetailingCarAccess::detailingHasCar($d, $car)) {
             throw ValidationException::withMessages([
                 'carId' => ['Эта карточка уже в вашем кабинете.'],
             ]);

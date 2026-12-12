@@ -123,8 +123,9 @@ class DemoCrmOwnersSeeder extends Seeder
                     'demo-crm/cars/'.$vin.'/garage.png',
                 );
                 $crmCar = Car::query()->updateOrCreate(
-                    ['detailing_id' => $studio->id, 'vin' => $vin],
+                    ['vin' => $vin],
                     [
+                        'detailing_id' => $studio->id,
                         'owner_id' => $crmOwner->id,
                         'plate' => $plate,
                         'plate_region' => $region,
@@ -200,7 +201,7 @@ class DemoCrmOwnersSeeder extends Seeder
         $demoOwner = Owner::query()->where('email', 'owner3@demo.car')->first();
         $demoCar = $demoOwner
             ? Car::query()
-                ->where('detailing_id', $studio->id)
+                ->whereHas('detailingsWithCabinetLink', fn ($q) => $q->whereKey($studio->id))
                 ->where('owner_id', $demoOwner->id)
                 ->orderBy('id')
                 ->first()
@@ -288,7 +289,7 @@ class DemoCrmOwnersSeeder extends Seeder
         $reminderOwner = Owner::query()->where('email', 'owner5@demo.car')->first();
         $reminderCar = $reminderOwner
             ? Car::query()
-                ->where('detailing_id', $studio->id)
+                ->whereHas('detailingsWithCabinetLink', fn ($q) => $q->whereKey($studio->id))
                 ->where('owner_id', $reminderOwner->id)
                 ->orderBy('id')
                 ->first()

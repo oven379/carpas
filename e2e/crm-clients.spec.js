@@ -74,21 +74,23 @@ test('новый владелец не получает контакты пре�
   expect(leaks).toEqual([])
 })
 
-test('сервису при удалении авто не обещают сохранить визиты', async ({ openAs, serviceCar }) => {
+test('сервис убирает авто из кабинета — его визиты остаются в истории авто', async ({ openAs, accounts, serviceCar }) => {
+  await addVisit(accounts.service, serviceCar)
   const message = await deleteCar(await openAs('service'), serviceCar.id)
   expect(message).toContain('из вашего кабинета')
-  expect(message).not.toContain('останутся в истории')
+  const owner = await openAs('client')
+  await attachCarByVin(owner, serviceCar.vin)
+  await owner.goto(`/car/${serviceCar.id}/history`)
+  await expect(owner.getByText('Полировка кузова').first()).toBeVisible()
 })
 
-test('клиент без визитов виден, пока авто у владельца, а доступ можно запросить', async ({ openAs, accounts, serviceCar }) => {
+test('сервис, который завёл машину, не теряет её, когда клиент добавляет её себе', async ({ openAs, accounts, serviceCar }) => {
   await attachCarByVin(await openAs('client'), serviceCar.vin)
   const service = await openAs('service')
   await service.goto('/detailing/clients')
   await expect(clientRow(service, accounts.client.name)).toContainText('BMW X5')
-  await service.getByRole('button', { name: 'Запросить доступ к авто' }).click()
-  await service.getByRole('button', { name: 'Проверить VIN и продолжить' }).click()
-  await service.getByRole('button', { name: 'Запросить добавление' }).click()
-  await expect(service.getByRole('status')).toContainText('Запрос отправлен')
+  await service.getByRole('button', { name: 'Добавить визит' }).click()
+  await expect(service).toHaveURL(new RegExp(`/car/${serviceCar.id}/history`))
 })
 
 test('заметка и скидка остаются после того, как клиент завёл аккаунт', async ({ openAs, accounts, serviceCar }) => {

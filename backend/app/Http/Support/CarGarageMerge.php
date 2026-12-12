@@ -35,7 +35,7 @@ final class CarGarageMerge
     }
 
     /**
-     * После привязки владельца к карточке сервиса — сливаем дубликаты с тем же VIN из гаража владельца (detailing_id null).
+     * После привязки владельца к карточке сервиса — сливаем дубликаты с тем же VIN из его гаража, с которыми не работал ни один сервис.
      */
     public static function mergeOwnerPersonalDuplicatesIntoCar(Car $target, Owner $owner): void
     {
@@ -48,7 +48,6 @@ final class CarGarageMerge
             ->where('owner_id', $owner->id)
             ->where('id', '!=', $target->id)
             ->whereRaw('lower(trim(vin)) = ?', [$vin])
-            ->with('detailing')
             ->get();
 
         foreach ($dups as $dup) {
@@ -57,17 +56,7 @@ final class CarGarageMerge
             }
             DB::transaction(function () use ($dup, $target) {
                 CarEvent::query()->where('car_id', $dup->id)->update(['car_id' => $target->id]);
-                CarEvent::query()
-                    ->where('car_id', $target->id)
-                    ->where('source', 'service')
-                    ->whereNull('detailing_id')
-                    ->update(['detailing_id' => $target->detailing_id]);
                 CarDoc::query()->where('car_id', $dup->id)->update(['car_id' => $target->id]);
-                CarDoc::query()
-                    ->where('car_id', $target->id)
-                    ->where('source', 'service')
-                    ->whereNull('detailing_id')
-                    ->update(['detailing_id' => $target->detailing_id]);
                 self::fillEmptyScalars($target, $dup);
                 self::keepServiceClient($target, $dup);
                 CarMileageSync::recalculate($target->fresh());
@@ -86,19 +75,6 @@ final class CarGarageMerge
         }
     }
 
-    /** Запомнить домашний сервис карточки: если владелец уберёт авто, она вернётся к нему с контактами клиента. */
-    public static function rememberHomeCabinet(Car $car, ?int $detailingId): void
-    {
-        if ($detailingId) {
-            $car->detailingsWithCabinetLink()->syncWithoutDetaching([$detailingId => ['was_home' => true]]);
-        }
-    }
-
-    public static function formerHomeId(Car $car): ?int
-    {
-        return $car->detailingsWithCabinetLink()->wherePivot('was_home', true)->value('detailings.id');
-    }
-
     /**
      * Карточка-донор удаляется: сохраняем связь с её сервисами и контакты клиента.
      * Контакты переносим только целиком, чтобы не смешать данные двух людей.
@@ -106,10 +82,11 @@ final class CarGarageMerge
     private static function keepServiceClient(Car $into, Car $from): void
     {
         ServiceClients::moveCar($from, $into);
-        self::linkCabinets($into, [
-            $from->detailing_id,
-            ...$from->detailingsWithCabinetLink()->pluck('detailings.id')->all(),
-        ]);
+        foreach ($from->detailingsWithCabinetLink()->get() as $detailing) {
+            $into->detailingsWithCabinetLink()->syncWithoutDetaching([
+                $detailing->id => ['was_home' => (bool) $detailing->pivot->was_home],
+            ]);
+        }
 
         $fields = ['client_name', 'client_phone', 'client_email'];
         foreach ($fields as $f) {
@@ -121,11 +98,6 @@ final class CarGarageMerge
             $into->{$f} = (string) $from->{$f};
         }
         $into->save();
-
-        // Контакты принадлежат одному сервису — только он и вернёт себе карточку.
-        if (trim($into->client_name.$into->client_phone.$into->client_email) !== '') {
-            self::rememberHomeCabinet($into, $from->detailing_id ?? self::formerHomeId($from));
-        }
     }
 
     private static function fillEmptyScalars(Car $into, Car $from): void
@@ -150,27 +122,15 @@ final class CarGarageMerge
     /**
      * Карточка из гаража владельца (detailing_id null) переносится в кабинет партнёрского сервиса.
      */
+    /** Сервис получил машину из гаража владельца (заявка одобрена или подтвердил год/город). */
     public static function attachPersonalGarageCarToDetailing(Car $car, int $studioDetailingId): void
     {
-        DB::transaction(function () use ($car, $studioDetailingId) {
-            $car->detailing_id = $studioDetailingId;
-            $car->save();
-            CarEvent::query()
-                ->where('car_id', $car->id)
-                ->where('source', 'service')
-                ->whereNull('detailing_id')
-                ->update(['detailing_id' => $studioDetailingId]);
-            CarDoc::query()
-                ->where('car_id', $car->id)
-                ->where('source', 'service')
-                ->whereNull('detailing_id')
-                ->update(['detailing_id' => $studioDetailingId]);
-        });
+        $car->detailingsWithCabinetLink()->syncWithoutDetaching([$studioDetailingId]);
     }
 
     /**
-     * Владелец завёл авто в гараже: переносим визиты/документы с «сервисных» карточек по тому же VIN (без владельца) на личную карточку.
-     * detailing_id у визитов не трогаем — остаётся кабинет сервиса.
+     * Владелец завёл авто в гараже: переносим визиты/документы с карточек без владельца по тому же VIN на его карточку.
+     * Сервисы этих карточек остаются с ней связаны.
      */
     public static function mergeOrphanStudioCarsByVinIntoOwnerCar(Car $target): void
     {
@@ -179,13 +139,11 @@ final class CarGarageMerge
             return;
         }
 
-        $poolId = PendingOwnerPool::detailingId();
-
         $donors = Car::query()
             ->whereRaw('lower(trim(vin)) = ?', [$vin])
             ->where('id', '!=', $target->id)
             ->whereNull('owner_id')
-            ->where('detailing_id', '!=', $poolId)
+            ->whereNull('detailing_id')
             ->get();
 
         foreach ($donors as $dup) {

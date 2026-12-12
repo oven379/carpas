@@ -36,9 +36,11 @@ class DetailingCabinetCarTest extends FeatureTestCase
         $this->postJson('/api/cars/add-existing', $payload)->assertOk();
 
         $this->assertDatabaseCount('cars', 1);
-        $this->assertDatabaseCount('detailing_cabinet_cars', 1);
+        // Обе связи равноправны: сервис, который завёл карточку, и тот, кто добавил её к себе.
+        $this->assertDatabaseCount('detailing_cabinet_cars', 2);
         $this->assertDatabaseCount('car_events', 0);
-        $this->assertDatabaseHas('cars', ['id' => $car->id, 'detailing_id' => $origin->id, 'owner_id' => null]);
+        $this->assertDatabaseHas('detailing_cabinet_cars', ['car_id' => $car->id, 'detailing_id' => $origin->id]);
+        $this->assertDatabaseHas('cars', ['id' => $car->id, 'owner_id' => null]);
         $this->getJson($search)->assertOk()->assertJsonPath('0.alreadyInDetailingCabinet', true);
         $this->getJson('/api/cars')->assertOk()->assertJsonPath('0.id', (string) $car->id)->assertJsonMissingPath('0.clientEmail');
         $this->getJson('/api/detailings/crm/clients')
@@ -47,7 +49,8 @@ class DetailingCabinetCarTest extends FeatureTestCase
             ->assertJsonPath('items.0.client.email', '')
             ->assertJsonPath('items.0.lastVisit', null)
             ->assertJsonPath('items.0.stats.visitsCount', 0);
-        $this->patchJson('/api/cars/'.$car->id, ['make' => 'Other'])->assertNotFound();
+        // Все сервисы равны: добавивший карточку к себе может её править.
+        $this->patchJson('/api/cars/'.$car->id, ['color' => 'синий'])->assertOk();
 
         Sanctum::actingAs($this->detailing());
         $this->getJson('/api/cars')->assertOk()->assertJsonCount(0);
