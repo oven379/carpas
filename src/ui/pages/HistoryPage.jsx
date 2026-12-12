@@ -23,10 +23,8 @@ import {
   PHOTO_UPLOAD_HINTS_PARAGRAPH,
   VISIT_CARE_ADVICE_MAX_LEN,
   VISIT_NOTE_MAX_LEN,
-  VISIT_OWNER_CARE_ADVICE_MAX_NONSPACE,
   VISIT_TITLE_MAX_LEN,
   clampVisitOwnerCareAdviceInput,
-  countVisitOwnerCareAdviceNonSpaceChars,
 } from '../../lib/format.js'
 import { useDetailing } from '../useDetailing.js'
 import { compressImageFile } from '../../lib/imageCompression.js'
@@ -43,7 +41,7 @@ import WorkItemsEditor from '../WorkItemsEditor.jsx'
 import PartsItemsEditor from '../PartsItemsEditor.jsx'
 import { openVisitOrderPrint } from '../VisitOrderPdf.js'
 import { docsToPhotoItems } from '../../lib/photoGallery.js'
-import { isSameCalendarDayAsVisit, visitReadonlyFormNotice } from '../../lib/visitEditCalendar.js'
+import { isSameCalendarDayAsVisit, serviceVisitMinDate, visitReadonlyFormNotice } from '../../lib/visitEditCalendar.js'
 import { formatHttpErrorMessage } from '../../api/http.js'
 import { VisitFormServicesBlock } from '../VisitFormServicesBlock.jsx'
 import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
@@ -528,11 +526,11 @@ export default function HistoryPage() {
   /** Дата записи: у владельца — из поля «Дата», иначе дата редактируемого визита или сейчас. */
   const visitAtForForm = useMemo(() => {
     const original = editingId ? events.find((x) => x.id === editingId)?.at : null
-    if (mode === 'owner' && draft.visitDate && draft.visitDate !== dateInputFromIso(original)) {
+    if (draft.visitDate && draft.visitDate !== dateInputFromIso(original)) {
       return isoFromDateInput(draft.visitDate)
     }
     return original || new Date().toISOString()
-  }, [mode, draft.visitDate, editingId, events])
+  }, [draft.visitDate, editingId, events])
   const mileageRange = useMemo(
     () => resolveVisitMileageRange(events, visitAtForForm, editingId),
     [events, visitAtForForm, editingId],
@@ -575,7 +573,7 @@ export default function HistoryPage() {
     if (e.source !== 'service') return false
     if (mode !== 'detailing') return false
     if (e.isDraft) return true
-    return isSameCalendarDayAsVisit(e.at, nowMs)
+    return isSameCalendarDayAsVisit(e.createdAt || e.at, nowMs)
   }
 
   const canEditOwner = (e) => {
@@ -621,7 +619,7 @@ export default function HistoryPage() {
             : visitFormNoteFromEvent(ne),
         internalNote: mode === 'detailing' ? clampVisitInternalNoteInput(ne.internalNote || '') : '',
         nextContactAt: mode === 'detailing' ? dateInputFromIso(ne.nextContactAt) : '',
-        visitDate: mode === 'owner' ? dateInputFromIso(ne.at) : '',
+        visitDate: dateInputFromIso(ne.at),
         services:
           (mode === 'detailing' || mode === 'owner') && Array.isArray(ne.services) ? [...ne.services] : [],
         maintenanceServices:
@@ -674,7 +672,7 @@ export default function HistoryPage() {
                 : visitFormNoteFromEvent(ne),
             internalNote: mode === 'detailing' ? clampVisitInternalNoteInput(ne.internalNote || '') : '',
             nextContactAt: mode === 'detailing' ? dateInputFromIso(ne.nextContactAt) : '',
-        visitDate: mode === 'owner' ? dateInputFromIso(ne.at) : '',
+        visitDate: dateInputFromIso(ne.at),
             services:
               (mode === 'detailing' || mode === 'owner') && Array.isArray(ne.services) ? [...ne.services] : [],
             maintenanceServices:
@@ -815,7 +813,7 @@ export default function HistoryPage() {
           }
         : { services: [], maintenanceServices: [] }
     const originalAt = editingId ? events.find((x) => x.id === editingId)?.at : null
-    const dateChanged = mode === 'owner' && draft.visitDate && draft.visitDate !== dateInputFromIso(originalAt || new Date().toISOString())
+    const dateChanged = Boolean(draft.visitDate) && draft.visitDate !== dateInputFromIso(originalAt || new Date().toISOString())
     return {
       title: clampVisitTitle(draft.title),
       mileageKm: draft.mileageKm,
@@ -1549,7 +1547,7 @@ export default function HistoryPage() {
                 />
               </Field>
             </div>
-            {mode === 'owner' ? (
+            {mode === 'owner' || mode === 'detailing' ? (
               <div className="field">
                 <Field label="Дата" insetLabel>
                   <Input
@@ -1558,6 +1556,7 @@ export default function HistoryPage() {
                     aria-label="Дата записи"
                     value={draft.visitDate || dateInputFromIso(new Date().toISOString())}
                     max={dateInputFromIso(new Date().toISOString())}
+                    min={mode === 'detailing' ? serviceVisitMinDate() : undefined}
                     disabled={formLocked}
                     onChange={(e) => setDraft((d) => ({ ...d, visitDate: e.target.value }))}
                   />
@@ -1797,79 +1796,12 @@ export default function HistoryPage() {
                 ) : null}
               </div>
             ) : null}
-            {mode === 'detailing' ? (
-              <div className="historyCareTips historyCareTipsForCarCard">
-                <div className="field field--full serviceHint__fieldWrap">
-                  <Field
-                    label="Совет от сервиса"
-                  >
-                    <Textarea
-                      className="textarea"
-                      rows={4}
-                      maxLength={VISIT_CARE_ADVICE_MAX_LEN}
-                      value={draft.careAdviceText}
-                      disabled={formLocked}
-                      onChange={(e) =>
-                        setDraft((d) => ({
-                          ...d,
-                          careAdviceText: String(e.target.value || '').slice(0, VISIT_CARE_ADVICE_MAX_LEN),
-                        }))
-                      }
-                      onBlur={createBlurFixRuFreeText((next) =>
-                        setDraft((d) => ({
-                          ...d,
-                          careAdviceText: String(next).slice(0, VISIT_CARE_ADVICE_MAX_LEN),
-                        })),
-                      )}
-                      aria-label="Совет от сервиса для владельца"
-                    />
-                  </Field>
-                  <CharCount length={String(draft.careAdviceText || '').length} max={VISIT_CARE_ADVICE_MAX_LEN} />
-                </div>
-              </div>
-            ) : null}
-            {mode === 'owner' &&
-            showNew &&
-            !awaitingVisitDraft &&
-            (!editingId || editingEvent?.source === 'owner') ? (
-              <div className="historyCareTips historyCareTipsForCarCard">
-                <div className="field field--full serviceHint__fieldWrap">
-                  <Field
-                    label="Совет к этому визиту"
-                  >
-                    <Textarea
-                      className="textarea"
-                      rows={4}
-                      value={draft.careAdviceText}
-                      disabled={formLocked}
-                      onChange={(e) =>
-                        setDraft((d) => ({
-                          ...d,
-                          careAdviceText: clampVisitOwnerCareAdviceInput(e.target.value),
-                        }))
-                      }
-                      onBlur={createBlurFixRuFreeText((next) =>
-                        setDraft((d) => ({
-                          ...d,
-                          careAdviceText: clampVisitOwnerCareAdviceInput(next),
-                        })),
-                      )}
-                      aria-label="Совет к этому визиту"
-                    />
-                  </Field>
-                  <div className="muted small historyCareTips__charCount" aria-live="polite">
-                    {countVisitOwnerCareAdviceNonSpaceChars(draft.careAdviceText)} / {VISIT_OWNER_CARE_ADVICE_MAX_NONSPACE}{' '}
-                    <span className="muted">(без пробелов)</span>
-                  </div>
-                </div>
-              </div>
-            ) : null}
             {mode === 'detailing' ? <VisitFormSection title="Только для сервиса" /> : null}
             {mode === 'detailing' ? (
               <>
                 <div className="field field--full">
                   <div className="visitReminderField">
-                    <Field label="Дата следующего контакта">
+                    <Field label="Напомнить клиенту через">
                       <Input
                         className="input"
                         type="date"

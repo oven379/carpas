@@ -14,7 +14,7 @@ function calendarYmdInTz(isoOrMs, timeZone) {
   }).format(d)
 }
 
-/** Сервис может править визит только если календарная дата `at` совпадает с «сегодня» в TZ. */
+/** Сервис правит подтверждённый визит только в день, когда его внёс (передаётся createdAt). */
 export function isSameCalendarDayAsVisit(visitIsoAt, nowMs = Date.now()) {
   if (!visitIsoAt) return false
   const visitDay = calendarYmdInTz(visitIsoAt, VISIT_EDIT_CALENDAR_TZ)
@@ -32,7 +32,17 @@ export function visitReadonlyFormNotice(mode, event) {
     return 'Редактирование доступно в течение 3 часов с момента последнего сохранения записи.'
   }
   if (mode === 'detailing' && event.source === 'service') {
-    return 'Редактирование доступно только в календарный день визита (по московскому времени). Сейчас открыт просмотр.'
+    return 'Визит можно править только в день, когда его внесли (по московскому времени). Сейчас открыт просмотр.'
   }
   return ''
+}
+
+/** Самая ранняя дата визита, которую может поставить сервис: месяц назад (YYYY-MM-DD, по Москве). */
+export function serviceVisitMinDate(nowMs = Date.now()) {
+  const today = calendarYmdInTz(nowMs, VISIT_EDIT_CALENDAR_TZ)
+  const [y, m, d] = today.split('-').map(Number)
+  const lastDay = new Date(Date.UTC(y, m - 1, 0)).getUTCDate()
+  const pm = m === 1 ? 12 : m - 1
+  const py = m === 1 ? y - 1 : y
+  return `${py}-${String(pm).padStart(2, '0')}-${String(Math.min(d, lastDay)).padStart(2, '0')}`
 }

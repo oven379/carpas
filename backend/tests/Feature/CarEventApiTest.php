@@ -139,7 +139,7 @@ class CarEventApiTest extends FeatureTestCase
         $this->assertDatabaseCount('car_events', 1);
     }
 
-    public function test_cannot_update_or_delete_service_visit_after_visit_calendar_day(): void
+    public function test_cannot_update_or_delete_service_visit_after_the_day_it_was_entered(): void
     {
         $d = $this->detailing();
         $car = $this->carForDetailing($d->id);
@@ -159,6 +159,7 @@ class CarEventApiTest extends FeatureTestCase
             'maintenance_services' => [],
             'note' => null,
         ]);
+        $evt->forceFill(['created_at' => now()->subDays(3)])->save();
 
         $this->patchJson("/api/events/{$evt->id}", ['title' => 'Правка'])
             ->assertForbidden();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use Illuminate\Support\Carbon;
 use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ApiResources;
@@ -36,13 +37,34 @@ class CarEventController extends Controller
         if (! $at) {
             throw new HttpResponseException(response()->json(['message' => 'У визита не задана дата.'], 422));
         }
+        // Правка — только в день, когда визит внесли: дата визита может быть в прошлом (до месяца).
         $tz = (string) config('app.visit_edit_timezone', 'Europe/Moscow');
-        $visitDay = $at->copy()->timezone($tz)->format('Y-m-d');
+        $enteredDay = ($evt->created_at ?? $at)->copy()->timezone($tz)->format('Y-m-d');
         $today = now()->timezone($tz)->format('Y-m-d');
-        if ($visitDay !== $today) {
+        if ($enteredDay !== $today) {
             throw new HttpResponseException(response()->json([
-                'message' => 'Редактирование визита доступно только в календарный день визита.',
+                'message' => 'Визит можно править только в день, когда его внесли.',
             ], 403));
+        }
+    }
+
+    /** Дата визита сервиса: от месяца назад до сегодня (по Москве). */
+    private function assertServiceVisitDate(?string $at): void
+    {
+        if ($at === null || trim($at) === '') {
+            return;
+        }
+        $tz = (string) config('app.visit_edit_timezone', 'Europe/Moscow');
+        try {
+            $day = Carbon::parse($at)->timezone($tz)->startOfDay();
+        } catch (\Throwable) {
+            throw new HttpResponseException(response()->json(['message' => 'Неверная дата визита.'], 422));
+        }
+        $today = now()->timezone($tz)->startOfDay();
+        if ($day->gt($today) || $day->lt($today->copy()->subMonthNoOverflow())) {
+            throw new HttpResponseException(response()->json([
+                'message' => 'Дату визита можно поставить от месяца назад до сегодня.',
+            ], 422));
         }
     }
 
@@ -127,6 +149,7 @@ class CarEventController extends Controller
             : true;
 
         $car = DetailingCarAccess::findCarForDetailingOrFail($d, (int) $carId);
+        $this->assertServiceVisitDate($data['at'] ?? null);
         $incomingKm = isset($data['mileageKm']) ? (int) $data['mileageKm'] : 0;
         if (! $isDraft) {
             if (trim((string) ($data['title'] ?? '')) === '') {
@@ -207,6 +230,7 @@ class CarEventController extends Controller
 
         $data = $request->all();
         if (array_key_exists('at', $data)) {
+            $this->assertServiceVisitDate($data['at'] === null ? null : (string) $data['at']);
             $evt->at = $data['at'];
         }
         if (array_key_exists('type', $data)) {

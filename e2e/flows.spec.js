@@ -40,3 +40,27 @@ test('владелец делится историей сразу, без усл
   const shares = await api(accounts.client, 'GET', `owners/cars/${car.id}/shares`)
   expect(shares).toHaveLength(1)
 })
+
+test('форма визита сервиса: дата за последний месяц, без совета, напоминание клиенту', async ({ openAs, serviceCar }) => {
+  const service = await openAs('service')
+  await service.goto(`/car/${serviceCar.id}/history?new=1`)
+  const date = service.getByLabel('Дата записи')
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Moscow' })
+  await expect(date).toHaveAttribute('max', today)
+  const min = await date.getAttribute('min')
+  const days = (Date.parse(today) - Date.parse(min)) / 86400000
+  expect(days).toBeGreaterThanOrEqual(28)
+  expect(days).toBeLessThanOrEqual(31)
+  await expect(service.getByText('Совет от сервиса')).toHaveCount(0)
+  await expect(service.getByText('Напомнить клиенту через')).toBeVisible()
+  await expect(service.locator('.visitFormSvc__summary').first().locator('.visitFormSvc__chevron')).toBeVisible()
+  await expect(service.locator('.svcdd__count')).toHaveCount(0)
+})
+
+test('у владельца в форме записи нет совета к визиту', async ({ openAs, accounts }) => {
+  const owner = await openAs('client')
+  const car = await api(accounts.client, 'POST', 'owners/cars', { vin: randomVin(), make: 'Lada', model: 'Vesta', year: 2020, mileageKm: 1000, legalConsentAccepted: true })
+  await owner.goto(`/car/${car.id}/history?new=1`)
+  await expect(owner.getByLabel('Дата записи')).toBeVisible()
+  await expect(owner.getByText('Совет к этому визиту')).toHaveCount(0)
+})

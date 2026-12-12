@@ -6666,12 +6666,6 @@ a.thumbCard__fileDoc {
   display: none;
 }
 
-.svcdd__count {
-  font-family: var(--mono);
-  font-size: var(--font-size-caption);
-  color: var(--text);
-}
-
 .svcdd__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6861,6 +6855,16 @@ a.thumbCard__fileDoc {
 
 .visitFormSvc__summary {
   cursor: pointer;
+}
+
+.visitFormSvc__chevron {
+  flex-shrink: 0;
+  color: var(--text);
+  transition: transform 0.15s ease;
+}
+
+.visitFormSvc__details[open] > summary .visitFormSvc__chevron {
+  transform: rotate(180deg);
 }
 
 .visitFormSvc__detailsBody {

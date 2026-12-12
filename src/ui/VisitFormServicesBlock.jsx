@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import {
   buildProfileGroupedForPicker,
   buildProfileGroupedForPickerByGroupTitles,
@@ -332,11 +333,7 @@ export function VisitFormServicesBlock({
         <details className="svcdd__group visitFormSvc__details">
           <summary className="svcdd__title visitFormSvc__summary">
             <span>Кузов</span>
-            <span className="svcdd__count">
-              {bodySelectedCount > 0
-                ? `${bodySelectedCount}/${bodyAllItems.length}`
-                : bodyAllItems.length}
-            </span>
+            <ChevronDown className="visitFormSvc__chevron" size={18} aria-hidden="true" />
           </summary>
           <div className="visitFormSvc__detailsBody">
             {!detGroups.length && !showPaintSubBlock ? (
@@ -416,9 +413,7 @@ export function VisitFormServicesBlock({
         <details className="svcdd__group visitFormSvc__details">
           <summary className="svcdd__title visitFormSvc__summary">
             <span>ДВС</span>
-            <span className="svcdd__count">
-              {engSelectedCount > 0 ? `${engSelectedCount}/${engAllItems.length}` : engAllItems.length}
-            </span>
+            <ChevronDown className="visitFormSvc__chevron" size={18} aria-hidden="true" />
           </summary>
           <div className="visitFormSvc__detailsBody">
             <button
@@ -455,11 +450,7 @@ export function VisitFormServicesBlock({
         <details className="svcdd__group visitFormSvc__details">
           <summary className="svcdd__title visitFormSvc__summary">
             <span>Ходовая</span>
-            <span className="svcdd__count">
-              {chassisSelectedCount > 0
-                ? `${chassisSelectedCount}/${chassisAllItems.length}`
-                : chassisAllItems.length}
-            </span>
+            <ChevronDown className="visitFormSvc__chevron" size={18} aria-hidden="true" />
           </summary>
           <div className="visitFormSvc__detailsBody">
             <button
@@ -497,9 +488,7 @@ export function VisitFormServicesBlock({
           <details key={cat.title || idx} className="svcdd__group visitFormSvc__details">
             <summary className="svcdd__title visitFormSvc__summary">
               <span>{cat.title}</span>
-              <span className="svcdd__count">
-                {selectedCount > 0 ? `${selectedCount}/${catItems.length}` : catItems.length}
-              </span>
+              <ChevronDown className="visitFormSvc__chevron" size={18} aria-hidden="true" />
             </summary>
             <div className="visitFormSvc__detailsBody">
               <button
@@ -526,7 +515,7 @@ export function VisitFormServicesBlock({
       <details className="svcdd__group visitFormSvc__details">
         <summary className="svcdd__title visitFormSvc__summary">
           <span>Другое</span>
-          {otherServices.length ? <span className="svcdd__count">{otherServices.length}</span> : null}
+          <ChevronDown className="visitFormSvc__chevron" size={18} aria-hidden="true" />
         </summary>
         <div className="visitFormSvc__detailsBody">
           <p className="muted small" style={{ margin: '0 0 10px' }}>
