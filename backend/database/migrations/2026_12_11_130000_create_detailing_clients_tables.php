@@ -41,7 +41,6 @@ return new class extends Migration
             $table->string('plate')->default('');
             $table->string('plate_region')->default('');
             $table->string('vin')->default('');
-            $table->foreignId('question_owner_id')->nullable()->constrained('owners')->nullOnDelete();
             $table->timestamps();
 
             $table->index(['detailing_client_id', 'status']);

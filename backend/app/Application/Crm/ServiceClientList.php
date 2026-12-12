@@ -86,7 +86,6 @@ final class ServiceClientList
                 'remindersDue' => $items->filter(fn (array $row) => $row['flags']['needsReminder'])->count(),
                 'withVisits' => $items->filter(fn (array $row) => $row['flags']['hasVisits'] && ! $row['isFormerCar'])->count(),
                 'withoutCars' => $items->filter(fn (array $row) => $row['isFormerCar'])->count(),
-                'ownerQuestions' => $items->filter(fn (array $row) => $row['ownerQuestion'] !== null)->count(),
             ],
         ];
     }
@@ -162,8 +161,7 @@ final class ServiceClientList
         $carIds = $client ? $current->pluck('car_id')->all() : [$car->id];
         $last = $visits->first();
         $lastAt = $last?->at ?? $last?->created_at;
-        $soldTo = $former->where('ended_reason', DetailingClientCar::ENDED_OTHER_OWNER)->pluck('car_id')->all();
-        $nextAt = $last && in_array($last->car_id, $soldTo) ? null : $last?->next_contact_at;
+        $nextAt = $last?->next_contact_at;
         $daysUntilNext = $nextAt ? now()->startOfDay()->diffInDays($nextAt->copy()->startOfDay(), false) : null;
         $needsReminder = $daysUntilNext !== null && $daysUntilNext <= 5;
         $requests = collect($carIds)
@@ -188,7 +186,6 @@ final class ServiceClientList
                 ->map(fn (DetailingClientCar $l) => self::snapshot($l) + ['endedAt' => optional($l->ended_at)->toISOString()])
                 ->values()
                 ->all(),
-            'ownerQuestion' => $client ? self::ownerQuestion($current, $cars) : null,
             'client' => [
                 'name' => (string) $client?->name,
                 'phone' => (string) $client?->phone,
@@ -239,19 +236,6 @@ final class ServiceClientList
             ],
             'updatedAt' => optional($car?->updated_at ?? $client?->updated_at)->toISOString(),
         ];
-    }
-
-    /** Вопрос «Это ваш клиент?»: у авто появился владелец, контакты которого не совпали с клиентом. */
-    private static function ownerQuestion(Collection $current, Collection $cars): ?array
-    {
-        $link = $current->first(fn (DetailingClientCar $l) => $l->question_owner_id !== null);
-        if (! $link) {
-            return null;
-        }
-        $car = $cars->get($link->car_id);
-        $title = trim(($car?->make ?? $link->make).' '.($car?->model ?? $link->model));
-
-        return ['linkId' => (string) $link->id, 'carId' => (string) $link->car_id, 'carTitle' => $title ?: 'авто'];
     }
 
     private static function carBrief(?DetailingClientCar $link, ?Car $car): array

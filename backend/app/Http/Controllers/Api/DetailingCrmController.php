@@ -69,15 +69,6 @@ class DetailingCrmController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    public function answerOwnerQuestion(Request $request, $clientId, $linkId)
-    {
-        $data = $request->validate(['answer' => ['required', Rule::in(['yes', 'no'])]]);
-        $link = $this->findClient($request, $clientId)->cars()->whereKey((int) $linkId)->firstOrFail();
-        ServiceClients::answerOwnerQuestion($link, $data['answer'] === 'yes');
-
-        return response()->json(['ok' => true]);
-    }
-
     private function findClient(Request $request, $clientId): DetailingClient
     {
         return DetailingClient::query()->where('detailing_id', $request->user()->id)->findOrFail((int) $clientId);

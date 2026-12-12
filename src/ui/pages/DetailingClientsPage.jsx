@@ -43,13 +43,6 @@ function carsSummary(row) {
   return more > 0 ? `${carTitle(row)} и ещё ${more}` : carTitle(row)
 }
 
-function ownerQuestionText(row) {
-  const q = row?.ownerQuestion
-  if (!q) return ''
-  const name = String(row.client?.name || '').trim()
-  return `У ${q.carTitle} появился владелец в КарПас. Это ваш клиент${name ? ` ${name}` : ''}?`
-}
-
 function clientName(row) {
   return String(row?.client?.name || row?.client?.email || row?.client?.phone || 'Клиент').trim()
 }
@@ -334,20 +327,6 @@ export default function DetailingClientsPage() {
     setData({ items: refreshed?.items || [], stats: refreshed?.stats || {} })
   }
 
-  async function answerOwnerQuestion(answer) {
-    const q = selected?.ownerQuestion
-    if (!q || clientNoteBusy) return
-    setClientNoteBusy(true)
-    try {
-      await r.answerDetailingOwnerQuestion(selected.clientId, q.linkId, answer)
-      await reloadClients()
-    } catch (e) {
-      alert(formatHttpErrorMessage(e))
-    } finally {
-      setClientNoteBusy(false)
-    }
-  }
-
   async function deleteClient() {
     if (!selected?.clientId || clientNoteBusy) return
     const ok = confirm(
@@ -500,7 +479,6 @@ export default function DetailingClientsPage() {
                       </span>
                       <span className="detCrmRow__car">
                         <strong>{carsSummary(row)}</strong>
-                        {row.ownerQuestion ? <span className="detCrmRow__question">Нужен ответ</span> : null}
                         <small>{[c.year ? `${c.year} г` : '', fmtPlateFull(c.plate, c.plateRegion)].filter(Boolean).join(' · ') || c.vin || '—'}</small>
                       </span>
                       <span className="detCrmRow__visit">
@@ -586,20 +564,6 @@ export default function DetailingClientsPage() {
                     <ChevronRight size={18} aria-hidden="true" />
                   </Link> : null}
                 </div>
-
-                {selected.ownerQuestion ? (
-                  <div className="detCrmProfile__question" role="group" aria-label="Вопрос о владельце">
-                    <p>{ownerQuestionText(selected)}</p>
-                    <div className="detCrmProfile__questionActions">
-                      <button type="button" className="btn" data-variant="primary" disabled={clientNoteBusy} onClick={() => void answerOwnerQuestion('yes')}>
-                        Да
-                      </button>
-                      <button type="button" className="btn" data-variant="ghost" disabled={clientNoteBusy} onClick={() => void answerOwnerQuestion('no')}>
-                        Нет
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
 
                 <div className="detCrmProfile__car">
                   <h4 className="detCrmProfile__blockTitle">{(selected.cars?.length || 0) > 1 ? 'Автомобили' : 'Автомобиль'}</h4>

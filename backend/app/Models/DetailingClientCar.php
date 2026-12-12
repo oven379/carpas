@@ -16,9 +16,6 @@ class DetailingClientCar extends Model
     /** Владелец убрал авто из гаража. */
     public const ENDED_REMOVED = 'removed';
 
-    /** Сервис ответил, что новый владелец — не его клиент. */
-    public const ENDED_OTHER_OWNER = 'other_owner';
-
     /** Сервис сам сменил клиента или убрал авто из кабинета. */
     public const ENDED_BY_SERVICE = 'service';
 
@@ -42,7 +39,6 @@ class DetailingClientCar extends Model
             'status' => self::FORMER,
             'ended_at' => now(),
             'ended_reason' => $reason,
-            'question_owner_id' => null,
         ]);
     }
 }

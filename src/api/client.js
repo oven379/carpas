@@ -211,14 +211,6 @@ export function createApiClient() {
       })
     },
 
-    /** Ответ на вопрос «Это ваш клиент?»: answer — 'yes' | 'no'. */
-    async answerDetailingOwnerQuestion(clientId, linkId, answer) {
-      return await req(
-        `detailings/crm/clients/${encodeURIComponent(String(clientId))}/cars/${encodeURIComponent(String(linkId))}/owner-question`,
-        { method: 'POST', body: { answer }, token: dTok() },
-      )
-    },
-
     async deleteDetailingClient(clientId) {
       return await req(`detailings/crm/clients/${encodeURIComponent(String(clientId))}`, { method: 'DELETE', token: dTok() })
     },

@@ -9752,42 +9752,6 @@ a.detCrmProfile__phone:hover {
   border-top: 1px solid var(--border);
 }
 
-.detCrmRow__question {
-  align-self: flex-start;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--warning-soft);
-  color: var(--warning);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.detCrmProfile__question {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--warning-border);
-  border-radius: var(--radius-card, 14px);
-  background: var(--warning-soft);
-  color: var(--text-h);
-}
-
-.detCrmProfile__question p {
-  margin: 0;
-  font-weight: 600;
-}
-
-.detCrmProfile__questionActions {
-  display: flex;
-  gap: 8px;
-}
-
-.detCrmProfile__questionActions .btn {
-  flex: 1;
-  justify-content: center;
-}
-
 .detCrmProfile__otherCar {
   display: flex;
   flex-wrap: wrap;

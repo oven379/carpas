@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 final class BackfillServiceClients
 {
     /** @var array<string, int> */
-    private array $stats = ['clients' => 0, 'cars' => 0, 'accounts' => 0, 'questions' => 0, 'carsWithoutClient' => 0, 'notes' => 0, 'restoredFromNotes' => 0, 'notesLeft' => 0];
+    private array $stats = ['clients' => 0, 'cars' => 0, 'accounts' => 0, 'carsWithoutClient' => 0, 'notes' => 0, 'restoredFromNotes' => 0, 'notesLeft' => 0];
 
     /** @return array<string, int> */
     public function run(): array
@@ -36,7 +36,6 @@ final class BackfillServiceClients
 
         $this->stats['clients'] = DetailingClient::query()->count() - $before;
         $this->stats['accounts'] = DetailingClient::query()->whereNotNull('owner_id')->count();
-        $this->stats['questions'] = DetailingClientCar::query()->whereNotNull('question_owner_id')->count();
         $this->stats['notesLeft'] = DetailingClientNote::query()->whereNull('migrated_at')->count();
 
         return $this->stats;

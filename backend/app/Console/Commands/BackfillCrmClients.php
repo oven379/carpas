@@ -27,7 +27,6 @@ class BackfillCrmClients extends Command
             ['Создано клиентов', $stats['clients']],
             ['Авто привязано к клиентам', $stats['cars']],
             ['Клиентов с аккаунтом КарПас (всего)', $stats['accounts']],
-            ['Контакты владельца не совпали — вопрос сервису', $stats['questions']],
             ['Авто без контактов, клиента нет', $stats['carsWithoutClient']],
             ['Перенесено заметок', $stats['notes']],
             ['Клиентов восстановлено из заметок', $stats['restoredFromNotes']],

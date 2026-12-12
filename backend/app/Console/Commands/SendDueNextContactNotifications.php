@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Models\AppNotification;
 use App\Models\AppSetting;
 use App\Models\CarEvent;
-use App\Models\DetailingClientCar;
 use App\Services\InternalNotificationService;
 use Illuminate\Console\Command;
 
@@ -21,7 +20,7 @@ class SendDueNextContactNotifications extends Command
         $dryRun = (bool) $this->option('dry-run');
 
         CarEvent::query()
-            ->with(['car', 'detailingClient.cars'])
+            ->with(['car', 'detailingClient'])
             ->where('source', 'service')
             ->where('is_draft', false)
             ->whereNotNull('detailing_id')
@@ -41,13 +40,7 @@ class SendDueNextContactNotifications extends Command
                         continue;
                     }
 
-                    // Авто теперь у другого человека — напоминать прежнему клиенту не о чем.
                     $client = $event->detailingClient;
-                    $soldByClient = $client?->cars->contains(fn (DetailingClientCar $link) => (int) $link->car_id === (int) $event->car_id
-                        && $link->ended_reason === DetailingClientCar::ENDED_OTHER_OWNER);
-                    if ($soldByClient) {
-                        continue;
-                    }
 
                     $created++;
                     if ($dryRun) {

@@ -101,7 +101,6 @@ class ServiceClientsTest extends FeatureTestCase
         $this->assertFalse($row['carAccessible']);
         $this->assertSame('BMW', $row['car']['make']);
         $this->getJson("/api/cars/{$carId}")->assertNotFound();
-        $this->assertDatabaseMissing('detailing_client_cars', ['question_owner_id' => $owner->id]);
     }
 
     public function test_other_owner_does_not_replace_client_and_his_contacts_stay_hidden(): void
@@ -112,9 +111,7 @@ class ServiceClientsTest extends FeatureTestCase
         $stranger = $this->owner(['phone' => '+79995556677', 'email' => 'stranger@example.test']);
         $this->attach($stranger, $carId);
 
-        $this->assertDatabaseHas('detailing_client_cars', [
-            'car_id' => $carId, 'status' => 'current', 'question_owner_id' => $stranger->id,
-        ]);
+        $this->assertDatabaseHas('detailing_client_cars', ['car_id' => $carId, 'status' => 'current']);
         [$row] = $this->rows($studio);
         $this->assertSame('Иван', $row['client']['name']);
         $this->assertFalse($row['client']['isRegisteredOwner']);
@@ -283,7 +280,7 @@ class ServiceClientsTest extends FeatureTestCase
         $stats = DB::transaction(fn () => (new BackfillServiceClients)->run());
 
         $this->assertSame(
-            ['clients' => 4, 'cars' => 3, 'accounts' => 2, 'questions' => 1, 'carsWithoutClient' => 1, 'notes' => 3, 'restoredFromNotes' => 1, 'notesLeft' => 1],
+            ['clients' => 4, 'cars' => 3, 'accounts' => 2, 'carsWithoutClient' => 1, 'notes' => 3, 'restoredFromNotes' => 1, 'notesLeft' => 1],
             $stats,
         );
         $ivan = DetailingClient::query()->where('owner_id', $owner->id)->firstOrFail();
@@ -291,7 +288,7 @@ class ServiceClientsTest extends FeatureTestCase
         $this->assertStringContainsString('после регистрации', $ivan->note);
         $this->assertSame(15, $ivan->discount_percent);
         $oleg = DetailingClient::query()->where('name', 'Олег')->firstOrFail();
-        $this->assertDatabaseHas('detailing_client_cars', ['detailing_client_id' => $oleg->id, 'question_owner_id' => $stranger->id]);
+        $this->assertDatabaseHas('detailing_client_cars', ['detailing_client_id' => $oleg->id, 'status' => 'current']);
         $this->assertDatabaseHas('car_events', ['car_id' => $sold->id, 'detailing_client_id' => $oleg->id]);
 
         $again = (new BackfillServiceClients)->run();
@@ -304,63 +301,6 @@ class ServiceClientsTest extends FeatureTestCase
         Car::query()->create(['detailing_id' => $this->detailing()->id, 'vin' => 'A1', 'client_name' => 'Иван']);
         $this->artisan('crm:backfill-clients --dry-run')->assertSuccessful();
         $this->assertDatabaseCount('detailing_clients', 0);
-    }
-
-    private function ownerQuestion(Detailing $studio): array
-    {
-        $carId = $this->addCar($studio);
-        $this->visit($carId);
-        $stranger = $this->owner(['phone' => '+79995556677', 'email' => 'stranger@example.test']);
-        $this->attach($stranger, $carId);
-        [$row] = $this->rows($studio);
-        $this->assertSame('BMW X5', $row['ownerQuestion']['carTitle']);
-        $this->getJson(self::CRM)->assertJsonPath('stats.ownerQuestions', 1);
-
-        return [$row, $stranger];
-    }
-
-    private function answer(array $row, string $answer)
-    {
-        return $this->postJson(self::CRM."/{$row['clientId']}/cars/{$row['ownerQuestion']['linkId']}/owner-question", ['answer' => $answer]);
-    }
-
-    public function test_owner_question_yes_binds_account_to_client(): void
-    {
-        $studio = $this->detailing();
-        [$row, $stranger] = $this->ownerQuestion($studio);
-        $this->answer($row, 'yes')->assertOk();
-
-        [$row] = $this->rows($studio);
-        $this->assertNull($row['ownerQuestion']);
-        $this->assertTrue($row['client']['isRegisteredOwner']);
-        $this->assertSame('Иван', $row['client']['name']);
-        $this->assertCount(1, $row['cars']);
-        $this->assertDatabaseHas('detailing_clients', ['id' => $row['clientId'], 'owner_id' => $stranger->id]);
-    }
-
-    public function test_owner_question_no_keeps_client_with_former_car(): void
-    {
-        $studio = $this->detailing();
-        [$row] = $this->ownerQuestion($studio);
-        $this->answer($row, 'no')->assertOk();
-
-        [$row] = $this->rows($studio);
-        $this->assertTrue($row['isFormerCar']);
-        $this->assertSame([], $row['cars']);
-        $this->assertSame('BMW', $row['formerCars'][0]['make']);
-        $this->assertNull($row['nextReminder']);
-        $this->getJson(self::CRM)->assertJsonPath('stats.withoutCars', 1)->assertJsonPath('stats.ownerQuestions', 0);
-        $this->assertDatabaseHas('detailing_client_cars', ['detailing_client_id' => $row['clientId'], 'ended_reason' => 'other_owner']);
-    }
-
-    public function test_owner_question_cannot_be_answered_by_other_service(): void
-    {
-        $studio = $this->detailing();
-        [$row] = $this->ownerQuestion($studio);
-
-        Sanctum::actingAs($this->detailing());
-        $this->answer($row, 'no')->assertNotFound();
-        $this->assertNotNull($this->rows($studio)[0]['ownerQuestion']);
     }
 
 }
