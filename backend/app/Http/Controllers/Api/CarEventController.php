@@ -134,6 +134,7 @@ class CarEventController extends Controller
             'type' => ['nullable', 'string'],
             'title' => ['nullable', 'string'],
             'mileageKm' => ['nullable'],
+            'priceRub' => ['nullable', 'integer', 'min:0', 'max:100000000'],
             'services' => ['nullable', 'array'],
             'maintenanceServices' => ['nullable', 'array'],
             'note' => ['nullable', 'string'],
@@ -199,6 +200,7 @@ class CarEventController extends Controller
             'type' => $data['type'] ?? 'visit',
             'title' => trim((string) ($data['title'] ?? '')),
             'mileage_km' => $incomingKm,
+            'price_rub' => isset($data['priceRub']) ? (int) $data['priceRub'] : null,
             'services' => $data['services'] ?? [],
             'maintenance_services' => $data['maintenanceServices'] ?? [],
             'note' => $data['note'] ?? null,
@@ -249,6 +251,13 @@ class CarEventController extends Controller
         }
         if (array_key_exists('mileageKm', $data)) {
             $evt->mileage_km = (int) $data['mileageKm'];
+        }
+        if (array_key_exists('priceRub', $data)) {
+            $price = $data['priceRub'];
+            if ($price !== null && $price !== '' && (! is_numeric($price) || (int) $price < 0 || (int) $price > 100000000)) {
+                throw ValidationException::withMessages(['priceRub' => 'Укажите стоимость в рублях.']);
+            }
+            $evt->price_rub = $price === null || $price === '' ? null : (int) $price;
         }
         if (array_key_exists('services', $data) && is_array($data['services'])) {
             $evt->services = $data['services'];
