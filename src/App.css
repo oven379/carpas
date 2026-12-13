@@ -466,16 +466,6 @@ button.nav__action { text-align: center; }
   }
 }
 
-/* «Войти» на публичной странице детейлинга: явно прозрачный фон, серая обводка */
-.nav__action.nav__action--showcaseLogin {
-  background: transparent;
-  color: var(--text-h);
-}
-
-.nav__action.nav__action--showcaseLogin:hover {
-  background: color-mix(in oklab, var(--muted) 8%, transparent);
-  color: var(--text-h);
-}
 
 .footerLegal {
   display: flex;
@@ -2094,18 +2084,6 @@ a.heroCoverStat--link:focus-visible {
   margin-top: 4px;
 }
 
-/* Главная: баннер с вордмарком и слоганом как в шапке */
-
-/* Аватар в блоке «Информация» на главной */
-
-.detPublicInfoCard__logo--homeImg {
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  box-sizing: border-box;
-}
-
 .kv__row--stack {
   align-items: flex-start;
 }
@@ -2161,149 +2139,6 @@ summary.carPage__recsSelect::-webkit-details-marker {
 /* Админка: подзаголовки панелей перед текстом или таблицей */
 .h2.adminPreview__panelTitle::after {
   content: ':';
-}
-
-/* Публичный лендинг детейлинга: блок «Информация» + логотип справа (без ссылки — клик не перезагружает страницу) */
-.publicDetailingPage a:not(.btn) {
-  color: var(--accent);
-  text-decoration-color: color-mix(in oklab, var(--accent) 55%, transparent);
-}
-
-.publicDetailingPage a:not(.btn):hover {
-  color: var(--accent-hover);
-  text-decoration-color: var(--accent);
-}
-
-.publicDetailingPage a:not(.btn):focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-
-.detPublicInfoCard__headRow {
-  display: flex;
-  gap: 20px;
-  align-items: flex-start;
-}
-
-.detPublicInfoCard__headMain {
-  flex: 1;
-  min-width: 0;
-}
-
-.detPublicInfoCard__headMain .h2 {
-  margin-bottom: 10px;
-}
-
-.detPublicInfoCard__logoCol {
-  flex-shrink: 0;
-}
-
-.detPublicInfoCard__logo {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: color-mix(in oklab, var(--bg) 58%, var(--code-bg));
-  box-shadow: none;
-}
-
-.detPublicInfoCard__logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  pointer-events: none;
-  user-select: none;
-}
-
-.detPublicInfoCard__logo .brandLogoLockup {
-  width: 100%;
-  height: 100%;
-  justify-content: center;
-  box-sizing: border-box;
-  padding: 6px;
-}
-
-.detPublicInfoCard__logo .brandLogoLockup__img {
-  height: auto !important;
-  max-height: 48px;
-  max-width: 100%;
-  width: auto;
-  object-fit: contain;
-}
-
-.detPublicInfoCard__logo--fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 22px;
-  letter-spacing: 0;
-  color: var(--text-h);
-}
-
-@media (max-width: 520px) {
-  .detPublicInfoCard__headRow {
-    flex-wrap: wrap;
-  }
-
-  .detPublicInfoCard__logoCol {
-    margin-left: auto;
-  }
-}
-
-/* Лендинг /d/…: «Услуги» — раскрытие списка в правом верхнем углу карточки */
-.detPublicServicesCard {
-  position: relative;
-}
-
-.detPublicServicesCard__title--withExpand {
-  padding-right: 48px;
-}
-
-.detPublicServicesCard__expand.dropdownCaretBtn--floating {
-  top: 14px;
-  right: 18px;
-}
-
-/* Предпросмотр услуг в настройках лендинга — та же кнопка в углу, что на /d/… */
-.detailingSettings__servicesPreview.detPublicServicesCard {
-  padding-top: 2px;
-}
-
-/* Сворачиваемые категории услуг на публичном лендинге (/d/…) */
-.detPublicSvcCat {
-  border-top: 1px solid var(--border-default);
-  padding-top: 12px;
-  margin-top: 12px;
-}
-
-.detPublicSvcCat:first-of-type {
-  border-top: 0;
-  padding-top: 0;
-  margin-top: 0;
-}
-
-.detPublicSvcCat__summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-
-.detPublicSvcCat__summary::-webkit-details-marker {
-  display: none;
-}
-
-.detPublicSvcCat__title {
-  margin: 0;
-}
-
-.detPublicSvcCat__body {
-  margin-top: 12px;
 }
 
 .detailingCustomOfferRow {
@@ -3682,14 +3517,16 @@ a.backNav {
   overflow: hidden;
 }
 
-.carPage__editClient {
+.carPage__clientActions {
   float: right;
   margin-left: 12px;
 }
 
 @media (max-width: 520px) {
-  .carPage__editClient + * {
-    clear: both;
+  .carPage__clientActions {
+    float: none;
+    justify-content: flex-end;
+    margin: 0 0 12px;
   }
 }
 
@@ -3731,11 +3568,12 @@ a.backNav {
   flex: 1 1 0;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
 }
 
 .carPage__detailingOwnerProfileName {
+  flex-basis: 100%;
   font-weight: 650;
   font-size: var(--font-size-lead);
   line-height: 1.35;
@@ -3784,7 +3622,7 @@ a.backNav {
   }
 
   .carPage__detailingOwnerProfileBody {
-    align-items: center;
+    justify-content: center;
     width: 100%;
   }
 }
@@ -5480,73 +5318,6 @@ button.garageSettings__thumb--avatar {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-}
-
-/* Лендинг партнёра. Телефон: информация, услуги, связаться, описание, фото (колонки «растворяются», порядок через order).
-   Компьютер: слева одна составная карточка (информация, описание, фото), справа услуги и связь. */
-.detPublicLayout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-.detPublicLayout__col {
-  display: contents;
-}
-
-.detPublicLayout__info {
-  order: 1;
-}
-
-.detPublicLayout__services {
-  order: 2;
-}
-
-.detPublicLayout__contact {
-  order: 3;
-}
-
-.detPublicLayout__desc {
-  order: 4;
-}
-
-.detPublicLayout__photos {
-  order: 5;
-}
-
-@media (min-width: 981px) {
-  .detPublicLayout {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .detPublicLayout__col {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .detPublicLayout__col--right {
-    gap: 12px;
-  }
-
-  /* Левая колонка выглядит как одна карточка с разделителями. */
-  .detPublicLayout__col--left > .card {
-    border-radius: 0;
-  }
-
-  .detPublicLayout__col--left > .card:not(:last-child) {
-    border-bottom: 0;
-  }
-
-  .detPublicLayout__col--left > .card:first-child {
-    border-top-left-radius: var(--radius-lg);
-    border-top-right-radius: var(--radius-lg);
-  }
-
-  .detPublicLayout__col--left > .card:last-child {
-    flex: 1;
-    border-bottom-left-radius: var(--radius-lg);
-    border-bottom-right-radius: var(--radius-lg);
-  }
 }
 
 .authHub__intro {
@@ -9140,14 +8911,6 @@ a.btn.carPage__recsAddVisitFull,
   margin-bottom: 28px;
 }
 
-.detCrm__sectionTitle {
-  margin: 0 0 12px;
-  font-size: var(--font-size-title-sm);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -.02em;
-}
-
 /* Показатели CRM: одна карточка, число над подписью, разделители между показателями. */
 .detCrmStats {
   display: grid;
@@ -9206,18 +8969,19 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .detCrm__toolbar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .detCrm__search {
   position: relative;
-  flex: 1 1 280px;
+  justify-self: end;
+  width: 100%;
   min-width: 0;
-  max-width: 400px;
-  margin-inline-start: auto;
+  max-width: 420px;
 }
 
 .detCrm__search .input {
@@ -9232,10 +8996,6 @@ a.btn.carPage__recsAddVisitFull,
   transform: translateY(-50%);
   color: var(--text-secondary);
   pointer-events: none;
-}
-
-.detCrm__results {
-  margin-top: 20px;
 }
 
 .detCrm__listCard {
@@ -9260,12 +9020,7 @@ a.btn.carPage__recsAddVisitFull,
 }
 
 .detCrm__listHead {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-  color: var(--muted);
-  font-size: var(--font-size-caption);
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .detCrm__rows {
@@ -9275,8 +9030,8 @@ a.btn.carPage__recsAddVisitFull,
 
 .detCrmRow {
   position: relative;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .detCrmRow:where(:last-child) {
@@ -9643,11 +9398,15 @@ a.btn.carPage__recsAddVisitFull,
     display: none;
   }
 
-  .detCrm__listCard {
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    overflow: visible;
+  .detCrm__toolbar {
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+
+  .detCrm__search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    max-width: none;
   }
 
   .detCrm__rows {

@@ -143,6 +143,10 @@ class DetailingCrmApiTest extends FeatureTestCase
             // Одна строка — один клиент: два авто Ивана вместе, главное — где был последний визит.
             ->assertJsonCount(2, 'items')
             ->assertJsonPath('stats.cars', 3)
+            ->assertJsonPath('stats.visits', 2)
+            ->assertJsonPath('stats.withVisits', 2)
+            ->assertJsonPath('stats.trends.withVisits', [0, 1, 2])
+            ->assertJsonPath('stats.trends.visits', [0, 1, 2])
             ->assertJsonPath('stats.clients', 2)
             ->assertJsonPath('stats.remindersDue', 1)
             ->assertJsonPath('items.0.car.make', 'Acura')

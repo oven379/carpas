@@ -4,7 +4,6 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AppDialog } from '../AppDialog.jsx'
 import { ServiceClientQr } from '../ServiceClientQr.jsx'
 import { DetailingClientNote } from '../DetailingClientNote.jsx'
-import { SectionTabs } from '../SectionTabs.jsx'
 import { useRepo } from '../useRepo.js'
 import { Card, Input, PageLoadSpinner } from '../components.jsx'
 import { useDetailing } from '../useDetailing.js'
@@ -23,11 +22,13 @@ import { buildCarFromQuery, buildCarSubRoutePath } from '../carNav.js'
 import { dedupeOfferedStrings } from '../../lib/serviceCatalogs.js'
 import { staleVisitDays } from '../../lib/businessTypes.js'
 
-const CLIENT_FILTERS = new Set(['all', 'today', 'stale', 'nocar'])
+const CLIENT_FILTERS = new Map([
+  ['all', 'Все'],
+  ['today', 'Сегодня'],
+  ['stale', 'Давно не были'],
+  ['nocar', 'Без авто'],
+])
 const PAGE_SIZE = 15
-/** «Визиты в ноябре»: бэкенд считает визиты с начала текущего месяца. */
-const MONTH_IN_PREPOSITIONAL = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре']
-
 const LEGACY_SERVICE_LABELS = new Map([
   ['ceramic', 'Керамика'],
   ['wash', 'Мойка'],
@@ -202,11 +203,11 @@ function ClientNoteHint({ note }) {
 
 function StatTrend({ values, value }) {
   const gradient = useId()
-  const points = values?.length > 1 ? values : [value, value]
-  const low = Math.min(...points)
-  const range = Math.max(...points) - low
+  const points = values?.length > 1 && values.at(-1) === value
+    ? (values[0] === 0 ? values : [0, ...values])
+    : [0, value]
   const step = 160 / (points.length - 1)
-  const height = number => 48 - (number - low) * 43 / (range || 1)
+  const height = number => 48 - Math.min(number / value, 1) * 43
   let line = `M0 ${height(points[0])}`
   for (let i = 1; i < points.length; i++) {
     const mid = (i - 0.5) * step
@@ -215,7 +216,7 @@ function StatTrend({ values, value }) {
   }
   return (
     <svg className="detCrmStat__trend" viewBox="0 0 160 64" preserveAspectRatio="none" role="img"
-      aria-label={`С начала месяца: ${points[0]} → ${value}`}>
+      aria-label={`За весь период: ${points[0]} → ${value}`}>
       <defs>
         <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="currentColor" stopOpacity=".3" />
@@ -244,8 +245,6 @@ export default function DetailingClientsPage() {
   const query = sp.get('q') || ''
   const filterRaw = sp.get('filter') || 'all'
   const filter = CLIENT_FILTERS.has(filterRaw) ? filterRaw : 'all'
-  const tabsId = useId()
-  const panelId = `${tabsId}-panel`
   const pageRaw = parseInt(sp.get('page') || '1', 10)
   const page = Number.isFinite(pageRaw) && pageRaw >= 1 ? pageRaw : 1
 
@@ -289,7 +288,6 @@ export default function DetailingClientsPage() {
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
   const pageRows = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE)
-  const noCarCount = data.items.filter((row) => row.isFormerCar).length
   const selected = selectedId
     ? data.items.find((row) => row.id === selectedId) ??
       data.items.find((row) => row.cars?.some((car) => String(car.id) === selectedId)) ??
@@ -303,12 +301,6 @@ export default function DetailingClientsPage() {
     if (!selected && dialog.open) dialog.close()
   }, [selected, busy, loading])
 
-  const filters = useMemo(() => [
-    { id: 'all', label: 'Все' },
-    { id: 'today', label: 'Сегодня' },
-    { id: 'stale', label: 'Давно не были' },
-    { id: 'nocar', label: 'Без авто', count: noCarCount },
-  ], [noCarCount])
   function setFilter(next) {
     const n = new URLSearchParams(sp)
     if (next === 'all') n.delete('filter')
@@ -377,7 +369,10 @@ export default function DetailingClientsPage() {
     )
   }
 
-  const stats = data.stats || {}
+  const stats = {
+    ...data.stats,
+    visits: data.stats.visits ?? data.items.reduce((sum, row) => sum + Number(row.stats?.visitsCount || 0), 0),
+  }
   const clientsQuery = new URLSearchParams(sp)
   clientsQuery.delete('id')
   const from = `/detailing/clients${clientsQuery.size ? `?${clientsQuery}` : ''}`
@@ -387,11 +382,6 @@ export default function DetailingClientsPage() {
   return (
     <div className="container detCrm">
       <div className="detCrm__head">
-        <div className="breadcrumbs">
-          <Link to="/detailing">Кабинет</Link>
-          <span> / </span>
-          <span>Клиенты</span>
-        </div>
         <div className="row spread gap wrap">
           <h1 className="h1" style={{ margin: 0 }}>Клиенты и автомобили</h1>
           <button type="button" className="btn detCrm__addCar" data-variant="primary" onClick={() => nav(`/create${profileQuery}`)}>
@@ -405,7 +395,7 @@ export default function DetailingClientsPage() {
           {[
             ['Клиенты', 'clients'],
             ['Авто', 'cars'],
-            [`Визиты в ${MONTH_IN_PREPOSITIONAL[new Date().getMonth()]}`, 'visitsThisMonth'],
+            ['Визиты за всё время', 'visits'],
             ['Авто с визитами', 'withVisits'],
           ].map(([label, key]) => (
             <div className="card detCrmStat" key={label}>
@@ -423,24 +413,14 @@ export default function DetailingClientsPage() {
 
       {error ? <Card className="card pad detCrm__error">{error}</Card> : null}
 
-      <section aria-labelledby="detCrmClientsTitle">
-        <h2 className="h2 detCrm__sectionTitle" id="detCrmClientsTitle">Клиенты</h2>
+      <section className="card pad detCrm__listCard" aria-labelledby="detCrmClientsTitle">
         <div className="detCrm__toolbar">
-          <SectionTabs
-            tabsId={tabsId}
-            panelId={panelId}
-            label="Фильтр клиентов"
-            tabs={filters.map(({ id, label, count }) => ({
-              key: id,
-              label: count > 0 ? `${label} (${count > 9 ? '9+' : count})` : label,
-            }))}
-            selectedTab={filter}
-            onSelect={setFilter}
-          />
+          <h2 className="h2 carPage__sectionTitle carPage__sectionTitle--solo" id="detCrmClientsTitle">Клиенты</h2>
           <div className="detCrm__search">
             <Search className="detCrm__searchIcon" size={18} aria-hidden="true" />
             <Input
               className="input"
+              type="search"
               value={query}
               placeholder="Поиск по имени, телефону, VIN или госномеру"
               aria-label="Поиск клиентов и автомобилей"
@@ -449,125 +429,123 @@ export default function DetailingClientsPage() {
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
+          <select
+            className="input carHistoryTable__sort"
+            aria-label="Фильтр клиентов"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+          >
+            {Array.from(CLIENT_FILTERS, ([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </select>
         </div>
-
-        <div
-          className="detCrm__results"
-          id={panelId}
-          role="tabpanel"
-          aria-labelledby={`${tabsId}-tab-${filter}`}
-        >
-          <Card className="card detCrm__listCard">
-            <div className="detCrm__listHead">
-              <div className="detCrm__columns">
-                <span>Клиент</span>
-                <span>Автомобиль</span>
-                <span>Последний визит</span>
-                <span>Дата визита</span>
-              </div>
-              <span className="visuallyHidden">Действия</span>
-            </div>
-            <div className="detCrm__rows">
-              {pageRows.map((row) => {
-                const c = row.car || {}
-                const cl = row.client || {}
-                const phoneUi = displayRuPhone(cl.phone)
-                const note = String(cl.note || '').trim()
-                const lastService = dedupeOfferedStrings(row.lastVisit?.services).at(-1)
-                const visitDate = fmtDate(row.lastVisit?.at)
-                const accessibleCar = row.isFormerCar ? null : row.carAccessible ? c : row.cars?.find((car) => car.accessible)
-                const profileLabel = `Профиль клиента: ${clientName(row)}, ${carsSummary(row)}`
-                const action = clientAction(row, from)
-                return (
-                  <div className="detCrmRow" key={row.id}>
-                    {accessibleCar ? (
-                      <Link className="detCrmRow__profile" to={`/car/${accessibleCar.id}${profileQuery}`} aria-label={profileLabel} />
+        <div className="detCrm__listHead">
+          <div className="detCrm__columns">
+            <span>Клиент</span>
+            <span>Автомобиль</span>
+            <span>Последний визит</span>
+            <span>Дата визита</span>
+          </div>
+          <span className="visuallyHidden">Действия</span>
+        </div>
+        <div className="detCrm__rows">
+          {pageRows.map((row) => {
+            const c = row.car || {}
+            const cl = row.client || {}
+            const phoneUi = displayRuPhone(cl.phone)
+            const note = String(cl.note || '').trim()
+            const lastService = dedupeOfferedStrings(row.lastVisit?.services).at(-1)
+            const visitDate = fmtDate(row.lastVisit?.at)
+            const accessibleCar = row.isFormerCar ? null : row.carAccessible ? c : row.cars?.find((car) => car.accessible)
+            const profileLabel = `Профиль клиента: ${clientName(row)}, ${carsSummary(row)}`
+            const action = clientAction(row, from)
+            return (
+              <div className="detCrmRow" key={row.id}>
+                {accessibleCar ? (
+                  <Link className="detCrmRow__profile" to={`/car/${accessibleCar.id}${profileQuery}`} aria-label={profileLabel} />
+                ) : (
+                  <button type="button" className="detCrmRow__profile" aria-label={profileLabel} onClick={() => setSelectedClient(row.id)} />
+                )}
+                <div className="detCrm__columns detCrmRow__details">
+                  <span className="detCrmRow__client">
+                    <span className="detCrmRow__avatar"><ClientAvatar row={row} /></span>
+                    <span className="detCrmRow__clientText">
+                      <span className="detCrmRow__name">
+                        <strong>{clientName(row)}</strong>
+                        {note ? <ClientNoteHint note={note} /> : null}
+                      </span>
+                      <small>{phoneUi.display || cl.email || 'Контакт не указан'}</small>
+                    </span>
+                  </span>
+                  <span className="detCrmRow__car">
+                    <strong>{carsSummary(row)}</strong>
+                    {row.isFormerCar ? <small>Без авто</small> : <small>{[c.year ? `${c.year} г` : '', fmtPlateFull(c.plate, c.plateRegion)].filter(Boolean).join(' · ') || c.vin || '—'}</small>}
+                  </span>
+                  <span className="detCrmRow__visit">
+                    {row.lastVisit ? (
+                      <>
+                        {lastService ? <small>{LEGACY_SERVICE_LABELS.get(lastService) || lastService}</small> : null}
+                        <span className="detCrmRow__visitTitle">{row.lastVisit.title || 'Визит'}</span>
+                        <small>{row.lastVisit.mileageKm ? fmtKm(row.lastVisit.mileageKm) : 'Пробег не указан'}</small>
+                      </>
                     ) : (
-                      <button type="button" className="detCrmRow__profile" aria-label={profileLabel} onClick={() => setSelectedClient(row.id)} />
+                      <>
+                        <strong>Нет визитов</strong>
+                        <small>{`${row.stats?.visitsCount || 0} визитов`}</small>
+                      </>
                     )}
-                    <div className="detCrm__columns detCrmRow__details">
-                      <span className="detCrmRow__client">
-                        <span className="detCrmRow__avatar"><ClientAvatar row={row} /></span>
-                        <span className="detCrmRow__clientText">
-                          <span className="detCrmRow__name">
-                            <strong>{clientName(row)}</strong>
-                            {note ? <ClientNoteHint note={note} /> : null}
-                          </span>
-                          <small>{phoneUi.display || cl.email || 'Контакт не указан'}</small>
-                        </span>
-                      </span>
-                      <span className="detCrmRow__car">
-                        <strong>{carsSummary(row)}</strong>
-                        {row.isFormerCar ? <small>Без авто</small> : <small>{[c.year ? `${c.year} г` : '', fmtPlateFull(c.plate, c.plateRegion)].filter(Boolean).join(' · ') || c.vin || '—'}</small>}
-                      </span>
-                      <span className="detCrmRow__visit">
-                        {row.lastVisit ? (
-                          <>
-                            {lastService ? <small>{LEGACY_SERVICE_LABELS.get(lastService) || lastService}</small> : null}
-                            <span className="detCrmRow__visitTitle">{row.lastVisit.title || 'Визит'}</span>
-                            <small>{row.lastVisit.mileageKm ? fmtKm(row.lastVisit.mileageKm) : 'Пробег не указан'}</small>
-                          </>
-                        ) : (
-                          <>
-                            <strong>Нет визитов</strong>
-                            <small>{`${row.stats?.visitsCount || 0} визитов`}</small>
-                          </>
-                        )}
-                      </span>
-                      <span className="detCrmRow__visitDate">
-                        {visitDate ? <time dateTime={row.lastVisit.at}>{visitDate}</time> : '—'}
-                      </span>
-                    </div>
-                    <Link
-                      className="btn detCrmRow__action"
-                      data-variant="secondary"
-                      to={action.to}
-                      aria-label={`${action.label}: ${clientName(row)}`}
-                    >
-                      {action.label}
-                    </Link>
-                  </div>
-                )
-              })}
-              {!rows.length ? (
-                <div className="detCrm__empty muted">Клиентов по этому поиску нет.</div>
-              ) : null}
-            </div>
-            {totalPages > 1 ? (
-              <div className="detCrm__pagination">
-                <button
-                  type="button"
-                  className="detCrm__pageBtn"
-                  disabled={currentPage <= 1}
-                  onClick={() => setPage(currentPage - 1)}
+                  </span>
+                  <span className="detCrmRow__visitDate">
+                    {visitDate ? <time dateTime={row.lastVisit.at}>{visitDate}</time> : '—'}
+                  </span>
+                </div>
+                <Link
+                  className="btn detCrmRow__action"
+                  data-variant="secondary"
+                  to={action.to}
+                  aria-label={`${action.label}: ${clientName(row)}`}
                 >
-                  ←
-                </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    className={`detCrm__pageBtn${p === currentPage ? ' is-active' : ''}`}
-                    onClick={() => setPage(p)}
-                  >
-                    {p}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className="detCrm__pageBtn"
-                  disabled={currentPage >= totalPages}
-                  onClick={() => setPage(currentPage + 1)}
-                >
-                  →
-                </button>
-                <span className="detCrm__pageInfo muted small">
-                  {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, rows.length)} из {rows.length}
-                </span>
+                  {action.label}
+                </Link>
               </div>
-            ) : null}
-          </Card>
+            )
+          })}
+          {!rows.length ? (
+            <div className="detCrm__empty muted">Клиентов по этому поиску нет.</div>
+          ) : null}
         </div>
+        {totalPages > 1 ? (
+          <div className="detCrm__pagination">
+            <button
+              type="button"
+              className="detCrm__pageBtn"
+              disabled={currentPage <= 1}
+              onClick={() => setPage(currentPage - 1)}
+            >
+              ←
+            </button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+              <button
+                key={p}
+                type="button"
+                className={`detCrm__pageBtn${p === currentPage ? ' is-active' : ''}`}
+                onClick={() => setPage(p)}
+              >
+                {p}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="detCrm__pageBtn"
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage(currentPage + 1)}
+            >
+              →
+            </button>
+            <span className="detCrm__pageInfo muted small">
+              {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, rows.length)} из {rows.length}
+            </span>
+          </div>
+        ) : null}
       </section>
       <AppDialog ref={dialogRef} title={selected ? clientName(selected) : 'Профиль клиента'} onClose={() => setSelectedClient(null)} dismissDisabled={deletingClient}>
         {selected ? (

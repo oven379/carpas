@@ -1,6 +1,7 @@
 import { initialMaintenance, maintenanceProgress } from './carpas-demo-maintenance.mjs'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { json } from 'node:stream/consumers'
 
@@ -21,6 +22,16 @@ const detailing = {
   profileCompleted: true,
   city: 'Москва',
 }
+
+const demoWorkPhotos = new Map([
+  'visit-01-wash-foam.png',
+  'visit-02-polishing.png',
+  'visit-03-interior-cleaning.png',
+  'visit-08-final-delivery.png',
+].map(file => [
+  `/storage/demo-work/${file}`,
+  new URL(`../backend/database/seeders/demo-assets/demo-car-photos/owner01-car01-audi-a4-2020/${file}`, import.meta.url),
+]))
 
 const partnerRoutes = new Map([
   ['/api/me', { detailing }],
@@ -174,6 +185,28 @@ export function createDemoApi() {
 
   return createServer(async (request, response) => {
     const { pathname, searchParams } = new URL(request.url, `http://${host}`)
+    if (request.method === 'GET' && demoWorkPhotos.has(pathname)) {
+      const file = await readFile(demoWorkPhotos.get(pathname)).catch(() => null)
+      if (!file) return sendJson(response, 404, { message: 'Not Found' })
+      return response.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'max-age=3600' }).end(file)
+    }
+    if (request.method === 'GET' && pathname === `/api/public/detailings/${detailing.id}`) {
+      const { id, name, businessType, city } = detailing
+      return sendJson(response, 200, {
+        detailing: {
+          id, name, businessType, city,
+          address: 'ул. Автозаводская, 23',
+          phone: '+7 000 000 00 00',
+          workingHours: 'Ежедневно с 9:00 до 21:00',
+          website: 'https://example.com',
+          description: 'Ухаживаем за кузовом и салоном автомобиля. Перед началом работ осматриваем машину вместе с вами, согласуем стоимость и сроки. После визита отправляем фото и рекомендации по уходу.',
+          servicesOffered: ['Детейлинг-мойка', 'Полировка кузова', 'Химчистка салона', 'Керамическое покрытие', 'Антидождь'],
+          customServiceCategories: [{ title: 'Защита кузова', services: ['Оклейка зон риска', 'Бронирование фар'] }],
+        },
+        carsCount: cabinetCars.size,
+        lastWorkPhotos: [...demoWorkPhotos.keys()],
+      })
+    }
     if (pathname === '/api/owners/login' || pathname === '/api/detailings/login') {
       if (request.method !== 'POST') {
         return sendJson(response, 405, { message: 'Method Not Allowed' }, { Allow: 'POST' })

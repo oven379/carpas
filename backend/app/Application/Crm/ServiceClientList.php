@@ -73,55 +73,63 @@ final class ServiceClientList
             })
             ->values();
 
-        $today = now();
-        $month = $today->copy()->startOfMonth();
-        $visitDates = CarEvent::query()
-            ->where('detailing_id', $detailing->id)
-            ->where('source', 'service')
-            ->where('at', '>=', $month)
-            ->pluck('at');
-
-        // Reconstruct growth of the current CRM list from creation and first visit dates.
-        $dates = ['clients' => [], 'cars' => [], 'withVisits' => [], 'visitsThisMonth' => $visitDates->all()];
+        // A CRM row can represent several cars. Count each current car once.
+        $dates = ['clients' => [], 'cars' => [], 'withVisits' => [], 'visits' => []];
         foreach ($rows as $row) {
             if ($row['client']) {
                 $dates['clients'][] = $row['client']->created_at;
                 foreach ($row['current'] as $link) {
-                    $dates['cars'][] = $link->created_at;
+                    $dates['cars'][$link->car_id] = $link->created_at;
                 }
             } else {
-                $dates['cars'][] = $row['car']->created_at;
-            }
-            if ($row['visits']->isNotEmpty() && (! $row['client'] || $row['current']->isNotEmpty())) {
-                $first = $row['visits']->last();
-                $dates['withVisits'][] = $first->at ?? $first->created_at;
+                $dates['cars'][$row['car']->id] = $row['car']->created_at;
             }
         }
-        $trends = [];
-        foreach ($dates as $key => $timestamps) {
-            $daily = array_fill(0, $today->day + 1, 0);
-            foreach ($timestamps as $timestamp) {
-                $day = ! $timestamp || $timestamp < $month ? 0 : min($today->day, $timestamp->day);
-                $daily[$day]++;
+
+        $month = now()->startOfMonth();
+        $visitsThisMonth = 0;
+        foreach ($visits as $visit) {
+            $at = $visit->at ?? $visit->created_at;
+            $dates['visits'][] = $at;
+            if ($at && $at >= $month) {
+                $visitsThisMonth++;
             }
-            for ($day = 1; $day <= $today->day; $day++) {
-                $daily[$day] += $daily[$day - 1];
+            $id = $visit->car_id;
+            if (array_key_exists($id, $dates['cars'])) {
+                $first = $dates['withVisits'][$id] ?? null;
+                $dates['withVisits'][$id] = $first && (! $at || $first < $at) ? $first : $at;
             }
-            $trends[$key] = $daily;
         }
 
         return [
             'items' => $items,
-            'stats' => [
-                'clients' => $items->pluck('clientId')->filter()->count(),
-                'cars' => $items->sum(fn (array $row) => count($row['cars'])),
-                'visitsThisMonth' => $visitDates->count(),
-                'trends' => $trends,
+            'stats' => array_map('count', $dates) + [
+                'visitsThisMonth' => $visitsThisMonth,
+                'trends' => array_map([self::class, 'trend'], $dates),
                 'remindersDue' => $items->filter(fn (array $row) => $row['flags']['needsReminder'])->count(),
-                'withVisits' => $items->filter(fn (array $row) => $row['flags']['hasVisits'] && ! $row['isFormerCar'])->count(),
                 'withoutCars' => $items->filter(fn (array $row) => $row['isFormerCar'])->count(),
             ],
         ];
+    }
+
+    /** One point per day with activity, over the complete history. */
+    private static function trend(array $dates): array
+    {
+        $increments = [];
+        foreach ($dates as $date) {
+            $day = $date?->toDateString() ?? '';
+            $increments[$day] = ($increments[$day] ?? 0) + 1;
+        }
+        ksort($increments);
+
+        $total = 0;
+        $points = [0];
+        foreach ($increments as $increment) {
+            $total += $increment;
+            $points[] = $total;
+        }
+
+        return $points;
     }
 
     /**

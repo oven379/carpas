@@ -8,10 +8,10 @@ import { OwnerCarQrButton } from '../OwnerCarQrButton.jsx'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { CarFront, ChevronLeft, ChevronRight, Copy, Gauge } from 'lucide-react'
+import { CarFront, ChevronLeft, ChevronRight, Copy, Gauge, Trash2 } from 'lucide-react'
 import { SectionTabs } from '../SectionTabs.jsx'
 import { useRepo } from '../useRepo.js'
-import { BackNav, Card, DropdownCaretIcon, PageLoadSpinner, Pill } from '../components.jsx'
+import { BackNav, Card, DropdownCaretIcon, IconButton, PageLoadSpinner, Pill } from '../components.jsx'
 import { displayRuPhone, fmtKm, fmtPlateFull } from '../../lib/format.js'
 import { useDetailing } from '../useDetailing.js'
 import { normalizeCarEventServices } from '../../lib/serviceCatalogs.js'
@@ -28,6 +28,55 @@ import { carDocHasImageThumbnail } from '../../lib/carDocDisplay.js'
 import { resolveEffectiveMileageKm } from '../../lib/carMileage.js'
 import { useVisibleAutoRefresh } from '../useVisibleAutoRefresh.js'
 import { showToast } from '../toast.jsx'
+import { AppDialog } from '../AppDialog.jsx'
+import { formatHttpErrorMessage } from '../../api/http.js'
+
+function DeleteClientButton({ clientId, returnTo }) {
+  const dialog = useRef(null)
+  const repo = useRepo()
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function deleteClient() {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      await repo.deleteDetailingClient(clientId)
+      navigate(returnTo, { replace: true })
+      showToast('Клиент удалён', 'success')
+    } catch (e) {
+      setError(formatHttpErrorMessage(e))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <IconButton label="Удалить клиента" variant="danger" onClick={() => dialog.current.showModal()}>
+        <Trash2 size={18} aria-hidden="true" />
+      </IconButton>
+      <AppDialog
+        ref={dialog}
+        title="Вы действительно хотите удалить этого клиента?"
+        dismissDisabled={busy}
+        onClose={() => setError('')}
+      >
+        <p className="muted">Восстановить карточку клиента будет невозможно. Аккаунт владельца и история визитов сохранятся.</p>
+        {error ? <p role="alert">{error}</p> : null}
+        <div className="row gap wrap">
+          <button type="button" className="btn" data-variant="danger" disabled={busy} onClick={deleteClient}>
+            {busy ? 'Удаление…' : 'Удалить'}
+          </button>
+          <button type="button" className="btn" data-variant="secondary" disabled={busy} onClick={() => dialog.current.close()}>
+            Отменить
+          </button>
+        </div>
+      </AppDialog>
+    </>
+  )
+}
 
 export default function CarPage({ vehicleSwitch }) {
   const { id: targetId } = useParams()
@@ -127,6 +176,13 @@ export default function CarPage({ vehicleSwitch }) {
 
   const crmRows = mode === 'detailing' && crm?.detailingId === detailingId ? crm.rows : null
   const crmRow = crmRows?.find(row => row.cars?.some(car => car.accessible && String(car.id) === id))
+  const clientEmail = String(crmRow?.client?.email ?? car?.clientEmail ?? '').trim()
+  const clientEmailRow = clientEmail ? (
+    <div className="carPage__detailingOwnerProfileRow">
+      <span className="carPage__detailingOwnerProfileKey">Электронная почта:</span>{' '}
+      <a className="carPage__detailingOwnerProfilePhone" href={`mailto:${clientEmail}`}>{clientEmail}</a>
+    </div>
+  ) : null
   const clientCars = useMemo(() => crmRow?.cars.filter(car => car.accessible) ?? [], [crmRow])
   const carIndex = clientCars.findIndex(row => String(row.id) === id)
 
@@ -208,8 +264,6 @@ export default function CarPage({ vehicleSwitch }) {
   }
 
   const listReturn = resolveCarListReturnPath(mode, fromParam)
-  const clientProfileQuery = new URLSearchParams(listReturn.startsWith('/detailing/clients?') ? listReturn.split('?')[1] : '')
-  if (crmRow?.clientId) clientProfileQuery.set('id', crmRow.id)
   const backTitle =
     mode === 'detailing'
       ? 'К кабинету'
@@ -270,7 +324,9 @@ export default function CarPage({ vehicleSwitch }) {
       {mode === 'detailing' && car ? (
         <Card className="card pad carPage__detailingClientCard" style={{ marginBottom: 16 }}>
           {crmRow?.clientId ? (
-            <Link className="btn carPage__editClient" data-variant="secondary" to={`/detailing/clients?${clientProfileQuery}`}>Редактировать</Link>
+            <div className="row gap carPage__clientActions">
+              <DeleteClientButton key={crmRow.clientId} clientId={crmRow.clientId} returnTo={listReturn.startsWith('/detailing/clients') ? listReturn : '/detailing/clients'} />
+            </div>
           ) : null}
           {detailingAccess?.label === 'Заявка владельца' ? (
             <div className="carPage__detailingClientCardHead">
@@ -315,6 +371,7 @@ export default function CarPage({ vehicleSwitch }) {
                     <span className="carPage__detailingOwnerProfileVal muted">Нет данных</span>
                   )}
                 </div>
+                {clientEmailRow}
               </div>
             </div>
           ) : detailingAccess?.label === 'Заявка владельца' ? (
@@ -356,6 +413,7 @@ export default function CarPage({ vehicleSwitch }) {
                     <span className="carPage__detailingOwnerProfileVal muted">Нет данных</span>
                   )}
                 </div>
+                {clientEmailRow}
               </div>
             </div>
           )}
