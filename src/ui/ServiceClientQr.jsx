@@ -29,7 +29,7 @@ export function ServiceClientQr({ carId, carName }) {
       <AppDialog ref={dialog} title="QR-код для клиента">
         <div className="qrDialog">
           <p className="muted small">
-            Клиент сканирует код камерой телефона, регистрируется в КарПас — и {carName || 'авто'} сразу в его гараже.
+            Клиент сканирует код камерой телефона, регистрируется в КарПас - и {carName || 'авто'} сразу в его гараже.
             Код действует 30 дней и срабатывает один раз.
           </p>
           {state.loading ? <p className="muted small" role="status">Готовим код…</p> : null}
