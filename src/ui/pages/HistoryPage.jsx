@@ -18,7 +18,6 @@ import {
   fmtDate,
   fmtDateTime,
   fmtKm,
-  fmtRub,
   normDigits,
   PHOTO_UPLOAD_EMPTY_THUMB_HINT,
   PHOTO_UPLOAD_HINTS_PARAGRAPH,
@@ -143,7 +142,7 @@ function DetailingLastVisitPreview({ event, docsForEvent, setPhotoLb }) {
           ·{' '}
         </span>
         <span className="eventMeta__km">{fmtKm(e.mileageKm)}</span>
-        {e.priceRub != null ? <span className="eventMeta__price"> · {fmtRub(e.priceRub)}</span> : null}
+        {e.price ? <span className="eventMeta__price"> · {e.price}</span> : null}
       </div>
       {Array.isArray(e.maintenanceServices) && e.maintenanceServices.length ? (
         <div className="rowItem__sub">
@@ -502,7 +501,7 @@ export default function HistoryPage() {
   const [draft, setDraft] = useState({
     title: '',
     mileageKm: '',
-    priceRub: '',
+    price: '',
     note: '',
     internalNote: '',
     nextContactAt: '',
@@ -616,7 +615,7 @@ export default function HistoryPage() {
       setDraft({
         title: clampVisitTitleInput(ne.title || ''),
         mileageKm: ne.mileageKm || '',
-        priceRub: ne.priceRub != null ? String(ne.priceRub) : '',
+        price: ne.price || '',
         note:
           mode === 'detailing'
             ? clampVisitNoteInput(String(ne.note || ''))
@@ -670,7 +669,7 @@ export default function HistoryPage() {
           setDraft({
             title: clampVisitTitleInput(ne.title || ''),
             mileageKm: ne.mileageKm || '',
-            priceRub: ne.priceRub != null ? String(ne.priceRub) : '',
+            price: ne.price || '',
             note:
               mode === 'detailing'
                 ? clampVisitNoteInput(String(ne.note || ''))
@@ -707,7 +706,7 @@ export default function HistoryPage() {
         setDraft({
           title: '',
           mileageKm: '',
-          priceRub: '',
+          price: '',
           note: '',
           internalNote: '',
           nextContactAt: '',
@@ -823,7 +822,7 @@ export default function HistoryPage() {
     return {
       title: clampVisitTitle(draft.title),
       mileageKm: draft.mileageKm,
-      priceRub: draft.priceRub === '' || draft.priceRub == null ? null : Number(draft.priceRub),
+      price: String(draft.price || '').trim(),
       ...(dateChanged ? { at: isoFromDateInput(draft.visitDate) } : {}),
       note: String(draft.note || '').trim().slice(0, VISIT_NOTE_MAX_LEN) || null,
       ...visitServicesPayload,
@@ -860,7 +859,7 @@ export default function HistoryPage() {
     draft.maintenanceServices,
     draft.title,
     draft.mileageKm,
-    draft.priceRub,
+    draft.price,
     draft.note,
     draft.careAdviceText,
     draft.internalNote,
@@ -932,7 +931,7 @@ export default function HistoryPage() {
     id,
     draft.title,
     draft.mileageKm,
-    draft.priceRub,
+    draft.price,
     draft.note,
     draft.internalNote,
     draft.nextContactAt,
@@ -1117,7 +1116,7 @@ export default function HistoryPage() {
                 setDraft({
                   title: '',
                   mileageKm: '',
-                  priceRub: '',
+                  price: '',
                   note: '',
                   internalNote: '',
                   nextContactAt: '',
@@ -1218,7 +1217,7 @@ export default function HistoryPage() {
                         ·{' '}
                       </span>
                       <span className="eventMeta__km">{fmtKm(e.mileageKm)}</span>
-                      {e.priceRub != null ? <span className="eventMeta__price"> · {fmtRub(e.priceRub)}</span> : null}
+                      {e.price ? <span className="eventMeta__price"> · {e.price}</span> : null}
                     </div>
                   </div>
                   {mode === 'detailing' && e.isDraft ? (
@@ -1599,14 +1598,13 @@ export default function HistoryPage() {
               </Field>
             </div>
             <div className="field">
-              <Field label="Стоимость (₽)" insetLabel>
+              <Field label="Стоимость" insetLabel>
                 <Input
                   className="input"
-                  inputMode="numeric"
                   aria-label="Стоимость визита"
-                  value={draft.priceRub ?? ''}
-                  maxLength={9}
-                  onChange={(e) => setDraft((d) => ({ ...d, priceRub: normDigits(e.target.value, { maxLen: 9 }) }))}
+                  value={draft.price ?? ''}
+                  maxLength={100}
+                  onChange={(e) => setDraft((d) => ({ ...d, price: e.target.value }))}
                   disabled={formLocked}
                 />
               </Field>
@@ -2023,7 +2021,7 @@ export default function HistoryPage() {
                   setDraft({
                     title: '',
                     mileageKm: '',
-                    priceRub: '',
+                    price: '',
                     note: '',
                     internalNote: '',
                     nextContactAt: '',

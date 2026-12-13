@@ -90,7 +90,7 @@ class CarShareController extends Controller
             'car' => $publicCar,
             'share' => $this->share($share),
             // Стоимость — личное, по публичной ссылке не показываем.
-            'ownerEvents' => $ownerEvents->map(fn ($e) => array_diff_key(ApiResources::event($e), ['priceRub' => true]))->values(),
+            'ownerEvents' => $ownerEvents->map(fn ($e) => array_diff_key(ApiResources::event($e), ['price' => true]))->values(),
             'ownerDocs' => $ownerDocs->map(fn ($d) => ApiResources::doc($d))->values(),
         ]);
     }

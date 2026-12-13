@@ -26,7 +26,7 @@ class CarEvent extends Model
         'title',
         'order_number',
         'mileage_km',
-        'price_rub',
+        'price',
         'services',
         'maintenance_services',
         'note',
@@ -45,7 +45,6 @@ class CarEvent extends Model
     protected $casts = [
         'at' => 'datetime',
         'mileage_km' => 'integer',
-        'price_rub' => 'integer',
         'is_draft' => 'boolean',
         'allow_public_photos' => 'boolean',
         'services' => 'array',
