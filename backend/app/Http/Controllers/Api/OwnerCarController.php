@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Api;
 
+use Illuminate\Support\Facades\DB;
+use App\Models\DetailingClient;
+use App\Models\QrInvite;
 use App\Application\Cars\RemoveCarFromOwnerGarage;
 use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
@@ -318,7 +321,44 @@ class OwnerCarController extends Controller
         $owner = $request->user();
         $data = $request->validate(['carId' => ['required', 'integer']]);
         $car = Car::query()->with('owner')->findOrFail($data['carId']);
+        $this->attachCarToOwner($owner, $car);
 
+        return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
+    }
+
+    /**
+     * Человек отсканировал QR сервиса: авто попадает в его гараж, а он становится тем самым клиентом сервиса.
+     */
+    public function acceptQr(Request $request, $token)
+    {
+        /** @var Owner $owner */
+        $owner = $request->user();
+        $invite = QrInvite::query()->where('token', (string) $token)->where('kind', QrInvite::KIND_SERVICE_CLIENT)->firstOrFail();
+        $car = Car::query()->with('owner')->findOrFail($invite->car_id);
+        if ((int) $car->owner_id === (int) $owner->id) {
+            return response()->json(ApiResources::carForOwner($car->load('owner')));
+        }
+        if ($invite->status() !== 'active') {
+            return response()->json(['message' => 'Код устарел. Попросите сервис показать новый.'], 410);
+        }
+
+        DB::transaction(function () use ($owner, $car, $invite) {
+            $this->attachCarToOwner($owner, $car);
+            $client = $invite->detailing_client_id ? DetailingClient::query()->find($invite->detailing_client_id) : null;
+            if ($client !== null && ($client->owner_id === null || (int) $client->owner_id === (int) $owner->id)) {
+                ServiceClients::bindOwner($client, $owner);
+            } elseif ($invite->detailing_id !== null) {
+                ServiceClients::connectOwner((int) $invite->detailing_id, $car->fresh(), $owner);
+            }
+            $invite->update(['used_at' => now()]);
+        });
+
+        return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
+    }
+
+    /** Привязать к владельцу авто без владельца (по VIN или по QR сервиса). */
+    private function attachCarToOwner(Owner $owner, Car $car): void
+    {
         if ($car->owner_id !== null) {
             throw ValidationException::withMessages(['carId' => ['Автомобиль уже привязан к владельцу.']]);
         }
@@ -343,8 +383,6 @@ class OwnerCarController extends Controller
         CarGarageMerge::mergeOrphanStudioCarsByVinIntoOwnerCar($car->fresh());
         CarGarageMerge::mergeOwnerPersonalDuplicatesIntoCar($car->fresh(), $owner);
         ServiceClients::syncCarOwner($car, $owner);
-
-        return response()->json(ApiResources::carForOwner($car->fresh()->load('owner')));
     }
 
     /**

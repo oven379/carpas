@@ -2,6 +2,7 @@ import { Info, Search } from 'lucide-react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { AppDialog } from '../AppDialog.jsx'
+import { ServiceClientQr } from '../ServiceClientQr.jsx'
 import { DetailingClientNote } from '../DetailingClientNote.jsx'
 import { SectionTabs } from '../SectionTabs.jsx'
 import { useRepo } from '../useRepo.js'
@@ -582,6 +583,9 @@ export default function DetailingClientsPage() {
               </div>
             ) : null}
             {selected.formerCars?.length ? <p className="muted small">Раньше: {selected.formerCars.map(vehicleName).join(', ')}</p> : null}
+            {(selected.cars || []).filter((car) => car.accessible && car.hasOwner === false).map((car, _i, list) => (
+              <ServiceClientQr key={`qr-${car.id}`} carId={car.id} carName={list.length > 1 ? vehicleName(car) : ''} />
+            ))}
             {selected.clientId ? (
               <DetailingClientNote key={selected.id} clientId={selected.clientId} client={selected.client} onSaved={(patch) => updateClientNote(selected.id, patch)} />
             ) : null}

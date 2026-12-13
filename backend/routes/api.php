@@ -70,6 +70,7 @@ Route::middleware('admin.support')->group(function () {
 });
 
 Route::get('/public/stats', [PublicShowcaseController::class, 'stats']);
+Route::get('/public/qr/{token}', [\App\Http\Controllers\Api\QrInviteController::class, 'show'])->middleware('throttle:60,1');
 Route::get('/public/landing/garage-cards', [PublicShowcaseController::class, 'landingGarageCards']);
 Route::get('/public/detailings/{id}', [PublicShowcaseController::class, 'detailing']);
 Route::get('/public/garages/{slug}', [PublicShowcaseController::class, 'ownerGarage']);
@@ -138,6 +139,8 @@ Route::middleware(['auth:sanctum', 'ensure.owner'])->group(function () {
     Route::delete('/owners/cars/{id}', [OwnerCarController::class, 'destroy']);
 
     Route::post('/owners/cars/{carId}/shares', [OwnerCarShareController::class, 'store']);
+    Route::post('/owners/cars/{carId}/qr', [\App\Http\Controllers\Api\QrInviteController::class, 'ownerCreate'])->middleware('throttle:30,1');
+    Route::post('/owners/qr/{token}', [OwnerCarController::class, 'acceptQr'])->middleware('throttle:20,1');
     Route::get('/owners/cars/{carId}/shares', [OwnerCarShareController::class, 'index']);
     Route::delete('/owners/shares/{token}', [OwnerCarShareController::class, 'revoke']);
 
@@ -153,6 +156,8 @@ Route::middleware(['auth:sanctum', 'ensure.detailing'])->group(function () {
     Route::post('/detailings/me/device-push-token', [DevicePushTokenController::class, 'storeDetailing']);
     Route::delete('/detailings/me/device-push-token', [DevicePushTokenController::class, 'destroyDetailing']);
     Route::get('/detailings/crm/clients', [DetailingCrmController::class, 'clients']);
+    Route::post('/detailings/crm/cars/{carId}/qr', [\App\Http\Controllers\Api\QrInviteController::class, 'detailingCreate'])->middleware('throttle:30,1');
+    Route::post('/detailings/qr/{token}', [\App\Http\Controllers\Api\QrInviteController::class, 'detailingAccept'])->middleware('throttle:20,1');
     Route::patch('/detailings/crm/clients/{clientId}', [DetailingCrmController::class, 'updateClient']);
     Route::delete('/detailings/crm/clients/{clientId}', [DetailingCrmController::class, 'destroyClient']);
     Route::patch('/detailings/crm/clients/{carId}/note', [DetailingCrmController::class, 'updateClientNote']);
