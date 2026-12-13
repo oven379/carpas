@@ -622,9 +622,7 @@ export function TopNav() {
   const { detailingId, mode, detailing, owner } = useDetailing()
   const detailingOnboarding =
     mode === 'detailing' && detailing && detailing.profileCompleted === false
-  /** Публичные страницы /d/: в шапке «Войти» (прозрачная кнопка с обводкой). */
   const isPublicDetailingPage = /^\/d\/[^/]+\/?$/.test(loc.pathname)
-  const isPublicShowcasePage = isPublicDetailingPage
   const isDetailingCabinet = mode === 'detailing' && !isPublicDetailingPage
   const [pendingClaims, setPendingClaims] = useState(0)
   const [notificationsUnread, setNotificationsUnread] = useState(0)
@@ -677,7 +675,7 @@ export function TopNav() {
   }, [isDetailingCabinet, detailingId, r, r._version])
   useEffect(() => {
     const canLoad = hasOwnerSession() || mode === 'detailing'
-    if (!canLoad || isPublicShowcasePage) {
+    if (!canLoad || isPublicDetailingPage) {
       setNotificationsUnread(0)
       return
     }
@@ -703,7 +701,7 @@ export function TopNav() {
       cancelled = true
       window.clearInterval(pollId)
     }
-  }, [loc.pathname, mode, isPublicShowcasePage])
+  }, [loc.pathname, mode, isPublicDetailingPage])
   const profileOwner = owner || getSessionOwner()
   const ownerName = String(profileOwner?.name || '').trim()
   const ownerEmail = String(profileOwner?.email || '').trim()
@@ -776,52 +774,38 @@ export function TopNav() {
             ) : null}
           </div>
           <div className="nav__linksPersist">
-            {isPublicShowcasePage ? (
+            {!isPublicDetailingPage && hasOwnerSession() && mode === 'owner' && (
               <>
-                <Link className="nav__action nav__action--showcaseLogin" to="/auth">
-                  Войти
-                </Link>
-              </>
-            ) : (
-              <>
-                {hasOwnerSession() ? (
-                  <>
-                    {mode === 'owner' ? (
-                      <>
-                        <NavLink
-                          to="/notifications"
-                          className={({ isActive }) =>
-                            `nav__notifyLink nav__notifyLink--owner nav__activityButton${isActive ? ' is-active' : ''}`
-                          }
-                          aria-label={notificationsUnread ? `Уведомления: ${notificationsUnread} непрочитанных` : 'Уведомления'}
-                          title="Уведомления"
-                        >
-                          <BellIcon />
-                          {notificationsUnread ? (
-                            <span className="nav__notifyBadge" aria-hidden="true">{notificationsUnread > 99 ? '99+' : notificationsUnread}</span>
-                          ) : null}
-                        </NavLink>
-                        <button
-                          type="button"
-                          className="nav__ownerGarageLink"
-                          onClick={(event) => {
-                            const dialog = profileDialogRef.current
-                            if (!dialog || dialog.open) return
-                            const avatar = event.currentTarget.getBoundingClientRect()
-                            dialog.style.top = `${avatar.bottom + 8}px`
-                            dialog.style.right = `${Math.max(8, document.documentElement.clientWidth - avatar.right)}px`
-                            dialog.showModal()
-                          }}
-                          aria-label="Открыть меню профиля"
-                          aria-haspopup="dialog"
-                          title="Профиль"
-                        >
-                          {ownerAvatar}
-                        </button>
-                      </>
-                    ) : null}
-                  </>
-                ) : null}
+                <NavLink
+                  to="/notifications"
+                  className={({ isActive }) =>
+                    `nav__notifyLink nav__notifyLink--owner nav__activityButton${isActive ? ' is-active' : ''}`
+                  }
+                  aria-label={notificationsUnread ? `Уведомления: ${notificationsUnread} непрочитанных` : 'Уведомления'}
+                  title="Уведомления"
+                >
+                  <BellIcon />
+                  {notificationsUnread ? (
+                    <span className="nav__notifyBadge" aria-hidden="true">{notificationsUnread > 99 ? '99+' : notificationsUnread}</span>
+                  ) : null}
+                </NavLink>
+                <button
+                  type="button"
+                  className="nav__ownerGarageLink"
+                  onClick={(event) => {
+                    const dialog = profileDialogRef.current
+                    if (!dialog || dialog.open) return
+                    const avatar = event.currentTarget.getBoundingClientRect()
+                    dialog.style.top = `${avatar.bottom + 8}px`
+                    dialog.style.right = `${Math.max(8, document.documentElement.clientWidth - avatar.right)}px`
+                    dialog.showModal()
+                  }}
+                  aria-label="Открыть меню профиля"
+                  aria-haspopup="dialog"
+                  title="Профиль"
+                >
+                  {ownerAvatar}
+                </button>
               </>
             )}
           </div>

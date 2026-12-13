@@ -132,9 +132,7 @@ a.btn[data-variant='danger']:visited { color: var(--danger); }
 }
 .btn.cookieBanner__btn { background: var(--accent-dim); color: var(--accent); }
 .btn.cookieBanner__btn:not(:disabled):hover { background: var(--bg-elevated); color: var(--text-primary); }
-.nav__action.nav__action--showcaseLogin,
 .btn.garageWelcome__close { background: transparent; color: var(--text-primary); }
-.nav__action.nav__action--showcaseLogin:hover,
 .btn.garageWelcome__close:not(:disabled):hover { background: var(--bg-elevated); color: var(--text-primary); }
 .btn[data-variant='media'], .photoLightbox .photoLightbox__close {
   background: color-mix(in oklab, var(--media-scrim) 88%, transparent);
