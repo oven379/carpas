@@ -26,6 +26,7 @@ class CarEvent extends Model
         'title',
         'order_number',
         'mileage_km',
+        'price',
         'services',
         'maintenance_services',
         'note',

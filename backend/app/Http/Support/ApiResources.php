@@ -298,6 +298,7 @@ class ApiResources
             'title' => $e->title ?? '',
             'orderNumber' => $e->order_number ?? '',
             'mileageKm' => (int) ($e->mileage_km ?? 0),
+            'price' => (string) ($e->price ?? ''),
             'services' => $svc,
             'maintenanceServices' => $ms,
             'note' => $e->note ?? '',

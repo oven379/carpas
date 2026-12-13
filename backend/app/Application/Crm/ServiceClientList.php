@@ -293,6 +293,8 @@ final class ServiceClientList
         ] : [], [
             'linkId' => $link ? (string) $link->id : null,
             'accessible' => $car !== null,
+            // Нет владельца — клиенту можно показать QR, чтобы он забрал авто в свой гараж.
+            'hasOwner' => $car?->owner_id !== null,
         ]);
     }
 

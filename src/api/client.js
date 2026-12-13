@@ -292,6 +292,29 @@ export function createApiClient() {
       return await req('detailings/oauth/yandex/callback', { method: 'POST', body, token: null })
     },
 
+    /** QR: что за код (публично, без контактов). */
+    async getQrInvite(token) {
+      return await req(`public/qr/${encodeURIComponent(token)}`, { token: null })
+    },
+
+    /** QR владельца: сервис отсканирует и добавит авто к себе. */
+    async createOwnerCarQr(carId) {
+      return await req(`owners/cars/${encodeURIComponent(String(carId))}/qr`, { method: 'POST', body: {}, token: oTok() })
+    },
+
+    /** QR сервиса для клиента: тот зарегистрируется и получит авто в гараж. */
+    async createServiceClientQr(carId) {
+      return await req(`detailings/crm/cars/${encodeURIComponent(String(carId))}/qr`, { method: 'POST', body: {}, token: dTok() })
+    },
+
+    async acceptQrAsDetailing(token) {
+      return await req(`detailings/qr/${encodeURIComponent(token)}`, { method: 'POST', body: {}, token: dTok() })
+    },
+
+    async acceptQrAsOwner(token) {
+      return await req(`owners/qr/${encodeURIComponent(token)}`, { method: 'POST', body: {}, token: oTok() })
+    },
+
     async getCarByShareToken(token) {
       return await req(`share/${encodeURIComponent(token)}`, { token: null })
     },

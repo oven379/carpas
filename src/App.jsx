@@ -32,6 +32,7 @@ const AuthPage = lazyRetry(() => import('./ui/pages/AuthPage.jsx'))
 const OwnerAuthPage = lazyRetry(() => import('./ui/pages/OwnerAuthPage.jsx'))
 const PartnerAuthDialog = lazyRetry(() => import('./about-landing/PartnerAuthDialog.jsx'))
 const PublicCarPage = lazyRetry(() => import('./ui/pages/PublicCarPage.jsx'))
+const QrInvitePage = lazyRetry(() => import('./ui/pages/QrInvitePage.jsx'))
 const RequestsPage = lazyRetry(() => import('./ui/pages/RequestsPage.jsx'))
 const DetailingSettingsPage = lazyRetry(() => import('./ui/pages/DetailingSettingsPage.jsx'))
 const DetailingClientsPage = lazyRetry(() => import('./ui/pages/DetailingClientsPage.jsx'))
@@ -371,6 +372,7 @@ export default function App() {
             <Route path="/d/:id" element={<PublicDetailingPage />} />
             <Route path="/g/:slug" element={<Navigate to="/" replace />} />
             <Route path="/share/:token" element={<PublicCarPage />} />
+            <Route path="/qr/:token" element={<QrInvitePage />} />
             <Route path="/for-detailing" element={<Navigate to="/business" replace />} />
             <Route path="/policy" element={<PolicyPage />} />
             <Route path="/terms" element={<TermsPage />} />
