@@ -151,7 +151,8 @@ test('клиенту без авто можно добавить новое ил
   await service.getByRole('dialog').getByRole('button', { name: 'Удалить', exact: true }).click()
   await expect(service).toHaveURL(/\/detailing\/clients/)
   await expect(clientRow(service, accounts.client.name)).toHaveCount(0)
-  await expect(clientRow(service, 'Kia K5')).toContainText('Контакт не указан')
+  // Визитов не было — авто ушло вместе с клиентом.
+  await expect(clientRow(service, 'Kia K5')).toHaveCount(0)
 })
 
 test('два авто клиента — одна строка', async ({ openAs, accounts, serviceCar }) => {
