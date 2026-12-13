@@ -235,6 +235,29 @@ class ServiceClientsTest extends FeatureTestCase
         $this->assertDatabaseHas('car_events', ['car_id' => $carId, 'title' => 'Мойка']);
     }
 
+    public function test_deleting_client_without_visits_removes_their_cars_too(): void
+    {
+        // Авто без владельца — карточка удаляется целиком.
+        $studio = $this->detailing();
+        $carId = $this->addCar($studio);
+        $clientId = DetailingClient::query()->value('id');
+        $this->deleteJson(self::CRM."/{$clientId}")->assertOk();
+        $this->assertDatabaseMissing('cars', ['id' => $carId]);
+        $this->assertSame([], $this->rows($studio));
+
+        // Авто владельца (например, через QR) — уходит из кабинета, у владельца остаётся.
+        $carId = $this->addCar($studio, ['vin' => 'WBA12345678909999']);
+        $owner = $this->owner(['phone' => '89990001122']);
+        $this->attach($owner, $carId);
+        $clientId = DetailingClient::query()->where('detailing_id', $studio->id)->value('id');
+        Sanctum::actingAs($studio);
+        $this->deleteJson(self::CRM."/{$clientId}")->assertOk();
+        $this->assertDatabaseHas('cars', ['id' => $carId, 'owner_id' => $owner->id]);
+        $this->assertDatabaseMissing('detailing_cabinet_cars', ['car_id' => $carId, 'detailing_id' => $studio->id]);
+        $this->getJson("/api/cars/{$carId}")->assertNotFound();
+        $this->assertSame([], $this->rows($studio));
+    }
+
     public function test_service_removing_car_keeps_client(): void
     {
         $studio = $this->detailing();

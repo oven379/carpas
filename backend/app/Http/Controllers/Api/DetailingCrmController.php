@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Application\Cars\RemoveCarFromDetailingCabinet;
 use App\Application\Crm\ServiceClientList;
 use App\Application\Crm\ServiceClients;
 use App\Http\Controllers\Controller;
 use App\Http\Support\DetailingCarAccess;
 use App\Models\Car;
+use App\Models\CarEvent;
 use App\Models\Detailing;
 use App\Models\DetailingClient;
 use App\Models\DevicePushToken;
@@ -53,11 +55,28 @@ class DetailingCrmController extends Controller
     }
 
     /** Удаляет контакты, заметку и связи с авто. Визиты остаются в истории авто без клиента. */
-    public function destroyClient(Request $request, $clientId)
+    public function destroyClient(Request $request, $clientId, RemoveCarFromDetailingCabinet $removeCar)
     {
         $client = $this->findClient($request, $clientId);
+        /** @var Detailing $detailing */
+        $detailing = $request->user();
 
-        DB::transaction(static function () use ($client) {
+        DB::transaction(static function () use ($client, $detailing, $removeCar) {
+            // Авто клиента без подтверждённых визитов этого сервиса уходят вместе с клиентом:
+            // из кабинета сервиса, а пустая карточка без владельца и других сервисов — целиком.
+            $carIds = $client->cars()->current()->whereNotNull('car_id')->pluck('car_id');
+            foreach ($carIds as $carId) {
+                $hasVisits = CarEvent::query()
+                    ->where('car_id', $carId)
+                    ->where('detailing_id', $detailing->id)
+                    ->where('is_draft', false)
+                    ->exists();
+                $car = $hasVisits ? null : Car::query()->find($carId);
+                if ($car !== null && DetailingCarAccess::detailingHasCar($detailing, $car)) {
+                    $removeCar->handle($detailing, (int) $carId);
+                }
+            }
+
             // Старые поля авто ещё читает поиск дублей — стираем их, если там контакты именно этого клиента.
             Car::query()
                 ->whereIn('id', $client->cars()->whereNotNull('car_id')->select('car_id'))

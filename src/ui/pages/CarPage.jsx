@@ -64,7 +64,7 @@ function DeleteClientButton({ clientId, returnTo }) {
         dismissDisabled={busy}
         onClose={() => setError('')}
       >
-        <p className="muted">Восстановить карточку клиента будет невозможно. Аккаунт владельца и история визитов сохранятся.</p>
+        <p className="muted">Восстановить карточку клиента будет невозможно. Авто, по которым у вас не было визитов, тоже пропадут из списка. Аккаунт владельца и история визитов сохранятся.</p>
         {error ? <p role="alert">{error}</p> : null}
         <div className="row gap wrap">
           <button type="button" className="btn" data-variant="danger" disabled={busy} onClick={deleteClient}>
