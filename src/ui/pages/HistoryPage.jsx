@@ -1104,7 +1104,8 @@ export default function HistoryPage() {
             <h1 className="h1">{title}</h1>
           </div>
         </div>
-        {mode !== 'detailing' ? (
+        {/* Пока форма записи открыта, кнопка «новая запись» лишняя. */}
+        {mode !== 'detailing' && !showNew ? (
           <div className="historyPage__newVisitWrap">
             <button
               className="btn"
