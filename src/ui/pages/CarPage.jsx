@@ -5,6 +5,7 @@ import { CarHistoryTable } from '../CarHistoryTable.jsx'
 import { CarMaintenance } from '../CarMaintenance.jsx'
 import { OwnerShareButton } from '../OwnerShareButton.jsx'
 import { OwnerCarQrButton } from '../OwnerCarQrButton.jsx'
+import { ServiceClientQr } from '../ServiceClientQr.jsx'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -419,6 +420,9 @@ export default function CarPage({ vehicleSwitch }) {
           )}
           {crmRow?.client ? (
             <DetailingClientNote key={crmRow.id} carId={id} clientId={crmRow.clientId} client={crmRow.client} onSaved={updateClientNote} />
+          ) : null}
+          {crmRow?.cars?.some((c) => String(c.id) === String(id) && c.accessible && c.hasOwner === false) ? (
+            <ServiceClientQr carId={id} />
           ) : null}
         </Card>
       ) : null}

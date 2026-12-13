@@ -23,9 +23,9 @@ test('клиент сканирует QR сервиса и авто оказыв
   })
   const service = await openAs('service')
   await service.goto('/detailing/clients')
-  await service.getByRole('tabpanel').locator('.detCrmRow').filter({ hasText: 'Ольга' }).getByLabel(/^Профиль клиента:/).click()
-  await service.getByRole('dialog').getByRole('button', { name: 'QR для клиента' }).click()
-  await expect(service.getByRole('img', { name: 'QR-код для клиента' })).toBeVisible()
+  await service.locator('.detCrmRow').filter({ hasText: 'Ольга' }).getByLabel(/^Профиль клиента:/).click()
+  await service.getByRole('button', { name: 'QR для клиента' }).click()
+  await expect(service.getByRole('dialog', { name: 'QR-код для клиента' }).getByRole('img', { name: 'QR-код для клиента' })).toBeVisible()
 
   const { token } = await api(accounts.service, 'POST', `detailings/crm/cars/${car.id}/qr`)
   const guestContext = await browser.newContext({ baseURL })

@@ -9724,6 +9724,11 @@ a.btn.carPage__recsAddVisitFull,
   text-align: center;
 }
 
+.serviceClientQr__btn {
+  margin-top: 16px;
+  justify-self: start;
+}
+
 .qrDialog__expired {
   display: grid;
   gap: 8px;
