@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, Clock, MapPin, Phone, Share, Navigation } from 'lucide-react'
+import { ArrowUpRight, CarFront, ChevronDown, Clock, MapPin, Phone, Share, Navigation } from 'lucide-react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import { useRepo } from '../useRepo.js'
@@ -258,6 +258,13 @@ export default function PublicDetailingPage() {
             if (e.currentTarget.getAttribute('src') !== defaultCover) e.currentTarget.src = defaultCover
           }} />
           <BackNav title="Назад" fallbackTo={isOwnerViewingOwnPage ? '/detailing/landing' : '/'} />
+          <div className="studioProfile__carCount" role="img" tabIndex={0} aria-describedby="studio-car-count-hint" aria-label={`Авто на обслуживании: ${carsCount}`}>
+            <CarFront size={14} aria-hidden="true" />
+            <strong>{carsCount.toLocaleString('ru-RU')}</strong>
+          </div>
+          <span id="studio-car-count-hint" className="studioProfile__carHint" role="tooltip">
+            Автомобилей обслуживаются в этом сервисе
+          </span>
         </div>
         <div className="studioProfile__summary">
           <div className="studioProfile__avatar" aria-hidden="true">
@@ -267,7 +274,7 @@ export default function PublicDetailingPage() {
           <div className="studioProfile__identity">
             <h1 className="h1">{devName}</h1>
             <div className="studioProfile__meta">
-              {[businessTypeLabel(bizType), citySeo, carsCount > 0 && `Авто на обслуживании: ${carsCount}`].filter(Boolean).join(' · ')}
+              {[businessTypeLabel(bizType), citySeo].filter(Boolean).join(' · ')}
             </div>
           </div>
           <div className="studioProfile__actions">

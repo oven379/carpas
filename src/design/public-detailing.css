@@ -26,6 +26,46 @@
   background: var(--bg-surface);
 }
 
+.studioProfile__carCount {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding-inline: 7px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: var(--font-size-caption);
+}
+
+.studioProfile__carCount svg { color: var(--accent); }
+.studioProfile__carCount { cursor: help; }
+
+.studioProfile__carHint {
+  position: absolute;
+  top: 48px;
+  right: 16px;
+  width: max-content;
+  max-width: min(230px, calc(100% - 32px));
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  font-size: var(--font-size-label);
+  line-height: 1.4;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.studioProfile__carCount:is(:hover, :focus-visible) + .studioProfile__carHint {
+  visibility: visible;
+}
+
+
 .studioProfile__summary {
   display: flex;
   align-items: center;
@@ -166,6 +206,13 @@
   .studioProfile__defaultCover { object-position: 96% 60%; }
   .studioProfile__cover img { position: absolute; inset: 0; }
   .studioProfile__cover .backNav { top: 12px; left: 12px; }
+  .studioProfile__carCount {
+    top: 12px;
+    right: 12px;
+    max-width: calc(100% - 78px);
+  }
+  .studioProfile__carCount svg { flex: none; }
+  .studioProfile__carHint { top: 44px; right: 12px; }
   .studioProfile__summary { padding: 14px 16px 18px; gap: 14px 10px; }
   .studioProfile__avatar { width: 80px; margin-top: -44px; font-size: var(--font-size-title); border-width: 4px; }
   .studioProfile__identity { flex-basis: 0; }
