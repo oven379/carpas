@@ -946,7 +946,7 @@ select.input::-ms-expand {
 
 .phoneRuField__cc {
   flex-shrink: 0;
-  font-weight: 650;
+  font-weight: normal;
   letter-spacing: 0.02em;
   color: var(--text-primary);
 }
