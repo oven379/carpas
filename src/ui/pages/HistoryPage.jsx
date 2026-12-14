@@ -37,7 +37,7 @@ import { buildCarFromQuery } from '../carNav.js'
 import { useVisibleAutoRefresh } from '../useVisibleAutoRefresh.js'
 import { detailingBrandHref } from '../serviceLinkUi.js'
 import { PhotoLightbox } from '../PhotoLightbox.jsx'
-import WorkItemsEditor from '../WorkItemsEditor.jsx'
+import WorkItemsEditor, { calcWorkItemsTotal } from '../WorkItemsEditor.jsx'
 import PartsItemsEditor from '../PartsItemsEditor.jsx'
 import { openVisitOrderPrint } from '../VisitOrderPdf.js'
 import { docsToPhotoItems } from '../../lib/photoGallery.js'
@@ -336,7 +336,6 @@ export default function HistoryPage() {
   const editParam = sp.get('edit')
   const visitFocusId = String(sp.get('visit') || '').trim()
   const prevHistoryCarIdRef = useRef(null)
-  const visitDeepLinkDoneRef = useRef('')
 
   useEffect(() => {
     if (!id) return
@@ -382,30 +381,6 @@ export default function HistoryPage() {
   const serviceEvents = useMemo(() => events.filter((e) => e.source === 'service'), [events])
   const ownerEvents = useMemo(() => events.filter((e) => e.source === 'owner'), [events])
   const [tab, setTab] = useState('all') // all|service|owner
-  useEffect(() => {
-    visitDeepLinkDoneRef.current = ''
-  }, [id, visitFocusId])
-
-  useEffect(() => {
-    if (!dataReady || !visitFocusId || !id) return
-    const sig = `${id}:${visitFocusId}`
-    if (visitDeepLinkDoneRef.current === sig) return
-    const evt = events.find((x) => String(x.id) === String(visitFocusId))
-    if (!evt || evt.isDraft) return
-    visitDeepLinkDoneRef.current = sig
-    if (mode === 'owner') {
-      setTab('all')
-      setSp((prev) => {
-        const next = new URLSearchParams(prev)
-        next.set('t', 'all')
-        return next
-      }, { replace: true })
-    }
-    const scrollT = window.setTimeout(() => {
-      document.getElementById(`history-visit-${visitFocusId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }, 120)
-    return () => window.clearTimeout(scrollT)
-  }, [dataReady, visitFocusId, id, events, mode, setSp])
 
   useEffect(() => {
     if (mode !== 'owner') return
@@ -421,6 +396,10 @@ export default function HistoryPage() {
   }, [events, mode])
 
   const visibleEvents = useMemo(() => {
+    if (visitFocusId) {
+      const visit = events.find((e) => !e.isDraft && String(e.id) === visitFocusId)
+      return visit ? [visit] : []
+    }
     const byDateDesc = (a, b) => String(b.at || '').localeCompare(String(a.at || ''))
     const sortedByDate = (list) => [...list].sort(byDateDesc)
     if (mode === 'owner') {
@@ -429,7 +408,7 @@ export default function HistoryPage() {
       return sortedByDate(events)
     }
     return sortedByDate(events)
-  }, [mode, tab, ownerEvents, serviceEvents, events])
+  }, [visitFocusId, mode, tab, ownerEvents, serviceEvents, events])
 
   const [draft, setDraft] = useState({
     title: '',
@@ -696,7 +675,7 @@ export default function HistoryPage() {
   }, [mode, wantNew, editParam])
   const visitComposeOnlyUi = detailingVisitComposeLayout || ownerVisitComposeUi
   const showHistoryTabs =
-    !visitComposeOnlyUi && mode === 'owner' && serviceEvents.length > 0 && ownerEvents.length > 0
+    !visitFocusId && !visitComposeOnlyUi && mode === 'owner' && serviceEvents.length > 0 && ownerEvents.length > 0
   const historyPanelId = `${historyTabsId}-panel`
 
 
@@ -967,7 +946,7 @@ export default function HistoryPage() {
       <div className="breadcrumbs">
         <Link to={carCardHref}>Карточка авто</Link>
         <span> / </span>
-        <span>История автомобиля</span>
+        <span>{visitFocusId ? 'Подробности визита' : 'История автомобиля'}</span>
       </div>
       <div className="row spread gap historyPage__titleBar">
         <div className="serviceHint__pageBlock historyPage__titleBlock">
@@ -977,8 +956,7 @@ export default function HistoryPage() {
             <h1 className="h1">{title}</h1>
           </div>
         </div>
-        {/* Пока форма записи открыта, кнопка «новая запись» лишняя. */}
-        {mode !== 'detailing' && !showNew ? (
+        {!visitFocusId && mode !== 'detailing' && !showNew ? (
           <div className="historyPage__newVisitWrap">
             <button
               className="btn"
@@ -1049,6 +1027,7 @@ export default function HistoryPage() {
       <div className="list">
         {visibleEvents.map((e, cardIdx) => {
           const { wash: washList, other: detList } = splitWashDetailingServices(e.services)
+          const careAdvice = visitFocusId && mergeStoredCareTipsToPlainText(e.careTips)
           const serviceCornerLogoRaw = String(e.detailingLogo || car?.detailingLogo || '').trim()
           const showDetFooter = mode === 'owner' && e.source === 'service' && detForBadge
           const showServiceCornerAvatar =
@@ -1094,6 +1073,19 @@ export default function HistoryPage() {
                       {e.price ? <span className="eventMeta__price"> · {e.price}</span> : null}
                     </div>
                   </div>
+                  {visitFocusId && canEditAny(e) && !showNew ? (
+                    <button
+                      type="button"
+                      className="btn historyDraftEditBtn"
+                      data-variant="outline"
+                      onClick={(ev) => {
+                        ev.stopPropagation()
+                        openVisitEdit(e)
+                      }}
+                    >
+                      Править
+                    </button>
+                  ) : null}
                 </div>
                 {(() => {
                   const created = e.createdAt ? new Date(e.createdAt).getTime() : 0
@@ -1190,6 +1182,17 @@ export default function HistoryPage() {
                   <div className="note">
                     <span className="eventLabel">{e.source === 'service' ? 'Рекомендации мастера:' : 'Комментарий:'}</span>{' '}
                     {e.note}
+                  </div>
+                ) : null}
+                {careAdvice && careAdvice !== String(e.note || '').trim() ? (
+                  <div className="note">
+                    <span className="eventLabel">Советы по уходу:</span> {careAdvice}
+                  </div>
+                ) : null}
+                {visitFocusId && e.workItems?.length ? (
+                  <div className="rowItem__sub">
+                    <span className="eventLabel">Стоимость услуг:</span>{' '}
+                    {calcWorkItemsTotal(e.workItems).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽
                   </div>
                 ) : null}
                 {mode === 'detailing' && e.source === 'service' ? (
@@ -1333,7 +1336,7 @@ export default function HistoryPage() {
         })}
         {visibleEvents.length === 0 ? (
           <Card className="card pad">
-            <div className="muted">Событий пока нет.</div>
+            <div className="muted">{visitFocusId ? 'Визит не найден или недоступен.' : 'Событий пока нет.'}</div>
           </Card>
         ) : null}
       </div>
@@ -1343,7 +1346,7 @@ export default function HistoryPage() {
       {showNew ? (
         <div className="historyPage__formCol">
         <Card className="card pad" ref={formRef}>
-          {mode === 'detailing' && !visitComposeOnlyUi ? (
+          {!visitFocusId && mode === 'detailing' && !visitComposeOnlyUi ? (
             <>
               <p className="muted small historyLastVisitPreviewHead">Последний сохранённый визит по этому авто</p>
               {lastFinalizedDetailingVisit ? (
@@ -1820,6 +1823,10 @@ export default function HistoryPage() {
                   }
                   setEvents((prev) => prev.filter((x) => String(x.id) !== String(editingId)))
                   invalidateRepo()
+                  if (visitFocusId) {
+                    nav(carCardHref, { replace: true })
+                    return
+                  }
                   setShowNew(false)
                   setEditingId(null)
                   const next = new URLSearchParams(sp)

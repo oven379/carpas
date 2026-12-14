@@ -70,7 +70,9 @@
 }
 
 .carLight__vehicleHead {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   margin-top: 24px;
   margin-bottom: 16px;
 }
@@ -489,26 +491,24 @@ html:active-view-transition-type(car-next, car-previous)::view-transition-new(ve
   .carLight__infoActions { padding-inline: 9px; }
 }
 
-/* Мобильная шапка: «Назад» отдельной строкой, ниже название и действия по левому краю. */
+/* «Назад» и название в первой строке, действия владельца во второй. */
 @media (max-width: 640px) {
   .carLight .carPage__titleRow {
-    flex-wrap: wrap;
-    row-gap: 12px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 14px 10px;
   }
 
   .carLight .carPage__titleNameRow {
-    flex: 1 0 100%;
-    flex-wrap: wrap;
-    row-gap: 14px;
+    display: contents;
   }
 
   .carLight .carPage__titleNameRow .h1 {
-    flex: 1 0 100%;
-    overflow-wrap: break-word;
+    grid-column: 2 / -1;
   }
 
   .carLight .carPage__titleVisitBtn {
-    flex: 1;
+    grid-column: 1 / 3;
     justify-content: center;
   }
 }
@@ -516,10 +516,6 @@ html:active-view-transition-type(car-next, car-previous)::view-transition-new(ve
 @media (max-width: 390px) {
   .carLight .carPage__titleRow {
     column-gap: 7px;
-  }
-
-  .carLight .carPage__titleNameRow {
-    gap: 7px;
   }
 
   .carLight .carPage__titleVisitBtn {

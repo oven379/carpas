@@ -255,6 +255,11 @@
     "$value": "20px",
     "$description": "CSS --font-size-title-sm"
   },
+  "font-size-title-md": {
+    "$type": "dimension",
+    "$value": "24px",
+    "$description": "CSS --font-size-title-md"
+  },
   "font-size-title": {
     "$type": "dimension",
     "$value": "28px",
