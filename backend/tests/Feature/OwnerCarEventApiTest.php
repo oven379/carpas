@@ -78,74 +78,34 @@ class OwnerCarEventApiTest extends FeatureTestCase
             ->assertStatus(422);
     }
 
-    public function test_owner_reuses_existing_draft_and_can_finalize_it(): void
+    public function test_owner_visit_is_saved_at_once_even_if_client_asks_for_draft(): void
     {
         [$owner, $car] = $this->ownerWithGarageCar();
         Sanctum::actingAs($owner);
 
         $first = $this->postJson("/api/owners/cars/{$car->id}/events", [
             'type' => 'visit',
+            'title' => 'Самостоятельный визит',
             'isDraft' => true,
             'mileageKm' => 1000,
-        ]);
-
-        $first->assertOk()
-            ->assertJsonPath('source', 'owner')
-            ->assertJsonPath('isDraft', true);
-        $draftId = $first->json('id');
-
-        $second = $this->postJson("/api/owners/cars/{$car->id}/events", [
-            'type' => 'visit',
-            'isDraft' => true,
-            'mileageKm' => 1400,
-        ]);
-
-        $second->assertOk()
-            ->assertJsonPath('id', $draftId)
-            ->assertJsonPath('mileageKm', 1000);
-
-        $this->getJson("/api/owners/cars/{$car->id}/events")
-            ->assertOk()
-            ->assertJsonCount(1)
-            ->assertJsonPath('0.id', $draftId)
-            ->assertJsonPath('0.isDraft', true);
-
-        $this->patchJson("/api/owners/cars/{$car->id}/events/{$draftId}", [
-            'title' => 'Черновик владельца',
-            'mileageKm' => 1250,
-            'note' => 'Записал заметку',
-            'careTips' => [
-                'important' => 'Проверить через неделю',
-                'tips' => [],
-            ],
-            'isDraft' => true,
-        ])
-            ->assertOk()
-            ->assertJsonPath('id', $draftId)
-            ->assertJsonPath('title', 'Черновик владельца')
-            ->assertJsonPath('isDraft', true);
+        ])->assertOk()->assertJsonPath('isDraft', false);
 
         $this->postJson("/api/owners/cars/{$car->id}/events", [
             'type' => 'visit',
+            'title' => 'Ещё визит',
             'isDraft' => true,
-            'mileageKm' => 1400,
-        ])->assertOk()
-            ->assertJsonPath('id', $draftId)
-            ->assertJsonPath('title', 'Черновик владельца')
-            ->assertJsonPath('note', 'Записал заметку');
-
-        $this->patchJson("/api/owners/cars/{$car->id}/events/{$draftId}", [
-            'title' => 'Самостоятельный визит',
             'mileageKm' => 1500,
-            'isDraft' => false,
-        ])
-            ->assertOk()
-            ->assertJsonPath('isDraft', false);
+        ])->assertOk()
+            ->assertJsonPath('isDraft', false)
+            ->assertJsonPath('mileageKm', 1500);
 
-        $this->assertDatabaseCount('car_events', 1);
-        $this->assertDatabaseHas('cars', [
-            'id' => $car->id,
-            'mileage_km' => 1500,
-        ]);
+        $this->patchJson("/api/owners/cars/{$car->id}/events/{$first->json('id')}", [
+            'title' => 'Переименовал',
+            'isDraft' => true,
+        ])->assertOk()->assertJsonPath('isDraft', false);
+
+        $this->getJson("/api/owners/cars/{$car->id}/events")->assertOk()->assertJsonCount(2);
+        $this->assertDatabaseCount('car_events', 2);
+        $this->assertDatabaseHas('cars', ['id' => $car->id, 'mileage_km' => 1500]);
     }
 }

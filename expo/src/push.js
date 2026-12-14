@@ -2,11 +2,13 @@ import Constants from 'expo-constants'
 import * as Device from 'expo-device'
 import * as Notifications from 'expo-notifications'
 import { Platform } from 'react-native'
-import { pushSettings, registerDetailingPushToken, registerOwnerPushToken } from './api'
+import { pushSettings, registerDetailingPushToken, registerOwnerPushToken, unregisterPushToken } from './api'
 
+// Пуш при открытом приложении тоже показываем баннером.
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
   }),
@@ -60,4 +62,25 @@ export async function registerPushForSession(session) {
   }
 
   return { ok: true, token: expoPushToken }
+}
+
+/**
+ * При выходе отвязываем устройство от аккаунта: иначе пуши прежнего владельца продолжат приходить.
+ * Разрешение не запрашиваем — если его нет, токена на сервере тоже нет.
+ */
+export async function unregisterPushForSession(session) {
+  const ownerToken = String(session?.ownerToken || '').trim()
+  const detailingToken = String(session?.detailingToken || '').trim()
+  if (!ownerToken && !detailingToken) return
+  if (!Device.isDevice && Platform.OS !== 'android') return
+  const permissions = await Notifications.getPermissionsAsync().catch(() => null)
+  if (permissions?.status !== 'granted') return
+  const projectId = easProjectId()
+  const tokenResult = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined).catch(() => null)
+  const expoPushToken = tokenResult?.data
+  if (!expoPushToken) return
+  await Promise.all([
+    ownerToken ? unregisterPushToken('owners', ownerToken, expoPushToken).catch(() => {}) : null,
+    detailingToken ? unregisterPushToken('detailings', detailingToken, expoPushToken).catch(() => {}) : null,
+  ])
 }

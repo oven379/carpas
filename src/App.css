@@ -2423,25 +2423,6 @@ details[open] > summary > .svc__chevron {
   position: relative;
 }
 
-.eventCard--draftVisit.card.pad > .eventRow.row.spread:has(.historyDraftEditBtn) {
-  position: relative;
-}
-
-.eventCard__head:has(.historyDraftEditBtn) {
-  position: static;
-}
-
-.eventCard__head:has(.historyDraftEditBtn) .eventCard__headText {
-  padding-right: 104px;
-  min-height: 44px;
-}
-
-.eventCard__head .btn.historyDraftEditBtn {
-  position: absolute;
-  top: 0;
-  right: 0;
-}
-
 .eventCard__headText {
   flex: 1;
   min-width: 0;
@@ -2578,11 +2559,6 @@ details[open] > summary > .svc__chevron {
 .svcdd__caretSvg {
   width: 18px;
   height: 18px;
-}
-
-.historyDraftCardBar {
-  margin-top: 8px;
-  align-items: center;
 }
 
 .rowItem {
@@ -6248,10 +6224,6 @@ a.thumbCard__fileDoc {
 
 .historyFormGrid {
   gap: 10px;
-}
-
-.historyFormActions__draft {
-  margin-inline-end: auto;
 }
 
 .historyFormActions {

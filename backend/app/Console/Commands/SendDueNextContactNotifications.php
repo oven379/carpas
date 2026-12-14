@@ -6,6 +6,7 @@ use App\Models\AppNotification;
 use App\Models\AppSetting;
 use App\Models\CarEvent;
 use App\Services\InternalNotificationService;
+use App\Services\NotificationPush;
 use Illuminate\Console\Command;
 
 class SendDueNextContactNotifications extends Command
@@ -55,7 +56,7 @@ class SendDueNextContactNotifications extends Command
                     $clientName = trim((string) $client?->name) ?: 'Клиент';
                     $clientPhone = trim((string) $client?->phone);
 
-                    $notifications->createForDetailing(
+                    $notification = $notifications->createForDetailing(
                         (int) $event->detailing_id,
                         'Рекомендованное время контакта',
                         $clientName.': '.$carName.'. Подошло время повторного ухода, свяжитесь с клиентом.',
@@ -72,6 +73,7 @@ class SendDueNextContactNotifications extends Command
                             'requestTypeLabel' => 'Время от мастера',
                         ],
                     );
+                    app(NotificationPush::class)->send($notification);
                 }
             });
 

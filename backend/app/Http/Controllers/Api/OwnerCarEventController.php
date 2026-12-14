@@ -54,15 +54,7 @@ class OwnerCarEventController extends Controller
         $events = CarEvent::query()
             ->with('detailing')
             ->where('car_id', $car->id)
-            ->where(function ($q) use ($owner) {
-                $q->where('is_draft', false)
-                    ->orWhere(function ($draft) use ($owner) {
-                        $draft->where('source', 'owner')
-                            ->where('owner_id', $owner->id)
-                            ->where('is_draft', true);
-                    });
-            })
-            ->orderByDesc('is_draft')
+            ->where('is_draft', false)
             ->orderByDesc('at')
             ->get();
 
@@ -85,37 +77,22 @@ class OwnerCarEventController extends Controller
             'maintenanceServices' => ['nullable', 'array'],
             'note' => ['nullable', 'string'],
             'careTips' => ['nullable', 'array'],
+            // Черновиков больше нет: старые клиенты ещё могут прислать isDraft — игнорируем.
             'isDraft' => ['nullable'],
         ]);
 
         $care = CareTips::normalize($data['careTips'] ?? null);
         self::assertOwnerVisitCareTipsNonSpaceLimit($care);
 
-        $isDraft = $request->boolean('isDraft');
         $incomingKm = isset($data['mileageKm']) ? (int) $data['mileageKm'] : 0;
-        if (! $isDraft) {
-            CarMileageSync::assertVisitMileage($car, $data['at'] ?? null, $incomingKm);
-        }
-
-        if ($isDraft) {
-            $existing = CarEvent::query()
-                ->where('owner_id', $owner->id)
-                ->where('car_id', $car->id)
-                ->where('source', 'owner')
-                ->where('is_draft', true)
-                ->orderByDesc('updated_at')
-                ->first();
-            if ($existing) {
-                return response()->json(ApiResources::event($existing));
-            }
-        }
+        CarMileageSync::assertVisitMileage($car, $data['at'] ?? null, $incomingKm);
 
         $evt = CarEvent::query()->create([
             'detailing_id' => null,
             'car_id' => $car->id,
             'owner_id' => $owner->id,
             'source' => 'owner',
-            'is_draft' => $isDraft,
+            'is_draft' => false,
             'at' => $data['at'] ?? now()->toISOString(),
             'type' => $data['type'] ?? 'visit',
             'title' => trim((string) ($data['title'] ?? '')),
@@ -127,9 +104,7 @@ class OwnerCarEventController extends Controller
             'care_tips' => $care,
         ]);
 
-        if (! $isDraft) {
-            CarMileageSync::recalculate($car->fresh());
-        }
+        CarMileageSync::recalculate($car->fresh());
 
         return response()->json(ApiResources::event($evt));
     }
@@ -143,7 +118,6 @@ class OwnerCarEventController extends Controller
         if ($evt->source !== 'owner') {
             abort(403);
         }
-        $wasDraft = (bool) $evt->is_draft;
 
         $data = $request->all();
         if (array_key_exists('at', $data)) {
@@ -179,19 +153,13 @@ class OwnerCarEventController extends Controller
             self::assertOwnerVisitCareTipsNonSpaceLimit($care);
             $evt->care_tips = $care;
         }
-        if (array_key_exists('isDraft', $data)) {
-            $evt->is_draft = $request->boolean('isDraft');
-        }
-
-        if (! $evt->is_draft && ($wasDraft || array_key_exists('mileageKm', $data) || array_key_exists('at', $data))) {
+        if (array_key_exists('mileageKm', $data) || array_key_exists('at', $data)) {
             CarMileageSync::assertVisitMileage($car, $evt->at, (int) $evt->mileage_km, (int) $evt->id);
         }
 
         $evt->save();
 
-        if (! $evt->is_draft) {
-            CarMileageSync::recalculate($car->fresh());
-        }
+        CarMileageSync::recalculate($car->fresh());
 
         return response()->json(ApiResources::event($evt->fresh()));
     }

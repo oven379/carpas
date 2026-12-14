@@ -14,6 +14,7 @@ use App\Models\DetailingClient;
 use App\Models\DevicePushToken;
 use App\Services\FcmV1Client;
 use App\Services\InternalNotificationService;
+use App\Services\NotificationPush;
 use App\Services\PushSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,7 @@ class DetailingCrmController extends Controller
         private readonly FcmV1Client $fcm,
         private readonly PushSettings $pushSettings,
         private readonly InternalNotificationService $notifications,
+        private readonly NotificationPush $push,
     ) {}
 
     public function clients(Request $request, ServiceClientList $list)
@@ -190,17 +192,15 @@ class DetailingCrmController extends Controller
             ]);
         }
 
-        $result = $this->fcm->sendToTokens($tokens, $title, $body);
-        $this->notifications->createForOwner(
+        // Сначала уведомление: пуш несёт его id, приложение по нажатию отметит его прочитанным.
+        $notification = $this->notifications->createForOwner(
             (int) $car->owner_id,
             $title,
             $body,
             $isReady ? 'car_ready' : 'service_reminder',
             ['carId' => (string) $car->id, 'detailingId' => (string) $d->id],
-            false,
-            $result['sent'] > 0,
-            $result['failed'] > 0,
         );
+        $result = $this->push->send($notification);
 
         return response()->json([
             'ok' => true,

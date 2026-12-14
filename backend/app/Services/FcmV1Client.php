@@ -40,8 +40,14 @@ class FcmV1Client
     /**
      * @return array{sent: int, failed: int, errors: list<string>}
      */
-    public function sendToTokens(array $tokens, string $title, string $body): array
+    /**
+     * @param  array<string, scalar|null>  $data  данные для приложения (что открыть по нажатию)
+     * @param  int|null  $badge  число на иконке приложения; null — 1, как раньше
+     */
+    public function sendToTokens(array $tokens, string $title, string $body, array $data = [], ?int $badge = null): array
     {
+        $data = self::stringData($data);
+        $badge = $badge ?? 1;
         $expoTokens = [];
         $fcmTokens = [];
         foreach (array_unique($tokens) as $token) {
@@ -61,7 +67,7 @@ class FcmV1Client
         $errors = [];
 
         if ($expoTokens !== []) {
-            $result = $this->sendExpoTokens($expoTokens, $title, $body);
+            $result = $this->sendExpoTokens($expoTokens, $title, $body, $data, $badge);
             $sent += $result['sent'];
             $failed += $result['failed'];
             $errors = array_merge($errors, $result['errors']);
@@ -105,13 +111,16 @@ class FcmV1Client
                         'payload' => [
                             'aps' => [
                                 'sound' => 'default',
-                                'badge' => 1,
+                                'badge' => $badge,
                             ],
                         ],
                     ],
                 ],
             ];
 
+            if ($data !== []) {
+                $payload['message']['data'] = $data;
+            }
             try {
                 $res = Http::withToken($accessToken)
                     ->timeout(20)
@@ -144,7 +153,21 @@ class FcmV1Client
     /**
      * @return array{sent: int, failed: int, errors: list<string>}
      */
-    private function sendExpoTokens(array $tokens, string $title, string $body): array
+    /** FCM принимает в data только строки; пустые значения не передаём. */
+    private static function stringData(array $data): array
+    {
+        $out = [];
+        foreach ($data as $key => $value) {
+            if ($value === null || $value === '' || is_array($value) || is_object($value)) {
+                continue;
+            }
+            $out[(string) $key] = is_bool($value) ? ($value ? '1' : '0') : (string) $value;
+        }
+
+        return $out;
+    }
+
+    private function sendExpoTokens(array $tokens, string $title, string $body, array $data = [], int $badge = 1): array
     {
         if (! $this->isExpoConfigured()) {
             return ['sent' => 0, 'failed' => count($tokens), 'errors' => ['expo_push_not_configured']];
@@ -155,13 +178,13 @@ class FcmV1Client
         $errors = [];
 
         foreach (array_chunk(array_values(array_unique($tokens)), 100) as $chunk) {
-            $messages = array_map(fn (string $token) => [
+            $messages = array_map(fn (string $token) => array_merge([
                 'to' => $token,
                 'title' => $title,
                 'body' => $body,
                 'sound' => 'default',
-                'badge' => 1,
-            ], $chunk);
+                'badge' => $badge,
+            ], $data !== [] ? ['data' => $data] : []), $chunk);
 
             try {
                 $res = Http::timeout(20)

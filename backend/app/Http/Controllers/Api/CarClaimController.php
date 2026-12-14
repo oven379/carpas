@@ -12,6 +12,7 @@ use App\Models\CarClaim;
 use App\Models\Detailing;
 use App\Models\Owner;
 use App\Services\InternalNotificationService;
+use App\Services\NotificationPush;
 use Illuminate\Http\Request;
 use App\Services\TelegramNotifier;
 
@@ -177,7 +178,7 @@ class CarClaimController extends Controller
 
         if ($claim->wasRecentlyCreated && $car->owner_id) {
             $carName = trim(implode(' ', array_filter([(string) $car->make, (string) $car->model]))) ?: 'ваш автомобиль';
-            $this->notifications->createForOwner(
+            $notification = $this->notifications->createForOwner(
                 (int) $car->owner_id,
                 'Сервис хочет добавить авто',
                 trim((string) $detailing->name) !== ''
@@ -191,6 +192,7 @@ class CarClaimController extends Controller
                     'requestType' => 'detailing_car_add',
                 ],
             );
+            app(NotificationPush::class)->sendAfterResponse($notification);
         }
 
         return $claim;
