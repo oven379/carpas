@@ -41,10 +41,11 @@ class EqualServicesTest extends FeatureTestCase
             $this->postJson('/api/cars/for-visit', ['vin' => self::VIN])->assertOk()->assertJsonPath('id', (string) $carId);
         }
 
-        // Сервис, у которого машины нет, — только через согласие владельца.
+        // Сервис, у которого машины нет, добавляет её по VIN сразу — без согласия владельца.
         Sanctum::actingAs($this->detailing());
         $this->getJson("/api/cars/{$carId}")->assertNotFound();
-        $this->postJson('/api/cars/for-visit', ['vin' => self::VIN])->assertStatus(202);
+        $this->postJson('/api/cars/for-visit', ['vin' => self::VIN])->assertOk();
+        $this->getJson("/api/cars/{$carId}")->assertOk();
     }
 
     public function test_owner_removing_car_keeps_it_for_all_services(): void

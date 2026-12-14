@@ -171,7 +171,12 @@ export function ServicesPicker({ services, maintenanceServices, onChange, detail
         <Button title={selected.length ? 'Изменить услуги' : 'Выбрать услуги'} icon="plus" variant="outline" onPress={() => setOpen(true)} />
       )}
 
-      <Sheet visible={open} title="Услуги" onClose={close}>
+      <Sheet
+        visible={open}
+        title="Услуги"
+        onClose={close}
+        footer={<Button title={selected.length ? `Готово · ${selected.length}` : 'Готово'} onPress={close} />}
+      >
         <Input
           value={query}
           onChangeText={setQuery}
@@ -244,7 +249,6 @@ export function ServicesPicker({ services, maintenanceServices, onChange, detail
             </Muted>
           </View>
         )}
-        <Button title={selected.length ? `Готово · ${selected.length}` : 'Готово'} onPress={close} />
       </Sheet>
     </View>
   )

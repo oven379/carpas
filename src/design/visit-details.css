@@ -1,0 +1,205 @@
+/* «Подробнее о визите» в мобильной версии — раскладка экрана визита из приложения. */
+.visitDetails {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .visitDetails {
+    display: grid;
+    gap: 16px;
+  }
+
+  /* В мобильной версии карточка визита из списка заменяется блоком подробностей. */
+  .historyPage--visitFocus .historyPage__listCol,
+  .historyPage--visitFocus .historyPage__titleBar {
+    display: none;
+  }
+}
+
+.visitDetails__head {
+  display: grid;
+  gap: 6px;
+}
+
+.visitDetails__titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.visitDetails__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-h);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-heading);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.visitDetails__meta {
+  color: var(--text);
+  font-size: var(--font-size-body);
+}
+
+.visitDetails__hint {
+  color: var(--muted);
+  font-size: var(--font-size-caption);
+}
+
+.visitDetails__card {
+  display: grid;
+  gap: 12px;
+}
+
+.visitDetails__section {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.visitDetails__labeled {
+  display: grid;
+  gap: 4px;
+}
+
+.visitDetails__label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.visitDetails__value {
+  color: var(--text-h);
+  font-size: 16px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.visitDetails__service {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.visitDetails__serviceLogo {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.visitDetails__serviceLogo img,
+.visitDetails__serviceLogo .defaultAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.visitDetails__serviceText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.visitDetails__serviceName {
+  color: var(--text-h);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.visitDetails__serviceText a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.visitDetails__wide.btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.visitDetails__items {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visitDetails__item {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.visitDetails__itemHead {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  color: var(--text-h);
+  font-size: 16px;
+}
+
+.visitDetails__itemHead strong,
+.visitDetails__total strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.visitDetails__itemMeta {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.visitDetails__total {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.visitDetails__total strong {
+  color: var(--text-h);
+  font-size: 17px;
+}
+
+.visitDetails__photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.visitDetails__photo {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  cursor: pointer;
+}
+
+.visitDetails__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.visitDetails__empty {
+  margin: 0;
+}
+
+.visitDetails__actions {
+  display: grid;
+  gap: 10px;
+}

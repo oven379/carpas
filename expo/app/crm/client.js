@@ -8,7 +8,7 @@ import { apiErrorMessage, detailingApi } from '../../src/api'
 import { clientName, crmActionTarget, crmRowAction, vehicleName } from '../../src/crm'
 import { ErrorText } from '../../src/components/sheet'
 import { Button, Card, Field, IconButton, Input, tapFeedback } from '../../src/components/ui'
-import { useGoBack, useToLogin } from '../../src/navigation'
+import { useGoBack, useRoleHome, useToLogin } from '../../src/navigation'
 import { useSession } from '../../src/session'
 import { displayRuPhone, fmtDate, fmtKm } from '../../src/shared'
 import { colors } from '../../src/theme'
@@ -36,6 +36,7 @@ export default function CrmClientScreen() {
   const insets = useSafeAreaInsets()
   const goBack = useGoBack('/crm')
   const toLogin = useToLogin()
+  const roleHome = useRoleHome()
   const { sessionRef } = useSession()
   const token = sessionRef.current?.detailingToken || ''
   const [state, setState] = useState({ status: 'loading', row: null, error: '' })
@@ -44,6 +45,7 @@ export default function CrmClientScreen() {
   const openWeb = (path) => router.push({ pathname: '/web', params: { path } })
 
   const load = useCallback(async () => {
+    if (!token) return roleHome()
     try {
       const res = await detailingApi.crmClients(token)
       const items = Array.isArray(res?.items) ? res.items : []
@@ -58,7 +60,7 @@ export default function CrmClientScreen() {
       if (e?.status === 401) return toLogin()
       setState((p) => (p.status === 'ready' ? p : { ...p, status: 'error', error: apiErrorMessage(e, 'Не удалось загрузить клиента.') }))
     }
-  }, [token, id, toLogin])
+  }, [token, id, toLogin, roleHome])
 
   useFocusEffect(
     useCallback(() => {
@@ -100,7 +102,14 @@ export default function CrmClientScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 12, paddingBottom: insets.bottom + 32, gap: 16 }}
         >
-          <IconButton icon="chevron.left" background={colors.surface} accessibilityLabel="Назад" onPress={goBack} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <IconButton icon="chevron.left" background={colors.surface} accessibilityLabel="Назад" onPress={goBack} />
+            {row ? (
+              <Text accessibilityRole="header" selectable style={{ flex: 1, fontSize: 30, lineHeight: 36, color: colors.text }}>
+                {clientName(row)}
+              </Text>
+            ) : null}
+          </View>
 
           {state.status === 'loading' ? <ActivityIndicator color={colors.accent} style={{ marginTop: 32 }} /> : null}
           {state.status === 'error' || state.status === 'missing' ? (
@@ -115,9 +124,6 @@ export default function CrmClientScreen() {
           {row ? (
             <>
               <View style={{ gap: 4 }}>
-                <Text accessibilityRole="header" selectable style={{ fontSize: 30, color: colors.text }}>
-                  {clientName(row)}
-                </Text>
                 {row.stats?.visitsCount ? (
                   <Text style={{ fontSize: 15, color: colors.textSecondary }}>Визитов: {row.stats.visitsCount}</Text>
                 ) : null}

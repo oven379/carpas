@@ -9,7 +9,7 @@ import { clientName, crmAccessibleCar, crmActionTarget, LEGACY_SERVICE_LABELS, c
 import { TopBar } from '../../src/components/top-bar'
 import { StatTrend } from '../../src/components/crm/stat-trend'
 import { Button, tapFeedback } from '../../src/components/ui'
-import { useToLogin } from '../../src/navigation'
+import { useRoleHome, useToLogin } from '../../src/navigation'
 import { useSession } from '../../src/session'
 import {
   avatarPlaceholderColors,
@@ -65,10 +65,9 @@ function ClientAvatar({ row, size = 38 }) {
   )
 }
 
-// Строка — как `.detCrmRow` мобильной версии сайта: фон чуть темнее карточки, текст с отступом под аватар.
+// Строка — как `.detCrmRow` мобильной версии сайта: фон чуть темнее карточки, текст с отступом под аватар,
+// кнопка действия во всю ширину под данными.
 const ROW_BG = '#fdfbf6'
-// Ширина под кнопку «Новый визит» / «Запросить доступ к авто» справа внизу.
-const ACTION_WIDTH = 132
 const strong = { fontSize: 15, color: colors.text }
 const small = { fontSize: 14, fontWeight: '600', lineHeight: 18, color: '#3f3934' }
 
@@ -120,7 +119,7 @@ function ClientRow({ row, onOpen, onAction }) {
           <Text style={small}>{carLine}</Text>
         </View>
         {/* Справа внизу кнопка действия: нижним строкам оставляем под неё место. */}
-        <View style={{ paddingLeft: 48, paddingRight: ACTION_WIDTH, gap: 4 }}>
+        <View style={{ paddingLeft: 48, gap: 4 }}>
           {row.lastVisit ? (
             <>
               {lastService ? <Text style={small}>{LEGACY_SERVICE_LABELS[lastService] || lastService}</Text> : null}
@@ -130,13 +129,10 @@ function ClientRow({ row, onOpen, onAction }) {
               <Text style={small}>{row.lastVisit.mileageKm ? fmtKm(row.lastVisit.mileageKm) : 'Пробег не указан'}</Text>
             </>
           ) : (
-            <>
-              <Text style={strong}>Нет визитов</Text>
-              <Text style={small}>{`${row.stats?.visitsCount || 0} визитов`}</Text>
-            </>
+            <Text style={strong}>Нет визитов</Text>
           )}
         </View>
-        <Text style={{ paddingLeft: 48, paddingRight: ACTION_WIDTH, fontSize: 14, fontWeight: '500', color: colors.text }}>{visitDate || '—'}</Text>
+        {visitDate ? <Text style={{ paddingLeft: 48, fontSize: 14, fontWeight: '500', color: colors.text }}>{visitDate}</Text> : null}
       </View>
       <Pressable
         accessibilityRole="button"
@@ -146,18 +142,17 @@ function ClientRow({ row, onOpen, onAction }) {
           onAction(action)
         }}
         style={({ pressed }) => ({
-          position: 'absolute',
-          right: 12,
-          bottom: 12,
+          marginTop: 12,
           minHeight: 44,
           paddingHorizontal: 16,
+          alignItems: 'center',
           justifyContent: 'center',
           borderRadius: radius.button,
           borderCurve: 'continuous',
           backgroundColor: pressed ? colors.borderDefault : colors.elevated,
         })}
       >
-        <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{action.label}</Text>
+        <Text style={{ fontSize: 15, fontWeight: '600', color: colors.text, textAlign: 'center' }}>{action.label}</Text>
       </Pressable>
     </Pressable>
   )
@@ -168,6 +163,7 @@ export default function CrmScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const toLogin = useToLogin()
+  const roleHome = useRoleHome()
   const { sessionRef } = useSession()
   const token = sessionRef.current?.detailingToken || ''
   const [state, setState] = useState({ status: 'loading', items: [], stats: {}, detailing: null, error: '' })
@@ -181,7 +177,7 @@ export default function CrmScreen() {
   const openWeb = useCallback((path) => router.push({ pathname: '/web', params: { path } }), [router])
 
   const load = useCallback(async () => {
-    if (!token) return toLogin()
+    if (!token) return roleHome()
     const id = ++requestId.current
     fetchUnreadNotifications(token)
       .then((n) => id === requestId.current && setUnread(n))
@@ -201,7 +197,7 @@ export default function CrmScreen() {
       if (e?.status === 401) return toLogin()
       setState((p) => (p.status === 'ready' ? p : { ...p, status: 'error', error: apiErrorMessage(e, 'Не удалось загрузить клиентов.') }))
     }
-  }, [token, toLogin])
+  }, [token, toLogin, roleHome])
 
   // Обновляем при возврате: после визита, нового авто или правки клиента.
   useFocusEffect(

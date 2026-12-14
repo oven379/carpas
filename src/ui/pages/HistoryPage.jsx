@@ -46,9 +46,10 @@ import { formatHttpErrorMessage } from '../../api/http.js'
 import { VisitFormServicesBlock } from '../VisitFormServicesBlock.jsx'
 import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
 import DefaultAvatar from '../DefaultAvatar.jsx'
-import { carDocDeletableByOwner } from '../../lib/carDocDisplay.js'
+import { carDocDeletableByOwner, carDocHasImageThumbnail } from '../../lib/carDocDisplay.js'
 import { resolveVisitMileageRange, visitMileageError, visitMileageHint } from '../../lib/carMileage.js'
 import { photoBgStyle } from '../../lib/photoBg.js'
+import { VisitDetailsMobile } from '../VisitDetailsMobile.jsx'
 
 const VISIT_INTERNAL_NOTE_MAX_LEN = 1000
 
@@ -941,8 +942,23 @@ export default function HistoryPage() {
     }
   }
 
+  // Подробности одного визита: в мобильной версии — отдельный блок, как экран визита в приложении.
+  const focusedVisit = visitFocusId && !showNew ? visibleEvents[0] || null : null
+  const focusedPhotos = focusedVisit ? docsForEvent(focusedVisit.id).filter((d) => carDocHasImageThumbnail(d)) : []
+  const deleteFocusedVisit = async () => {
+    if (!focusedVisit || !confirm('Удалить запись истории?\n\nВосстановить её будет невозможно.')) return
+    try {
+      await r.deleteEvent(id, focusedVisit.id)
+    } catch {
+      alert('Нельзя удалить это событие.')
+      return
+    }
+    invalidateRepo()
+    nav(carCardHref, { replace: true })
+  }
+
   return (
-    <div className="container">
+    <div className={`container${focusedVisit ? ' historyPage--visitFocus' : ''}`}>
       <div className="breadcrumbs">
         <Link to={carCardHref}>Карточка авто</Link>
         <span> / </span>
@@ -989,6 +1005,22 @@ export default function HistoryPage() {
           </div>
         ) : null}
       </div>
+
+      {focusedVisit ? (
+        <VisitDetailsMobile
+          back={<BackNav fallbackTo={carCardHref} title="Назад" />}
+          event={normalizeCarEventServices(focusedVisit)}
+          car={car}
+          photos={focusedPhotos}
+          mode={mode}
+          canEdit={canEditAny(focusedVisit)}
+          booking={bookingBusyId === String(focusedVisit.id)}
+          onBook={() => void sendServiceBookingRequest(focusedVisit)}
+          onEdit={() => openVisitEdit(focusedVisit)}
+          onDelete={() => void deleteFocusedVisit()}
+          onOpenPhoto={(startIndex) => setPhotoLb({ items: docsToPhotoItems(focusedPhotos), startIndex })}
+        />
+      ) : null}
 
       {showHistoryTabs ? (
         <div style={{ marginBlock: '10px 12px' }}>

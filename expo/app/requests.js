@@ -1,12 +1,11 @@
 import { Image } from 'expo-image'
 import { useFocusEffect, useRouter } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Linking, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { apiErrorMessage, fetchOwnerCars, fetchOwnerClaims, mediaUrl, reviewOwnerClaim, serviceCarApi } from '../src/api'
+import { apiErrorMessage, mediaUrl, serviceCarApi } from '../src/api'
 import { Button, Card, IconButton } from '../src/components/ui'
-import { useGoBack, useToLogin } from '../src/navigation'
+import { useGoBack, useRoleHome, useToLogin } from '../src/navigation'
 import { useSession } from '../src/session'
 import { avatarPlaceholderColors, avatarPlaceholderLetter, displayRuPhone, fmtInt, fmtPlateFull } from '../src/shared'
 import { colors, radius } from '../src/theme'
@@ -53,9 +52,9 @@ function OwnerAvatar({ claim }) {
   )
 }
 
-function ClaimCard({ claim, car, busy, onReview, forService }) {
+function ClaimCard({ claim, car, busy, onReview }) {
   const ev = claim.evidence || {}
-  const service = forService ? String(claim.ownerName || '').trim() || 'Владелец' : String(ev.detailingName || '').trim() || 'Сервис'
+  const owner = String(claim.ownerName || '').trim() || 'Владелец'
   const status = STATUS[claim.status] || STATUS.rejected
   const hero = car?.hero ? mediaUrl(car.hero) : ''
   const plate = car ? fmtPlateFull(car.plate, car.plateRegion) : ''
@@ -63,18 +62,10 @@ function ClaimCard({ claim, car, busy, onReview, forService }) {
   return (
     <Card style={{ padding: 16, gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        {forService ? (
-          <OwnerAvatar claim={claim} />
-        ) : (
-          <View
-            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.elevated, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <SymbolView name="wrench.and.screwdriver" size={17} tintColor={colors.accent} />
-          </View>
-        )}
+        <OwnerAvatar claim={claim} />
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 17, fontWeight: '600', color: colors.text }} numberOfLines={1}>
-            {service}
+            {owner}
           </Text>
           <Text style={{ fontSize: 14, color: colors.textSecondary }} numberOfLines={1}>
             {car ? `${car.make || ''} ${car.model || ''}`.trim() || 'Авто' : 'Авто'}
@@ -96,9 +87,7 @@ function ClaimCard({ claim, car, busy, onReview, forService }) {
 
       {pending ? (
         <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textSecondary }}>
-          {forService
-            ? 'Сверьте заявителя с фото автомобиля и телефоном в вашей карточке клиента.'
-            : 'Сервис просит доступ к авто. Проверьте сервис перед подтверждением: после него машина появится в кабинете сервиса.'}
+          Сверьте заявителя с фото автомобиля и телефоном в вашей карточке клиента.
         </Text>
       ) : null}
 
@@ -111,13 +100,11 @@ function ClaimCard({ claim, car, busy, onReview, forService }) {
         <Fact label="Госномер">
           <Text style={{ fontSize: 14, color: plate ? colors.text : colors.textMuted }}>{plate || 'не указан'}</Text>
         </Fact>
-        {forService ? (
-          <Fact label="Телефон в карточке">
-            <Phone raw={String(car?.clientPhone || '').trim()} />
-          </Fact>
-        ) : null}
+        <Fact label="Телефон в карточке">
+          <Phone raw={String(car?.clientPhone || '').trim()} />
+        </Fact>
         {ev.contactPhone ? (
-          <Fact label={forService ? 'Телефон для сверки' : 'Телефон сервиса'}>
+          <Fact label="Телефон для сверки">
             <Phone raw={String(ev.contactPhone).trim()} />
           </Fact>
         ) : null}
@@ -127,7 +114,7 @@ function ClaimCard({ claim, car, busy, onReview, forService }) {
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>
             <Button
-              title={forService ? 'Отменить' : 'Отклонить'}
+              title="Отменить"
               variant="outline"
               disabled={Boolean(busy)}
               busy={busy === 'rejected'}
@@ -136,7 +123,7 @@ function ClaimCard({ claim, car, busy, onReview, forService }) {
           </View>
           <View style={{ flex: 1 }}>
             <Button
-              title={forService ? 'Добавить авто' : 'Разрешить'}
+              title="Добавить авто"
               disabled={Boolean(busy)}
               busy={busy === 'approved'}
               onPress={() => onReview('approved')}
@@ -149,33 +136,30 @@ function ClaimCard({ claim, car, busy, onReview, forService }) {
 }
 
 /**
- * `/requests` сайта: у владельца — заявки сервисов на доступ к авто,
- * у сервиса — заявки владельцев на привязку авто к приложению.
+ * `/requests` сайта — только у сервиса: заявки владельцев на привязку авто к приложению.
+ * Владельцу сервисы заявок не присылают: сервис добавляет авто по VIN сразу.
  */
 export default function RequestsScreen() {
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const { sessionRef } = useSession()
-  const forService = Boolean(sessionRef.current?.detailingToken)
-  const token = (forService ? sessionRef.current?.detailingToken : sessionRef.current?.ownerToken) || ''
-  const goBack = useGoBack(forService ? '/crm' : '/garage')
+  const token = sessionRef.current?.detailingToken || ''
+  const goBack = useGoBack('/crm')
   const toLogin = useToLogin()
+  const roleHome = useRoleHome()
   const [state, setState] = useState({ status: 'loading', claims: [], cars: {}, error: '' })
   const [busy, setBusy] = useState({ id: '', action: '' })
   const [refreshing, setRefreshing] = useState(false)
 
   const load = useCallback(async () => {
+    if (!token) return roleHome()
     try {
-      const [claims, cars] = forService
-        ? await Promise.all([serviceCarApi.claimsInbox(token), serviceCarApi.list(token)])
-        : await Promise.all([fetchOwnerClaims(token), fetchOwnerCars(token)])
+      const [claims, cars] = await Promise.all([serviceCarApi.claimsInbox(token), serviceCarApi.list(token)])
       const byId = {}
       for (const c of cars) byId[String(c.id)] = c
       setState({
         status: 'ready',
-        claims: claims.filter((c) =>
-          forService ? String(c?.direction || 'owner_to_detailing') === 'owner_to_detailing' : c?.direction === 'detailing_to_owner',
-        ),
+        claims: claims.filter((c) => String(c?.direction || 'owner_to_detailing') === 'owner_to_detailing'),
         cars: byId,
         error: '',
       })
@@ -183,7 +167,7 @@ export default function RequestsScreen() {
       if (e?.status === 401) return toLogin()
       setState((p) => (p.status === 'ready' ? p : { ...p, status: 'error', error: apiErrorMessage(e, 'Не удалось загрузить заявки.') }))
     }
-  }, [token, toLogin, forService])
+  }, [token, toLogin, roleHome])
 
   useFocusEffect(
     useCallback(() => {
@@ -194,20 +178,14 @@ export default function RequestsScreen() {
   const review = async (claim, action) => {
     setBusy({ id: claim.id, action })
     try {
-      await (forService ? serviceCarApi.reviewClaim : reviewOwnerClaim)(token, claim.id, action)
+      await serviceCarApi.reviewClaim(token, claim.id, action)
       await load()
-      if (forService && action === 'approved') {
+      if (action === 'approved') {
         Alert.alert('Заявка подтверждена', 'Машина появится в гараже владельца.', [{ text: 'Хорошо', onPress: () => router.dismissTo('/crm') }])
       }
     } catch (e) {
       Alert.alert(
-        forService
-          ? action === 'approved'
-            ? 'Не удалось принять заявку'
-            : 'Не удалось отменить заявку'
-          : action === 'approved'
-            ? 'Не удалось разрешить доступ'
-            : 'Не удалось отклонить заявку',
+        action === 'approved' ? 'Не удалось принять заявку' : 'Не удалось отменить заявку',
         apiErrorMessage(e, 'Попробуйте ещё раз.'),
       )
     } finally {
@@ -217,20 +195,9 @@ export default function RequestsScreen() {
 
   const onReview = (claim, action) => {
     if (action === 'approved') return review(claim, action)
-    if (forService) {
-      Alert.alert(
-        'Отменить заявку владельца?',
-        'Привязка к приложению не будет создана, карточка у вас останется как раньше.',
-        [
-          { text: 'Не отменять', style: 'cancel' },
-          { text: 'Отменить заявку', style: 'destructive', onPress: () => review(claim, action) },
-        ],
-      )
-      return
-    }
-    Alert.alert('Отклонить заявку сервиса?', 'Автомобиль не появится в кабинете сервиса.', [
-      { text: 'Отмена', style: 'cancel' },
-      { text: 'Отклонить', style: 'destructive', onPress: () => review(claim, action) },
+    Alert.alert('Отменить заявку владельца?', 'Привязка к приложению не будет создана, карточка у вас останется как раньше.', [
+      { text: 'Не отменять', style: 'cancel' },
+      { text: 'Отменить заявку', style: 'destructive', onPress: () => review(claim, action) },
     ])
   }
 
@@ -254,15 +221,12 @@ export default function RequestsScreen() {
         }
       >
         <View style={{ gap: 12 }}>
-          <IconButton icon="chevron.left" background={colors.surface} accessibilityLabel="Назад" onPress={goBack} />
-          <Text accessibilityRole="header" style={{ fontSize: 30, color: colors.text }}>
-            {forService ? 'Заявки на привязку авто' : 'Заявки от сервисов'}
-          </Text>
-          {pending.length && !forService ? (
-            <Text style={{ fontSize: 15, lineHeight: 21, color: colors.textSecondary }}>
-              Подтверждайте доступ к автомобилю только для знакомых сервисов.
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <IconButton icon="chevron.left" background={colors.surface} accessibilityLabel="Назад" onPress={goBack} />
+            <Text accessibilityRole="header" style={{ flex: 1, fontSize: 30, lineHeight: 36, color: colors.text }}>
+              Заявки на привязку авто
             </Text>
-          ) : null}
+          </View>
         </View>
 
         {state.status === 'loading' ? (
@@ -280,9 +244,7 @@ export default function RequestsScreen() {
           <Card style={{ padding: 20, gap: 6 }}>
             <Text style={{ fontSize: 18, fontWeight: '600', color: colors.text }}>Заявок пока нет</Text>
             <Text style={{ fontSize: 15, lineHeight: 21, color: colors.textSecondary }}>
-              {forService
-                ? 'Когда владелец попросит привязать авто из вашего кабинета к своему гаражу, заявка появится здесь.'
-                : 'Когда сервис попросит доступ к вашему авто, заявка появится здесь.'}
+              Когда владелец попросит привязать авто из вашего кабинета к своему гаражу, заявка появится здесь.
             </Text>
           </Card>
         ) : null}
@@ -293,7 +255,6 @@ export default function RequestsScreen() {
             claim={c}
             car={state.cars[String(c.carId)]}
             busy={busy.id === c.id ? busy.action : busy.id ? 'other' : ''}
-            forService={forService}
             onReview={(action) => onReview(c, action)}
           />
         ))}
@@ -304,7 +265,7 @@ export default function RequestsScreen() {
           </Text>
         ) : null}
         {done.map((c) => (
-          <ClaimCard key={c.id} claim={c} car={state.cars[String(c.carId)]} busy="" forService={forService} onReview={() => {}} />
+          <ClaimCard key={c.id} claim={c} car={state.cars[String(c.carId)]} busy="" onReview={() => {}} />
         ))}
       </ScrollView>
     </View>

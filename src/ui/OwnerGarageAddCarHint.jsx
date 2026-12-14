@@ -31,8 +31,7 @@ export default function OwnerGarageAddCarHint({
       </div>
       {pendingClaimsCount > 0 ? (
         <p className="muted small topBorder" style={{ marginTop: 12, paddingTop: 12, marginBottom: 0 }}>
-          Заявок на модерации: {pendingClaimsCount}.{' '}
-          <Link to="/requests">Открыть раздел заявок</Link>
+          Заявок ждут ответа сервиса: {pendingClaimsCount}.
         </p>
       ) : null}
     </Card>

@@ -188,8 +188,8 @@ export default function CarScreen() {
     return (
       <View style={{ gap: 16 }}>
         {service ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 8 }}>
-            <Text accessibilityRole="header" style={{ flexShrink: 1, fontSize: 32, lineHeight: 38, color: colors.text }}>
+          <View style={{ gap: 12, marginTop: 8 }}>
+            <Text accessibilityRole="header" style={{ fontSize: 32, lineHeight: 38, color: colors.text }}>
               {name}
             </Text>
             <Button title="Новый визит" onPress={() => newVisit(String(c.id))} />
@@ -247,21 +247,20 @@ export default function CarScreen() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={{ gap: 12 }}>
-          <IconButton
-            icon="chevron.left"
-            background={colors.surface}
-            accessibilityLabel={service ? 'К клиентам' : 'В гараж'}
-            onPress={() => goBack()}
-          />
-          {service ? (
-            <Text accessibilityRole="header" style={{ fontSize: 30, color: colors.text }}>
-              Профиль клиента
-            </Text>
-          ) : title ? (
-            <Text accessibilityRole="header" style={{ fontSize: 30, color: colors.text }} numberOfLines={2}>
-              {title}
-            </Text>
-          ) : null}
+          {/* «Назад» и название в одной строке, действия ниже — как мобильная шапка сайта. */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <IconButton
+              icon="chevron.left"
+              background={colors.surface}
+              accessibilityLabel={service ? 'К клиентам' : 'В гараж'}
+              onPress={() => goBack()}
+            />
+            {service || title ? (
+              <Text accessibilityRole="header" style={{ flex: 1, fontSize: 30, lineHeight: 36, color: colors.text }} numberOfLines={2}>
+                {service ? 'Профиль клиента' : title}
+              </Text>
+            ) : null}
+          </View>
           {car && !service ? (
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button title="Запись в бортжурнал" style={{ flex: 1 }} onPress={() => newVisit()} />

@@ -4,7 +4,7 @@ import { apiErrorMessage, ownerCarApi } from '../../api'
 import { fmtDate, fmtInt, maintenanceDisplayPercent, maintenanceDisplayStatus } from '../../shared'
 import { colors } from '../../theme'
 import { DateField } from '../date-field'
-import { ErrorText, Muted, Sheet } from '../sheet'
+import { ErrorText, Muted, Sheet, SheetActions } from '../sheet'
 import { Button, Card, Field, Input, LinkButton, tapFeedback } from '../ui'
 
 // Тексты и правила — как в `src/ui/CarMaintenance.jsx` сайта.
@@ -224,7 +224,20 @@ export function CarMaintenance({ token, carId, mileageKm, refreshKey, onSaved, a
         ))
       )}
 
-      <Sheet visible={Boolean(selected)} title={LABELS[key] || ''} closeDisabled={saving} onClose={() => setSelected(null)}>
+      <Sheet
+        visible={Boolean(selected)}
+        title={LABELS[key] || ''}
+        closeDisabled={saving}
+        onClose={() => setSelected(null)}
+        footer={
+          data?.canEdit ? (
+            <>
+              <ErrorText>{saveError}</ErrorText>
+              <SheetActions onCancel={() => setSelected(null)} onSubmit={save} busy={saving} submitDisabled={saveDisabled} />
+            </>
+          ) : null
+        }
+      >
         <Muted>{intervalLabel(selected)}.</Muted>
         {selected?.completedAt ? <Text style={{ fontSize: 15, color: colors.text }}>{lastServiceLabel(selected)}</Text> : null}
         {data?.canEdit ? (
@@ -270,11 +283,6 @@ export function CarMaintenance({ token, carId, mileageKm, refreshKey, onSaved, a
                 <Input keyboardType="decimal-pad" value={oilInterval} onChangeText={setOilInterval} />
               </Field>
             ) : null}
-            <ErrorText>{saveError}</ErrorText>
-            <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'flex-end' }}>
-              <Button title="Отмена" variant="ghost" disabled={saving} onPress={() => setSelected(null)} />
-              <Button title="Сохранить" busy={saving} disabled={saveDisabled} onPress={save} />
-            </View>
           </>
         ) : (
           <Muted>Изменять данные обслуживания может владелец автомобиля.</Muted>

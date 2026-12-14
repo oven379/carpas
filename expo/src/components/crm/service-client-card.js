@@ -108,8 +108,9 @@ export function ServiceClientCard({ car, row, token, pendingClaim, onNoteSaved, 
 
   return (
     <Card style={{ padding: 16 }}>
+      {/* Корзина в правом верхнем углу, на уровне имени: без пустой строки над профилем. */}
       {row?.clientId ? (
-        <View style={{ alignItems: 'flex-end', marginBottom: 12 }}>
+        <View style={{ position: 'absolute', top: 16, right: 16, zIndex: 1 }}>
           <IconButton
             icon="trash"
             size={17}
@@ -121,7 +122,7 @@ export function ServiceClientCard({ car, row, token, pendingClaim, onNoteSaved, 
           />
         </View>
       ) : null}
-      {profile}
+      <View style={{ paddingRight: row?.clientId ? 52 : 0 }}>{profile}</View>
       {row?.client ? <ClientNote key={row.id} row={row} token={token} onSaved={onNoteSaved} style={{ marginTop: 16 }} /> : null}
       {canInvite ? (
         <View style={{ marginTop: 16, alignItems: 'flex-start' }}>

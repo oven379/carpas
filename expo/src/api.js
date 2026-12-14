@@ -87,11 +87,6 @@ export async function fetchOwnerCars(ownerToken) {
   })
 }
 
-/** Ответ владельца на заявку сервиса: `approved` | `rejected`. */
-export function reviewOwnerClaim(ownerToken, id, status) {
-  return json(`owners/claims/${encodeURIComponent(String(id))}`, { method: 'PATCH', token: ownerToken, body: { status } })
-}
-
 export async function fetchOwnerClaims(ownerToken) {
   const res = await json('owners/claims', { token: ownerToken })
   return Array.isArray(res) ? res : []
@@ -171,10 +166,9 @@ export const serviceCarApi = {
   reviewClaim: (token, id, status) => json(`claims/${encodeURIComponent(String(id))}`, { method: 'PATCH', body: { status }, token }),
   create: (token, body) => json('cars', { method: 'POST', body, token }),
   remove: (token, carId) => json(serviceCarPath(carId), { method: 'DELETE', token }),
-  /** Карточки по VIN с флагами `alreadyInDetailingCabinet`, `canAddToDetailing`, `ownerApprovalRequired`. */
+  /** Карточки по VIN с флагами `alreadyInDetailingCabinet`, `canAddToDetailing`. */
   searchByVin: (token, vin) => json(`cars/search-duplicate?vin=${encodeURIComponent(vin)}`, { token }).then(asList),
   addExisting: (token, carId, vin) => json('cars/add-existing', { method: 'POST', body: { carId, vin }, token }),
-  requestAccess: (token, carId) => json('claims/outbox', { method: 'POST', body: { carId: String(carId), message: '' }, token }),
 }
 
 /** API авто и токен для текущей сессии: сервис или владелец. */

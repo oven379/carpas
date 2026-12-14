@@ -129,7 +129,7 @@ export default function OwnerGaragePage() {
   }, [ownerEmail, cars, r, refreshTick])
 
   const pendingClaimsCount = useMemo(
-    () => (Array.isArray(ownerClaims) ? ownerClaims : []).filter((x) => x?.status === 'pending').length,
+    () => (Array.isArray(ownerClaims) ? ownerClaims : []).filter((x) => x?.status === 'pending' && String(x?.direction || 'owner_to_detailing') === 'owner_to_detailing').length,
     [ownerClaims],
   )
 

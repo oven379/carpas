@@ -4,7 +4,7 @@ import { ActionSheetIOS, Alert, Pressable, Text, View } from 'react-native'
 import { SvgXml } from 'react-native-svg'
 import { apiErrorMessage, ownerCarApi } from '../../api'
 import { colors, radius } from '../../theme'
-import { ErrorText, Muted, Sheet } from '../sheet'
+import { ErrorText, Muted, Sheet, SheetActions } from '../sheet'
 import { Button, Card, Field, Input, LinkButton, tapFeedback } from '../ui'
 import { CAR_TOP_SVG } from './car-top-svg'
 
@@ -36,7 +36,7 @@ const ZONE_SHAPES = {
 
 function schemeXml(zone) {
   const highlight = ZONE_SHAPES[zone]
-    ? `<path d="${ZONE_SHAPES[zone]}" fill="#f0c296" stroke="#a36331" stroke-width="3" stroke-linejoin="round"/>`
+    ? `<path d="${ZONE_SHAPES[zone]}" fill="#f0c296" stroke="#a36331" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`
     : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="112 164 864 396">${highlight}${CAR_TOP_SVG}</svg>`
 }
@@ -140,11 +140,19 @@ export function CarWishlist({ token, carId }) {
 
   return (
     <Card style={{ padding: 14, gap: 14 }}>
-      <View style={{ padding: 16, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: colors.bg }}>
-        <View style={{ marginVertical: 32, aspectRatio: 864 / 396 }}>
+      {/* Как `.carWishlist__map` мобильной версии: схема по центру с отступом 44, подпись зоны — по центру снизу,
+          «+» — в правом нижнем углу поверх. */}
+      <View style={{ padding: 16, alignItems: 'center', borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: colors.bg }}>
+        <View style={{ width: '100%', maxWidth: 506, marginVertical: 44, aspectRatio: 864 / 396 }}>
           <SvgXml xml={schemeXml(zone)} width="100%" height="100%" />
         </View>
-        <Text style={{ minHeight: 18, fontSize: 13, color: colors.textMuted }}>{ZONES[zone] || ''}</Text>
+        <Text
+          accessibilityLiveRegion="polite"
+          numberOfLines={1}
+          style={{ position: 'absolute', left: 68, right: 68, bottom: 16, lineHeight: 21, textAlign: 'center', fontSize: 14, color: colors.textMuted }}
+        >
+          {ZONES[zone] || ''}
+        </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Запланировать"
@@ -229,7 +237,20 @@ export function CarWishlist({ token, carId }) {
         </View>
       ) : null}
 
-      <Sheet visible={Boolean(draft)} title="Запланировать работу" closeDisabled={busy} onClose={() => setDraft(null)}>
+      <Sheet
+        visible={Boolean(draft)}
+        title="Запланировать работу"
+        closeDisabled={busy}
+        onClose={() => setDraft(null)}
+        footer={
+          draft ? (
+            <>
+              <ErrorText>{error}</ErrorText>
+              <SheetActions onCancel={() => setDraft(null)} onSubmit={save} busy={busy} />
+            </>
+          ) : null
+        }
+      >
         {draft ? (
           <>
             <Field label="Название работы">
@@ -269,11 +290,6 @@ export function CarWishlist({ token, carId }) {
                 style={{ minHeight: 72, textAlignVertical: 'top' }}
               />
             </Field>
-            <ErrorText>{error}</ErrorText>
-            <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'flex-end' }}>
-              <Button title="Отмена" variant="ghost" disabled={busy} onPress={() => setDraft(null)} />
-              <Button title="Сохранить" busy={busy} onPress={save} />
-            </View>
           </>
         ) : null}
       </Sheet>

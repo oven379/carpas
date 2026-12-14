@@ -28,7 +28,6 @@ class DetailingCabinetCarTest extends FeatureTestCase
         $this->getJson($search)
             ->assertOk()
             ->assertJsonPath('0.alreadyInDetailingCabinet', false)
-            ->assertJsonPath('0.ownerApprovalRequired', false)
             ->assertJsonPath('0.canAddToDetailing', true)
             ->assertJsonMissingPath('0.clientEmail');
         $this->postJson('/api/cars/add-existing', [...$payload, 'vin' => 'YW8ZZZ61ZJG000002'])->assertNotFound();
@@ -96,21 +95,41 @@ class DetailingCabinetCarTest extends FeatureTestCase
         $this->postJson('/api/cars/add-existing', $payload)->assertForbidden();
 
         Sanctum::actingAs($this->detailing());
-        $this->getJson($search)->assertOk()->assertJsonPath('0.ownerApprovalRequired', false);
-        $car->update(['owner_id' => $owner->id]);
-        $this->postJson('/api/cars/add-existing', $payload)->assertStatus(409)->assertJsonPath('code', 'owner_approval_required');
-        $this->getJson($search)
-            ->assertOk()
-            ->assertJsonPath('0.ownerApprovalRequired', true)
-            ->assertJsonPath('0.alreadyInDetailingCabinet', false)
-            ->assertJsonMissingPath('0.ownerEmail');
-
         $car->update(['owner_id' => null, 'detailing_id' => PendingOwnerPool::detailingId()]);
         $this->getJson($search)
             ->assertOk()
             ->assertJsonPath('0.canAddToDetailing', false)
-            ->assertJsonPath('0.ownerApprovalRequired', false);
+            ->assertJsonMissingPath('0.ownerApprovalRequired');
         $this->postJson('/api/cars/add-existing', $payload)->assertStatus(409)->assertJsonPath('code', 'car_reserved');
         $this->assertDatabaseCount('detailing_cabinet_cars', 0);
+    }
+
+    public function test_service_adds_owner_car_by_vin_without_approval(): void
+    {
+        $owner = Owner::query()->create([
+            'email' => 'garage-owner@example.test',
+            'password' => Hash::make('secret'),
+            'name' => 'Анна',
+            'phone' => '+79990001133',
+        ]);
+        $car = Car::query()->create(['vin' => 'YW8ZZZ61ZJG000002', 'owner_id' => $owner->id]);
+        $studio = $this->detailing();
+        Sanctum::actingAs($studio);
+
+        $this->getJson('/api/cars/search-duplicate?vin='.$car->vin)
+            ->assertOk()
+            ->assertJsonPath('0.canAddToDetailing', true)
+            ->assertJsonPath('0.alreadyInDetailingCabinet', false)
+            ->assertJsonMissingPath('0.ownerApprovalRequired')
+            ->assertJsonMissingPath('0.ownerEmail');
+        $this->postJson('/api/cars/add-existing', ['carId' => (string) $car->id, 'vin' => $car->vin])
+            ->assertOk()
+            ->assertJsonPath('carId', (string) $car->id);
+
+        $this->assertDatabaseHas('detailing_cabinet_cars', ['car_id' => $car->id, 'detailing_id' => $studio->id]);
+        $this->assertDatabaseHas('detailing_clients', ['detailing_id' => $studio->id, 'owner_id' => $owner->id]);
+        $this->assertDatabaseHas('cars', ['id' => $car->id, 'owner_id' => $owner->id]);
+        $this->assertDatabaseCount('car_claims', 0);
+        $this->getJson('/api/cars/search-duplicate?vin='.$car->vin)->assertOk()->assertJsonPath('0.alreadyInDetailingCabinet', true);
     }
 }

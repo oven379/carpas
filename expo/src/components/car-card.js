@@ -92,10 +92,10 @@ export function CarCard({ car, onOpen, onAddVisit }) {
             borderCurve: 'continuous',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: pressed ? colors.borderSubtle : 'transparent',
+            backgroundColor: pressed ? '#61422f' : colors.accentSolid,
           })}
         >
-          <Text style={{ fontSize: 16, fontWeight: '600', color: colors.textSecondary }}>Добавить визит</Text>
+          <Text style={{ fontSize: 16, fontWeight: '600', color: colors.onAccent }}>Добавить визит</Text>
         </Pressable>
       </View>
     </View>

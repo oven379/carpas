@@ -201,15 +201,13 @@ class ServiceClientsTest extends FeatureTestCase
         $this->assertSame(0, $rows['Олег']['stats']['visitsCount']);
     }
 
-    public function test_approved_claim_makes_owner_a_client(): void
+    public function test_owner_car_added_by_vin_makes_owner_a_client(): void
     {
         $studio = $this->detailing();
         $owner = $this->owner(['phone' => '+79995556677']);
         $car = Car::query()->create(['owner_id' => $owner->id, 'vin' => self::VIN, 'make' => 'BMW']);
         Sanctum::actingAs($studio);
-        $claimId = $this->postJson('/api/cars/for-visit', ['vin' => self::VIN])->assertStatus(202)->json('claimId');
-        Sanctum::actingAs($owner);
-        $this->patchJson("/api/owners/claims/{$claimId}", ['status' => 'approved'])->assertOk();
+        $this->postJson('/api/cars/for-visit', ['vin' => self::VIN])->assertOk();
 
         [$row] = $this->rows($studio);
         $this->assertSame((string) $car->id, $row['cars'][0]['id']);

@@ -241,12 +241,16 @@ export default function VisitScreen() {
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 12, paddingBottom: insets.bottom + 32, gap: 16 }}
       >
         <View style={{ gap: 12 }}>
-          <IconButton icon="chevron.left" background={colors.surface} accessibilityLabel="Назад" onPress={() => goBack()} />
-          {event ? (
-            <View style={{ gap: 6 }}>
-              <Text accessibilityRole="header" selectable style={{ fontSize: 28, color: colors.text }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <IconButton icon="chevron.left" background={colors.surface} accessibilityLabel="Назад" onPress={() => goBack()} />
+            {event ? (
+              <Text accessibilityRole="header" selectable style={{ flex: 1, fontSize: 28, lineHeight: 34, color: colors.text }}>
                 {event.title || 'Визит'}
               </Text>
+            ) : null}
+          </View>
+          {event ? (
+            <View style={{ gap: 6 }}>
               <Text style={{ fontSize: 15, color: colors.textSecondary }}>{meta}</Text>
               {details?.edited ? (
                 <Text style={{ fontSize: 13, color: colors.textMuted }}>Изменён: {fmtDate(details.edited)}</Text>

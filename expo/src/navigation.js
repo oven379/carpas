@@ -21,6 +21,18 @@ export function resetToLogin(router) {
   router.replace('/login')
 }
 
+/**
+ * Экран не для этой роли (CRM у владельца, гараж у сервиса — по ссылке или пушу):
+ * сессию не трогаем, открываем домашний экран роли — его выбирает `app/index.js`.
+ */
+export function useRoleHome() {
+  const router = useRouter()
+  return useCallback(() => {
+    if (router.canDismiss()) router.dismissAll()
+    router.replace('/')
+  }, [router])
+}
+
 /** Выход или истёкшая сессия (401): чистим сессию и открываем вход. */
 export function useToLogin() {
   const router = useRouter()

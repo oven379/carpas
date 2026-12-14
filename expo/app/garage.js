@@ -1,16 +1,15 @@
 import * as Notifications from 'expo-notifications'
 import { useFocusEffect, useRouter } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
 import { useCallback, useRef, useState } from 'react'
-import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
+import { ActionSheetIOS, ActivityIndicator, Alert, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { fetchOwnerCars, fetchOwnerClaims, fetchOwnerMe, fetchUnreadNotifications } from '../src/api'
+import { fetchOwnerCars, fetchOwnerMe, fetchUnreadNotifications } from '../src/api'
 import { CarCard } from '../src/components/car-card'
 import { TopBar } from '../src/components/top-bar'
-import { Button, Card, tapFeedback } from '../src/components/ui'
-import { resetToLogin } from '../src/navigation'
+import { Button, Card } from '../src/components/ui'
+import { useRoleHome } from '../src/navigation'
 import { useSession } from '../src/session'
-import { colors, radius } from '../src/theme'
+import { colors } from '../src/theme'
 
 const FROM_GARAGE = encodeURIComponent('/garage')
 
@@ -19,12 +18,13 @@ export default function GarageScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { session, sessionRef, clearSession } = useSession()
-  const [state, setState] = useState({ status: 'loading', owner: null, cars: [], pendingClaims: 0 })
+  const [state, setState] = useState({ status: 'loading', owner: null, cars: [] })
   const [unread, setUnread] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
   const requestId = useRef(0)
 
-  const toLogin = useCallback(() => resetToLogin(router), [router])
+  // Нет сессии владельца: вход или, если вошёл сервис, его CRM.
+  const toLogin = useRoleHome()
 
   const load = useCallback(async () => {
     const token = sessionRef.current?.ownerToken
@@ -41,18 +41,12 @@ export default function GarageScreen() {
       })
       .catch(() => {})
     try {
-      const [owner, cars, claims] = await Promise.all([
-        fetchOwnerMe(token),
-        fetchOwnerCars(token),
-        fetchOwnerClaims(token).catch(() => []),
-      ])
+      const [owner, cars] = await Promise.all([fetchOwnerMe(token), fetchOwnerCars(token)])
       if (id !== requestId.current) return
       setState({
         status: 'ready',
         owner,
         cars,
-        // Как на странице заявок: владелец видит только заявки сервисов к нему.
-        pendingClaims: claims.filter((c) => c?.status === 'pending' && c?.direction === 'detailing_to_owner').length,
       })
     } catch (e) {
       if (id !== requestId.current) return
@@ -124,39 +118,12 @@ export default function GarageScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <Text accessibilityRole="header" style={{ fontSize: 34, fontWeight: '700', color: colors.text }}>
+          <Text accessibilityRole="header" style={{ fontSize: 24, color: colors.text }}>
             Гараж
           </Text>
           {state.cars.length > 0 ? <Button title="+ Добавить авто" onPress={addCar} /> : null}
         </View>
 
-        {state.pendingClaims > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              tapFeedback()
-              router.push('/requests')
-            }}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 10,
-              padding: 14,
-              borderRadius: radius.md,
-              borderCurve: 'continuous',
-              borderWidth: 1,
-              borderColor: colors.warningBorder,
-              backgroundColor: colors.warningSoft,
-              opacity: pressed ? 0.8 : 1,
-            })}
-          >
-            <SymbolView name="clock" size={16} tintColor={colors.warning} />
-            <Text style={{ flex: 1, fontSize: 15, color: colors.warning }}>
-              Заявок на модерации: {state.pendingClaims}
-            </Text>
-            <SymbolView name="chevron.right" size={13} weight="semibold" tintColor={colors.warning} />
-          </Pressable>
-        ) : null}
 
         {state.status === 'loading' ? (
           <View style={{ paddingVertical: 48, alignItems: 'center' }}>

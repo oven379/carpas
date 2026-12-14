@@ -15,7 +15,7 @@ export default function RequestsPage() {
   const claimLock = useAsyncActionLock()
   const loc = useLocation()
   const navigate = useNavigate()
-  const { detailingId, detailing, owner, mode, loading } = useDetailing()
+  const { detailingId, detailing, mode, loading } = useDetailing()
   const [claims, setClaims] = useState([])
   const [carsById, setCarsById] = useState({})
   const [ready, setReady] = useState(false)
@@ -30,7 +30,7 @@ export default function RequestsPage() {
     let softReloadTimer = 0
 
     async function loadClaims({ showSpinner = true } = {}) {
-      if (mode !== 'detailing' && mode !== 'owner') {
+      if (mode !== 'detailing') {
         if (!cancelled) {
           setClaims([])
           setCarsById({})
@@ -40,10 +40,7 @@ export default function RequestsPage() {
       }
       if (showSpinner) setReady(false)
       try {
-        const [cl, carList] =
-          mode === 'detailing'
-            ? await Promise.all([r.listClaimsForDetailing(), r.listCars()])
-            : await Promise.all([r.listClaimsForOwner(), r.listCars()])
+        const [cl, carList] = await Promise.all([r.listClaimsForDetailing(), r.listCars()])
         if (cancelled) return
         setClaims(Array.isArray(cl) ? cl : [])
         const map = {}
@@ -90,7 +87,8 @@ export default function RequestsPage() {
     }
   }, [r, r._version, mode, detailingId, loc.pathname, loc.key])
 
-  if (mode !== 'detailing' && mode !== 'owner') return <Navigate to="/garage" replace />
+  // Заявки — только у сервиса: владельцу сервисы больше не присылают заявок, они добавляют авто по VIN сразу.
+  if (mode !== 'detailing') return <Navigate to="/garage" replace />
 
   if (loading) {
     return (
@@ -100,10 +98,7 @@ export default function RequestsPage() {
     )
   }
 
-  const visibleClaims =
-    mode === 'owner'
-      ? claims.filter((x) => String(x.direction || '') === 'detailing_to_owner')
-      : claims.filter((x) => String(x.direction || 'owner_to_detailing') === 'owner_to_detailing')
+  const visibleClaims = claims.filter((x) => String(x.direction || 'owner_to_detailing') === 'owner_to_detailing')
   const pending = visibleClaims.filter((x) => x.status === 'pending')
 
   if (!ready) {
@@ -155,25 +150,18 @@ export default function RequestsPage() {
       <div className="row spread gap">
         <div>
           <div className="breadcrumbs">
-            <span>{mode === 'owner' ? 'Гараж' : 'Кабинет'}</span>
+            <span>Кабинет</span>
             <span> / </span>
             <span>Заявки</span>
           </div>
           <div id="requests-page-hint" className="serviceHint__pageBlock">
             <div className="serviceHint__pageBlockRow row gap wrap" style={{ alignItems: 'center' }}>
-              <BackNav fallbackTo={mode === 'owner' ? '/garage' : '/detailing'} />
-              <h1 className="h1">{mode === 'owner' ? 'Заявки от сервисов' : 'Заявки на привязку авто'}</h1>
+              <BackNav fallbackTo="/detailing" />
+              <h1 className="h1">Заявки на привязку авто</h1>
             </div>
           </div>
-          {mode === 'owner' && pending.length > 0 ? (
-            <p className="muted small">Подтверждайте привязку автомобиля только для знакомых сервисов.</p>
-          ) : null}
           <p className="muted" style={{ marginTop: 8 }}>
-            {mode === 'owner' ? (
-              <>Владелец: <span className="mono">{owner?.email || owner?.name || 'аккаунт'}</span> · в ожидании: {pending.length}</>
-            ) : (
-              <>Детейлинг: <span className="mono">{detailing?.name || detailingId}</span> · в ожидании: {pending.length}</>
-            )}
+            Детейлинг: <span className="mono">{detailing?.name || detailingId}</span> · в ожидании: {pending.length}
           </p>
         </div>
       </div>
@@ -185,10 +173,7 @@ export default function RequestsPage() {
           const ownerAvatar = String(x.ownerGarageAvatar || '').trim()
           const ownerLabel = String(x.ownerName || '').trim() || 'Владелец'
           const ownerDisplayName = String(x.ownerName || '').trim() || '—'
-          const requesterDisplayName =
-            mode === 'owner'
-              ? String(ev.detailingName || '').trim() || 'Сервис'
-              : ownerDisplayName
+          const requesterDisplayName = ownerDisplayName
           const plateLine = car ? fmtPlateFull(car.plate, car.plateRegion) : ''
           const mileageLine = car != null ? `${fmtInt(Number(car.mileageKm) || 0)} км` : null
           const clientPhoneRaw = String(car?.clientPhone || '').trim()
@@ -198,21 +183,17 @@ export default function RequestsPage() {
           const carHeroBg = car?.hero ? resolvedBackgroundImageUrl(car.hero) : undefined
           const claimOwnerEmail = String(x.ownerEmail || '').trim()
           const avatarInner =
-            mode !== 'owner' && ownerAvatar ? (
+            ownerAvatar ? (
               <img src={resolvePublicMediaUrl(ownerAvatar)} alt="" />
             ) : (
-              <DefaultAvatar
-                email={mode === 'owner' ? '' : claimOwnerEmail}
-                fallback={mode === 'owner' ? requesterDisplayName : ownerLabel}
-                alt=""
-              />
+              <DefaultAvatar email={claimOwnerEmail} fallback={ownerLabel} alt="" />
             )
           const avatarCorner = (
             <span
               className="requestsCard__avatarCorner requestsCard__ownerAvatar requestsCard__avatarCorner--static"
-              title={mode === 'owner' ? 'Сервис запрашивает доступ' : 'Гараж владельца приватный'}
+              title="Гараж владельца приватный"
               role="img"
-              aria-label={mode === 'owner' ? `Сервис ${requesterDisplayName}` : `Аватар владельца ${ownerLabel}`}
+              aria-label={`Аватар владельца ${ownerLabel}`}
             >
               {avatarInner}
             </span>
@@ -241,9 +222,7 @@ export default function RequestsPage() {
                     />
                   </div>
                   <p className="muted small requestsCard__evidenceHint" style={{ marginTop: 10, marginBottom: 0 }}>
-                    {mode === 'owner'
-                      ? 'Проверьте сервис перед подтверждением. После подтверждения машина появится в кабинете сервиса.'
-                      : 'Сверьте заявителя с фото автомобиля и телефоном в вашей карточке клиента.'}
+                    Сверьте заявителя с фото автомобиля и телефоном в вашей карточке клиента.
                   </p>
 
                   <div className="requestsCard__facts topBorder" style={{ marginTop: 14 }}>
@@ -297,27 +276,23 @@ export default function RequestsPage() {
                         onClick={() =>
                           void claimLock.run(async () => {
                             try {
-                              if (mode === 'owner') await r.reviewOwnerClaim(x.id, { status: 'approved' })
-                              else await r.reviewClaim(x.id, { status: 'approved' })
+                              await r.reviewClaim(x.id, { status: 'approved' })
                               invalidateRepo()
-                              const [cl, carList] =
-                                mode === 'owner'
-                                  ? await Promise.all([r.listClaimsForOwner(), r.listCars()])
-                                  : await Promise.all([r.listClaimsForDetailing(), r.listCars()])
+                              const [cl, carList] = await Promise.all([r.listClaimsForDetailing(), r.listCars()])
                               setClaims(Array.isArray(cl) ? cl : [])
                               const map = {}
                               for (const c of Array.isArray(carList) ? carList : []) {
                                 map[String(c.id)] = c
                               }
                               setCarsById(map)
-                              if (mode === 'detailing') setClaimApprovedModalOpen(true)
+                              setClaimApprovedModalOpen(true)
                             } catch {
                               alert('Не удалось принять заявку.')
                             }
                           })
                         }
                       >
-                        {mode === 'owner' ? 'Разрешить сервису' : 'Добавить авто'}
+                        Добавить авто
                       </button>
                       <button
                         className="btn"
@@ -329,21 +304,15 @@ export default function RequestsPage() {
                           void claimLock.run(async () => {
                             if (
                               !confirm(
-                                mode === 'owner'
-                                  ? 'Отклонить заявку сервиса? Автомобиль не появится в кабинете сервиса.'
-                                  : 'Отменить заявку владельца? Привязка к приложению не будет создана, карточка у вас останется как раньше.',
+                                'Отменить заявку владельца? Привязка к приложению не будет создана, карточка у вас останется как раньше.',
                               )
                             ) {
                               return
                             }
                             try {
-                              if (mode === 'owner') await r.reviewOwnerClaim(x.id, { status: 'rejected' })
-                              else await r.reviewClaim(x.id, { status: 'rejected' })
+                              await r.reviewClaim(x.id, { status: 'rejected' })
                               invalidateRepo()
-                              const [cl, carList] =
-                                mode === 'owner'
-                                  ? await Promise.all([r.listClaimsForOwner(), r.listCars()])
-                                  : await Promise.all([r.listClaimsForDetailing(), r.listCars()])
+                              const [cl, carList] = await Promise.all([r.listClaimsForDetailing(), r.listCars()])
                               setClaims(Array.isArray(cl) ? cl : [])
                               const map = {}
                               for (const c of Array.isArray(carList) ? carList : []) {

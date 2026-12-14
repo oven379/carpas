@@ -16,7 +16,6 @@ function notificationImportance(notification) {
   switch (notification.kind) {
     case 'car_ready':
     case 'owner_booking_request':
-    case 'detailing_car_add_request':
       return 'important'
     case 'service_reminder': {
       // Older reminders only include the remaining percentage in their text.
@@ -225,10 +224,6 @@ export default function NotificationsPage() {
         const suffix = eventId ? `?visit=${encodeURIComponent(eventId)}` : ''
         nav(`/car/${encodeURIComponent(carId)}/history${suffix}`)
       }
-      return
-    }
-    if (n?.kind === 'detailing_car_add_request' && hasOwnerSession()) {
-      nav('/requests')
       return
     }
     const detailingId = String(n?.data?.detailingId || '').trim()

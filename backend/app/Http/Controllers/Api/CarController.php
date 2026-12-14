@@ -12,19 +12,14 @@ use App\Http\Support\DetailingCarAccess;
 use App\Http\Support\MediaStorage;
 use App\Http\Support\VinPlateValidator;
 use App\Models\Car;
-use App\Models\CarClaim;
 use App\Models\Detailing;
 use App\Models\DetailingClientCar;
-use App\Services\InternalNotificationService;
-use App\Services\NotificationPush;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class CarController extends Controller
 {
-    public function __construct(private readonly InternalNotificationService $notifications) {}
-
     public function index(Request $request)
     {
         /** @var Detailing $d */
@@ -78,18 +73,24 @@ class CarController extends Controller
                 ], 409);
             }
             if (! DetailingCarAccess::cabinetCarsQuery($detailer)->whereKey($car->id)->exists()) {
-                if ($car->owner_id !== null) {
-                    return response()->json([
-                        'code' => 'owner_approval_required',
-                        'message' => 'Для добавления автомобиля нужно согласие владельца.',
-                    ], 409);
-                }
-
-                $car->detailingsWithCabinetLink()->attach($detailer->id);
+                self::attachOwnerCar($detailer, $car);
             }
 
             return response()->json(['carId' => (string) $car->id]);
         }, 3);
+    }
+
+    /**
+     * Добавить найденное по VIN авто в кабинет сервиса без заявок и подтверждений.
+     * Если у авто есть владелец в КарПас, он сразу становится клиентом сервиса.
+     */
+    private static function attachOwnerCar(Detailing $detailing, Car $car): void
+    {
+        $car->detailingsWithCabinetLink()->syncWithoutDetaching([$detailing->id]);
+        $owner = $car->owner_id !== null ? $car->owner()->first() : null;
+        if ($owner !== null) {
+            ServiceClients::connectOwner((int) $detailing->id, $car, $owner);
+        }
     }
 
     /**
@@ -117,7 +118,7 @@ class CarController extends Controller
 
         $vinKey = mb_strtolower($vin, 'UTF-8');
 
-        // Авто в гараже владельца, которого у этого сервиса ещё нет, — только с согласия владельца.
+        // Авто в гараже владельца: сервис добавляет его в кабинет сразу, владелец становится клиентом сервиса.
         $ownerGarageCar = Car::query()
             ->whereRaw('lower(trim(vin)) = ?', [$vinKey])
             ->whereNotNull('owner_id')
@@ -125,52 +126,7 @@ class CarController extends Controller
             ->with('owner')
             ->first();
         if ($ownerGarageCar instanceof Car && ! DetailingCarAccess::detailingHasCar($d, $ownerGarageCar)) {
-            $claim = CarClaim::query()->firstOrCreate(
-                [
-                    'car_id' => $ownerGarageCar->id,
-                    'owner_id' => $ownerGarageCar->owner_id,
-                    'detailing_id' => $d->id,
-                    'direction' => 'detailing_to_owner',
-                    'status' => 'pending',
-                ],
-                [
-                    'evidence' => [
-                        'message' => trim((string) ($data['clientName'] ?? '')),
-                        'clientPhone' => trim((string) ($data['clientPhone'] ?? '')),
-                        'clientEmail' => trim((string) ($data['clientEmail'] ?? '')),
-                        'detailingName' => $d->name,
-                        'detailingPhone' => $d->phone,
-                    ],
-                ],
-            );
-
-            if ($claim->wasRecentlyCreated && $ownerGarageCar->owner_id) {
-                $carName = trim(implode(' ', array_filter([(string) $ownerGarageCar->make, (string) $ownerGarageCar->model]))) ?: 'ваш автомобиль';
-                $notification = $this->notifications->createForOwner(
-                    (int) $ownerGarageCar->owner_id,
-                    'Сервис хочет добавить авто',
-                    trim((string) $d->name) !== ''
-                        ? $d->name.' хочет добавить '.$carName.' в свой кабинет.'
-                        : 'Сервис хочет добавить '.$carName.' в свой кабинет.',
-                    'detailing_car_add_request',
-                    [
-                        'claimId' => (string) $claim->id,
-                        'carId' => (string) $ownerGarageCar->id,
-                        'detailingId' => (string) $d->id,
-                        'requestType' => 'detailing_car_add',
-                    ],
-                );
-                app(NotificationPush::class)->sendAfterResponse($notification);
-            }
-
-            return response()->json([
-                'code' => 'owner_approval_required',
-                'message' => $claim->wasRecentlyCreated
-                    ? 'Автомобиль уже есть в гараже владельца. Мы отправили владельцу заявку на добавление авто в ваш кабинет.'
-                    : 'Заявка владельцу уже отправлена и ожидает подтверждения.',
-                'claimId' => (string) $claim->id,
-                'carId' => (string) $ownerGarageCar->id,
-            ], $claim->wasRecentlyCreated ? 202 : 200);
+            self::attachOwnerCar($d, $ownerGarageCar);
         }
 
         $candidate = $ownerGarageCar ?? Car::query()

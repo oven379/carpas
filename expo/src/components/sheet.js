@@ -1,11 +1,14 @@
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { colors } from '../theme'
+import { Button } from './ui'
 
 /**
  * Нативная шторка iOS (pageSheet): заголовок, «Закрыть», прокручиваемое содержимое.
- * Замена `AppDialog` сайта.
+ * Замена `AppDialog` сайта. `footer` — кнопки действий, прижаты к низу шторки над клавиатурой.
  */
-export function Sheet({ visible, title, onClose, closeDisabled, children }) {
+export function Sheet({ visible, title, onClose, closeDisabled, footer, children }) {
+  const insets = useSafeAreaInsets()
   return (
     <Modal
       visible={visible}
@@ -45,8 +48,33 @@ export function Sheet({ visible, title, onClose, closeDisabled, children }) {
         >
           {children}
         </ScrollView>
+        {footer ? (
+          <View
+            style={{
+              paddingHorizontal: 20,
+              paddingTop: 12,
+              paddingBottom: Math.max(insets.bottom, 16),
+              gap: 10,
+              borderTopWidth: 1,
+              borderTopColor: colors.borderSubtle,
+              backgroundColor: colors.surface,
+            }}
+          >
+            {footer}
+          </View>
+        ) : null}
       </KeyboardAvoidingView>
     </Modal>
+  )
+}
+
+/** «Отмена» и основное действие внизу шторки: обе кнопки на всю ширину поровну. */
+export function SheetActions({ onCancel, cancelTitle = 'Отмена', onSubmit, submitTitle = 'Сохранить', busy, submitDisabled }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 10 }}>
+      <Button title={cancelTitle} variant="ghost" disabled={busy} onPress={onCancel} style={{ flex: 1 }} />
+      <Button title={submitTitle} busy={busy} disabled={submitDisabled} onPress={onSubmit} style={{ flex: 1 }} />
+    </View>
   )
 }
 

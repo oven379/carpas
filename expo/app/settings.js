@@ -330,9 +330,9 @@ export default function SettingsScreen() {
             keyboardDismissMode="interactive"
             contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 12, paddingBottom: 24, gap: 16 }}
           >
-            <View style={{ gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <IconButton icon="chevron.left" background={colors.surface} accessibilityLabel="Назад" onPress={close} />
-              <Text accessibilityRole="header" style={{ fontSize: 30, color: colors.text }}>
+              <Text accessibilityRole="header" style={{ flex: 1, fontSize: 30, lineHeight: 36, color: colors.text }}>
                 Личный кабинет
               </Text>
             </View>

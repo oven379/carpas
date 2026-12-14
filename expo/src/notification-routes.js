@@ -19,6 +19,5 @@ export function notificationHref(kind, data = {}, audience = 'owner') {
   if ((kind === 'service_visit_added' || kind === 'owner_booking_request_sent') && carId) {
     return eventId ? { pathname: '/visit/[eventId]', params: { eventId, carId } } : { pathname: '/car/[id]', params: { id: carId } }
   }
-  if (kind === 'detailing_car_add_request') return '/requests'
   return null
 }

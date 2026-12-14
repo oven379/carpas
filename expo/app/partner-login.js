@@ -6,7 +6,7 @@ import { apiErrorMessage, detailingApi } from '../src/api'
 import { Consent, PasswordInput } from '../src/components/auth-fields'
 import { PickerField } from '../src/components/picker-field'
 import { ErrorText } from '../src/components/sheet'
-import { Button, Card, Field, Input, tapFeedback } from '../src/components/ui'
+import { Button, Card, Field, IconButton, Input, tapFeedback } from '../src/components/ui'
 import { dadataToken } from '../src/config'
 import { useGoBack } from '../src/navigation'
 import { useSession } from '../src/session'
@@ -170,11 +170,7 @@ export default function PartnerLoginScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: insets.top + 8, paddingBottom: 8 }}>
-        <Pressable accessibilityRole="button" hitSlop={10} onPress={goBack} disabled={busy}>
-          <Text style={{ fontSize: 17, color: busy ? colors.textMuted : colors.accent }}>Назад</Text>
-        </Pressable>
-      </View>
+      <View style={{ height: insets.top + 8 }} />
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView
           keyboardShouldPersistTaps="handled"
@@ -182,9 +178,12 @@ export default function PartnerLoginScreen() {
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: insets.bottom + 24, gap: 16 }}
         >
           <View style={{ gap: 6 }}>
-            <Text accessibilityRole="header" style={{ fontSize: 30, color: colors.text }}>
-              {title}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <IconButton icon="chevron.left" background={colors.surface} accessibilityLabel="Назад" onPress={() => { if (!busy) goBack() }} />
+              <Text accessibilityRole="header" style={{ flex: 1, fontSize: 30, lineHeight: 36, color: colors.text }}>
+                {title}
+              </Text>
+            </View>
             <Text style={{ fontSize: 15, lineHeight: 21, color: colors.textSecondary }}>{lead}</Text>
           </View>
 

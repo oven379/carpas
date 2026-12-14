@@ -92,9 +92,15 @@ function Checkbox({ checked, onChange, children }) {
 }
 
 /** Найденная по VIN карточка у сервиса — как `carVinMatch` сайта: фото, характеристики и действие. */
-function FoundCar({ car, phase, busy, onConfirm }) {
+/** Кнопка под найденной карточкой (повтор, если сразу добавить не удалось); null — действия нет. */
+function foundActionTitle(car) {
+  if (car.alreadyInDetailingCabinet) return 'Открыть карточку'
+  if (car.canAddToDetailing) return 'Добавить в кабинет'
+  return null
+}
+
+function FoundCar({ car }) {
   const added = Boolean(car.alreadyInDetailingCabinet)
-  const needsApproval = Boolean(car.ownerApprovalRequired)
   const canAdd = Boolean(car.canAddToDetailing)
   const specs = [
     ['Год', car.year],
@@ -102,14 +108,7 @@ function FoundCar({ car, phase, busy, onConfirm }) {
     ['Цвет', car.color],
     ['Город', car.city],
   ].filter(([, v]) => v)
-  const note =
-    phase === 'requested'
-      ? 'Запрос отправлен. Автомобиль появится в кабинете после подтверждения владельцем.'
-      : needsApproval && !added
-        ? 'Для добавления автомобиля нужно подтверждение владельца.'
-        : !canAdd && !added
-          ? 'Эту карточку сейчас нельзя добавить в кабинет.'
-          : ''
+  const note = !canAdd && !added ? 'Эту карточку сейчас нельзя добавить в кабинет.' : ''
   return (
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
@@ -127,13 +126,6 @@ function FoundCar({ car, phase, busy, onConfirm }) {
         </View>
       </View>
       {note ? <Text style={{ fontSize: 14, lineHeight: 20, color: colors.textMuted }}>{note}</Text> : null}
-      {phase === 'requested' ? null : added || needsApproval || canAdd ? (
-        <Button
-          title={added ? 'Открыть карточку' : needsApproval ? 'Запросить добавление' : 'Подтвердить добавление'}
-          busy={busy}
-          onPress={onConfirm}
-        />
-      ) : null}
     </View>
   )
 }
@@ -244,6 +236,8 @@ export default function CarFormScreen() {
           matches.find((c) => c.alreadyInDetailingCabinet) || matches.find((c) => c.canAddToDetailing) || matches[0] || null
         setFound(match)
         setPhase(match ? 'found' : 'form')
+        // Машина уже есть в КарПас — сразу добавляем в кабинет вместе с владельцем и открываем карточку, без подтверждений.
+        if (match && (match.alreadyInDetailingCabinet || match.canAddToDetailing)) await addFound(match, vin)
       } catch (e) {
         setError(apiErrorMessage(e, 'Не удалось проверить VIN. Попробуйте ещё раз.'))
       } finally {
@@ -288,22 +282,23 @@ export default function CarFormScreen() {
     }
   }
 
+  async function addFound(car, vin) {
+    const openCar = () => router.replace({ pathname: '/car/[id]', params: { id: String(car.id) } })
+    if (car.alreadyInDetailingCabinet) return openCar()
+    try {
+      await serviceCarApi.addExisting(token, car.id, vin)
+      openCar()
+    } catch (e) {
+      setError(apiErrorMessage(e, 'Не удалось добавить автомобиль. Проверьте VIN ещё раз.'))
+    }
+  }
+
+  /** Повтор, если автоматическое добавление не удалось (например, нет сети). */
   const confirmFound = async () => {
-    const openCar = () => router.replace({ pathname: '/car/[id]', params: { id: String(found.id) } })
-    if (found.alreadyInDetailingCabinet) return openCar()
     setError('')
     setBusy('link')
     try {
-      if (found.ownerApprovalRequired) {
-        await serviceCarApi.requestAccess(token, found.id)
-        setPhase('requested')
-      } else {
-        await serviceCarApi.addExisting(token, found.id, normVin(form.vin))
-        openCar()
-      }
-    } catch (e) {
-      if (e?.body?.code === 'owner_approval_required') setFound((f) => ({ ...f, ownerApprovalRequired: true }))
-      setError(apiErrorMessage(e, 'Не удалось добавить автомобиль. Проверьте VIN ещё раз.'))
+      await addFound(found, normVin(form.vin))
     } finally {
       setBusy('')
     }
@@ -418,6 +413,32 @@ export default function CarFormScreen() {
 
   // Шаг VIN — только у нового авто.
   const locked = !carId && phase !== 'form'
+  const vinInput = (
+    <Input
+      value={form.vin}
+      onChangeText={(t) => {
+        const vin = normVin(t)
+        if (vin === form.vin) return
+        set({ vin })
+        if (!carId) {
+          setPhase('vin')
+          setFound(null)
+          setError('')
+        }
+      }}
+      maxLength={17}
+      autoCapitalize="characters"
+      autoCorrect={false}
+      spellCheck={false}
+      placeholder="XTA21099012345678"
+      returnKeyType={locked ? 'go' : 'done'}
+      onSubmitEditing={locked && phase === 'vin' ? checkVin : undefined}
+      editable={!busy}
+      accessibilityLabel="VIN"
+      style={{ fontVariant: ['tabular-nums'], letterSpacing: 1 }}
+    />
+  )
+  const foundTitle = found ? foundActionTitle(found) : null
   const hero = form.hero ? (form.hero.startsWith('data:') ? form.hero : mediaUrl(form.hero)) : ''
 
   return (
@@ -446,53 +467,24 @@ export default function CarFormScreen() {
       ) : (
         <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
           <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 24 }}>
-            <Card style={{ padding: 16, gap: 12 }}>
-              {service && !carId ? (
+            {locked ? (
+              // Шаг VIN: описание вверху, поле и кнопка — внизу экрана, у клавиатуры.
+              <Card style={{ padding: 16, gap: 12 }}>
                 <Text accessibilityRole="header" style={{ fontSize: 20, color: colors.text }}>
                   Проверка VIN
                 </Text>
-              ) : null}
-              <Field
-                label="VIN"
-                hint={locked ? (service ? 'Введите VIN из 17 букв и цифр.' : '17 букв и цифр — с СТС или под лобовым стеклом.') : undefined}
-              >
-                <Input
-                  value={form.vin}
-                  onChangeText={(t) => {
-                    const vin = normVin(t)
-                    if (vin === form.vin) return
-                    set({ vin })
-                    if (!carId) {
-                      setPhase('vin')
-                      setFound(null)
-                      setError('')
-                    }
-                  }}
-                  maxLength={17}
-                  autoCapitalize="characters"
-                  autoCorrect={false}
-                  spellCheck={false}
-                  placeholder="XTA21099012345678"
-                  returnKeyType={locked ? 'go' : 'done'}
-                  onSubmitEditing={locked ? checkVin : undefined}
-                  editable={!busy}
-                  style={{ fontVariant: ['tabular-nums'], letterSpacing: 1 }}
-                />
-              </Field>
-              {locked && phase === 'vin' ? (
-                <>
-                  <ErrorText>{error}</ErrorText>
-                  <Button title="Проверить VIN и продолжить" busy={busy === 'vin' || busy === 'attach'} onPress={checkVin} />
-                </>
-              ) : null}
-              {found && phase !== 'vin' && phase !== 'form' ? (
-                <>
-                  <FoundCar car={found} phase={phase} busy={busy === 'link'} onConfirm={confirmFound} />
-                  <ErrorText>{error}</ErrorText>
-                  {phase === 'requested' ? <Button title="К списку автомобилей" onPress={() => router.dismissTo('/crm')} /> : null}
-                </>
-              ) : null}
-            </Card>
+                <Text style={{ fontSize: 15, lineHeight: 21, color: colors.textSecondary }}>
+                  {service
+                    ? 'Введите VIN из 17 букв и цифр. Если машина уже есть в КарПас, добавим её в кабинет — история визитов сохранится.'
+                    : 'Введите VIN из 17 букв и цифр — он есть в СТС и под лобовым стеклом. Если машина уже есть в КарПас, предложим забрать её в гараж.'}
+                </Text>
+                {found && phase !== 'vin' ? <FoundCar car={found} /> : null}
+              </Card>
+            ) : (
+              <Card style={{ padding: 16, gap: 12 }}>
+                <Field label="VIN">{vinInput}</Field>
+              </Card>
+            )}
 
             {!locked ? (
               <>
@@ -679,7 +671,27 @@ export default function CarFormScreen() {
             ) : null}
           </ScrollView>
 
-          {!locked ? (
+          {locked ? (
+            <View
+              style={{
+                paddingHorizontal: 16,
+                paddingTop: 12,
+                paddingBottom: Math.max(insets.bottom, 12),
+                gap: 10,
+                borderTopWidth: 1,
+                borderTopColor: colors.borderSubtle,
+                backgroundColor: colors.bg,
+              }}
+            >
+              <Field label="VIN">{vinInput}</Field>
+              <ErrorText>{error}</ErrorText>
+              {phase === 'vin' ? (
+                <Button title="Проверить VIN и продолжить" busy={busy === 'vin' || busy === 'attach'} onPress={checkVin} />
+              ) : foundTitle ? (
+                <Button title={foundTitle} busy={busy === 'link'} onPress={confirmFound} />
+              ) : null}
+            </View>
+          ) : (
             <View
               style={{
                 paddingHorizontal: 16,
@@ -699,7 +711,7 @@ export default function CarFormScreen() {
                 onPress={save}
               />
             </View>
-          ) : null}
+          )}
         </KeyboardAvoidingView>
       )}
     </View>

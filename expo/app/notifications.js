@@ -26,7 +26,7 @@ function isToday(v) {
 
 /** Важность — как `notificationImportance` на сайте. */
 function isImportant(n) {
-  if (n.kind === 'car_ready' || n.kind === 'owner_booking_request' || n.kind === 'detailing_car_add_request') return true
+  if (n.kind === 'car_ready' || n.kind === 'owner_booking_request') return true
   if (n.kind === 'service_reminder') {
     const legacy = n.body?.match(/осталось\s+(\d+(?:[.,]\d+)?)\s*%/iu)?.[1]
     const raw = n.data?.remainingPercent ?? legacy
@@ -151,8 +151,8 @@ export default function NotificationsScreen() {
         }
       >
         <View style={{ gap: 12 }}>
-          <IconButton icon="chevron.left" background={colors.surface} accessibilityLabel="Назад" onPress={goBack} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <IconButton icon="chevron.left" background={colors.surface} accessibilityLabel="Назад" onPress={goBack} />
             <Text accessibilityRole="header" style={{ flex: 1, fontSize: 30, color: colors.text }}>
               Уведомления
             </Text>
