@@ -110,7 +110,7 @@ export function OwnerGarageCarList({
                 </Link>
                 <Link
                   className="btn garageCarTile__addVisit"
-                  data-variant="outline"
+                  data-variant="primary"
                   to={newVisitHref}
                   aria-label={`Добавить визит: ${c.make} ${c.model}`}
                 >
@@ -162,7 +162,7 @@ export function OwnerGarageCarList({
               </Link>
               <Link
                 className="btn carPage__recsAddVisitBtn rowItem__garageAddVisit"
-                data-variant="outline"
+                data-variant="primary"
                 to={newVisitHref}
                 aria-label="Добавить визит"
               >

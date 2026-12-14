@@ -422,7 +422,7 @@ export default function CarPage({ vehicleSwitch }) {
       ) : null}
 
       {mode === 'detailing' ? (
-        <div className="row gap wrap carLight__vehicleHead">
+        <div className="carLight__vehicleHead">
           <h2 className="h2">{car.make} {car.model}</h2>
           <Link className="btn" data-variant="primary" to={newVisitPath}>
             Новый визит

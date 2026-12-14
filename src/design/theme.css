@@ -52,6 +52,7 @@
   --font-size-input: 16px;
   --font-size-lead: 18px;
   --font-size-title-sm: 20px;
+  --font-size-title-md: 24px;
   --font-size-title: 28px;
   --font-size-title-lg: 32px;
   --font-size-display: clamp(32px, 5vw, 56px);

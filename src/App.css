@@ -2423,7 +2423,7 @@ details[open] > summary > .svc__chevron {
   position: relative;
 }
 
-.eventCard--draftVisit.card.pad > .eventRow.row.spread:has(.historyDraftEditBtn) {
+.eventCard--collapsible.card.pad > .eventRow.row.spread:has(.historyDraftEditBtn) {
   position: relative;
 }
 
@@ -4365,8 +4365,7 @@ a.backNav {
   font-weight: 700;
 }
 
-a.btn.garageCarTile__addVisit[data-variant='outline'],
-a.btn.garageCarTile__addVisit[data-variant='outline']:visited {
+.btn.garageCarTile__addVisit {
   width: 100%;
   min-height: 44px;
   justify-content: center;
@@ -4444,7 +4443,7 @@ a.btn.garageCarTile__addVisit[data-variant='outline']:visited {
     display: flex;
     align-items: center;
     min-height: 44px;
-    font-size: var(--font-size-title-sm);
+    font-size: var(--font-size-title-md);
     line-height: 1;
     white-space: nowrap;
   }
@@ -9414,12 +9413,23 @@ a.btn.carPage__recsAddVisitFull,
   }
 
   .detCrmRow {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr);
     padding: 12px;
     border-bottom: 0;
     border-radius: var(--radius-md);
     background: color-mix(in oklab, var(--card) 88%, var(--bg));
+  }
+
+  .detCrmRow__action {
+    justify-self: stretch;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .detCrmRow__visitDate:not(:has(time)),
+  .detCrmRow__visit > strong + small {
+    display: none;
   }
 
   .detCrmRow__details {
@@ -9472,6 +9482,7 @@ a.btn.carPage__recsAddVisitFull,
 
   .detCrmRow small,
   .detCrmRow__visitDate {
+    overflow-wrap: anywhere;
     white-space: normal;
   }
 }

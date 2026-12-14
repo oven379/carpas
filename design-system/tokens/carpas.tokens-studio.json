@@ -204,6 +204,10 @@
       "type": "sizing",
       "value": "20px"
     },
+    "font-size-title-md": {
+      "type": "sizing",
+      "value": "24px"
+    },
     "font-size-title": {
       "type": "sizing",
       "value": "28px"
