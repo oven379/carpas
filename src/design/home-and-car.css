@@ -71,7 +71,8 @@
 
 .carLight__vehicleHead {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
   gap: 12px;
   margin-top: 24px;
   margin-bottom: 16px;
@@ -433,6 +434,7 @@ html:active-view-transition-type(car-next, car-previous)::view-transition-new(ve
 }
 
 @media (max-width: 767px) {
+  .carLight__vehicleHead { grid-template-columns: minmax(0, 1fr); }
   .carLight .split {
     grid-template-columns: minmax(0, 1fr);
   }
