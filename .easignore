@@ -1,0 +1,51 @@
+# Что не отправлять в EAS Build. Этот файл заменяет .gitignore при упаковке проекта,
+# поэтому правила .gitignore (секреты, сборки, node_modules) повторены здесь.
+# Приложению нужны только expo/ и общая логика сайта src/ (Metro берёт ../src/lib).
+
+# Секреты и личные файлы — никогда не отправлять
+.env
+.env.*
+!.env.example
+*.keystore
+android/keystore.properties
+zn.txt
+ssl.txt
+.claude/
+.codex/
+.codex-*/
+.idea/
+.vscode/
+.DS_Store
+
+# Зависимости и сборки
+node_modules/
+dist/
+dist-ssr/
+.expo/
+# Старый нативный проект expo/android (для Android Studio) не отправляем:
+# EAS сгенерирует его заново из app.config.js (prebuild), чтобы применились текущие настройки.
+expo/android/
+expo/ios/
+*.log
+test-results/
+playwright-report/
+
+# Всё, что не относится к приложению
+backend/
+phpdocker/
+android/
+ios/
+store-assets/
+screenshots/
+outputs/
+public/
+e2e/
+docs/
+design-system/
+scripts/
+nginx.production.conf
+Dockerfile.frontend
+Dockerfile.frontend.dockerignore
+docker-compose.yml
+app.json
+eas.json
