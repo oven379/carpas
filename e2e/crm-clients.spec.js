@@ -2,7 +2,7 @@ import { addVisit, api, attachCarByVin, deleteCar, expect, phoneDigits, randomVi
 
 /** Клиент сервиса не должен теряться из-за действий владельца авто. Правила — docs/CRM_CLIENTS.md. */
 
-const clientRow = (page, name) => page.getByRole('tabpanel').locator('.detCrmRow').filter({ hasText: name })
+const clientRow = (page, name) => page.locator('.detCrmRow').filter({ hasText: name })
 const openClientProfile = (page, name) => clientRow(page, name).getByLabel(/^Профиль клиента:/).click()
 
 test('сервис добавляет авто с контактами — клиент появляется в CRM', async ({ openAs }) => {
@@ -147,11 +147,12 @@ test('клиенту без авто можно добавить новое ил
   await expect(clientRow(service, accounts.client.name)).toContainText('Kia K5')
 
   await openClientProfile(service, accounts.client.name)
-  await service.getByRole('link', { name: 'Управление клиентом' }).click()
-  service.once('dialog', (dialog) => void dialog.accept())
   await service.getByRole('button', { name: 'Удалить клиента' }).click()
+  await service.getByRole('dialog').getByRole('button', { name: 'Удалить', exact: true }).click()
+  await expect(service).toHaveURL(/\/detailing\/clients/)
   await expect(clientRow(service, accounts.client.name)).toHaveCount(0)
-  await expect(clientRow(service, 'Kia K5')).toContainText('Контакт не указан')
+  // Визитов не было — авто ушло вместе с клиентом.
+  await expect(clientRow(service, 'Kia K5')).toHaveCount(0)
 })
 
 test('два авто клиента — одна строка', async ({ openAs, accounts, serviceCar }) => {
@@ -163,7 +164,7 @@ test('два авто клиента — одна строка', async ({ openAs
   await service.goto('/detailing/clients')
   await expect(clientRow(service, accounts.client.name)).toHaveCount(1)
   await expect(clientRow(service, accounts.client.name)).toContainText('и ещё 1')
-  await service.getByRole('tab', { name: /Без авто/ }).click()
+  await service.getByLabel('Фильтр клиентов').selectOption('nocar')
   await expect(clientRow(service, accounts.client.name)).toHaveCount(0)
 })
 

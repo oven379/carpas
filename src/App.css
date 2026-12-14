@@ -9718,3 +9718,38 @@ a.btn.carPage__recsAddVisitFull,
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
+
+/* QR-коды владельца и сервиса */
+.qrCode {
+  display: block;
+  margin: 12px auto;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  image-rendering: pixelated;
+}
+
+.qrDialog {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+}
+
+.serviceClientQr__btn {
+  margin-top: 16px;
+  justify-self: start;
+}
+
+.qrDialog__expired {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 24px 0;
+}
+
+.qrInvite {
+  max-width: 520px;
+  margin: 32px auto;
+  display: grid;
+  gap: 16px;
+}

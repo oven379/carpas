@@ -80,6 +80,7 @@ class OwnerCarEventController extends Controller
             'type' => ['nullable', 'string'],
             'title' => ['nullable', 'string'],
             'mileageKm' => ['nullable'],
+            'price' => ['nullable', 'string', 'max:100'],
             'services' => ['nullable', 'array'],
             'maintenanceServices' => ['nullable', 'array'],
             'note' => ['nullable', 'string'],
@@ -119,6 +120,7 @@ class OwnerCarEventController extends Controller
             'type' => $data['type'] ?? 'visit',
             'title' => trim((string) ($data['title'] ?? '')),
             'mileage_km' => $incomingKm,
+            'price' => trim((string) ($data['price'] ?? '')) ?: null,
             'services' => $data['services'] ?? [],
             'maintenance_services' => $data['maintenanceServices'] ?? [],
             'note' => $data['note'] ?? null,
@@ -155,6 +157,13 @@ class OwnerCarEventController extends Controller
         }
         if (array_key_exists('mileageKm', $data)) {
             $evt->mileage_km = (int) $data['mileageKm'];
+        }
+        if (array_key_exists('price', $data)) {
+            $price = trim((string) ($data['price'] ?? ''));
+            if (mb_strlen($price) > 100) {
+                throw ValidationException::withMessages(['price' => 'Стоимость — не длиннее 100 символов.']);
+            }
+            $evt->price = $price !== '' ? $price : null;
         }
         if (array_key_exists('services', $data) && is_array($data['services'])) {
             $evt->services = $data['services'];

@@ -89,7 +89,8 @@ class CarShareController extends Controller
         return response()->json([
             'car' => $publicCar,
             'share' => $this->share($share),
-            'ownerEvents' => $ownerEvents->map(fn ($e) => ApiResources::event($e))->values(),
+            // Стоимость — личное, по публичной ссылке не показываем.
+            'ownerEvents' => $ownerEvents->map(fn ($e) => array_diff_key(ApiResources::event($e), ['price' => true]))->values(),
             'ownerDocs' => $ownerDocs->map(fn ($d) => ApiResources::doc($d))->values(),
         ]);
     }

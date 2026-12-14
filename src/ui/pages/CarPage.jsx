@@ -4,6 +4,8 @@ import CarWishlist from '../CarWishlist.jsx'
 import { CarHistoryTable } from '../CarHistoryTable.jsx'
 import { CarMaintenance } from '../CarMaintenance.jsx'
 import { OwnerShareButton } from '../OwnerShareButton.jsx'
+import { OwnerCarQrButton } from '../OwnerCarQrButton.jsx'
+import { ServiceClientQr } from '../ServiceClientQr.jsx'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -62,7 +64,7 @@ function DeleteClientButton({ clientId, returnTo }) {
         dismissDisabled={busy}
         onClose={() => setError('')}
       >
-        <p className="muted">Восстановить карточку клиента будет невозможно. Аккаунт владельца и история визитов сохранятся.</p>
+        <p className="muted">Восстановить карточку клиента будет невозможно. Авто, по которым у вас не было визитов, тоже пропадут из списка. Аккаунт владельца и история визитов сохранятся.</p>
         {error ? <p role="alert">{error}</p> : null}
         <div className="row gap wrap">
           <button type="button" className="btn" data-variant="danger" disabled={busy} onClick={deleteClient}>
@@ -313,6 +315,7 @@ export default function CarPage({ vehicleSwitch }) {
                   Запись в бортжурнал
                 </Link>
               ) : null}
+              {mode === 'owner' ? <OwnerCarQrButton carId={id} /> : null}
               {mode === 'owner' ? <OwnerShareButton carId={id} /> : null}
             </div>
           </div>
@@ -417,6 +420,9 @@ export default function CarPage({ vehicleSwitch }) {
           )}
           {crmRow?.client ? (
             <DetailingClientNote key={crmRow.id} carId={id} clientId={crmRow.clientId} client={crmRow.client} onSaved={updateClientNote} />
+          ) : null}
+          {crmRow?.cars?.some((c) => String(c.id) === String(id) && c.accessible && c.hasOwner === false) ? (
+            <ServiceClientQr carId={id} />
           ) : null}
         </Card>
       ) : null}
