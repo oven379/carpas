@@ -7,7 +7,6 @@ use App\Models\Car;
 use App\Models\CarMaintenance;
 use App\Models\DevicePushToken;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class CarMaintenanceReminders
 {
@@ -16,6 +15,7 @@ class CarMaintenanceReminders
         private readonly InternalNotificationService $notifications,
         private readonly PushSettings $pushSettings,
         private readonly FcmV1Client $push,
+        private readonly NotificationPush $notificationPush,
     ) {}
 
     public function run(): int
@@ -128,15 +128,8 @@ class CarMaintenanceReminders
             return;
         }
 
-        [$notification, $tokens] = $delivery;
-        try {
-            $result = $this->push->sendToTokens($tokens, $notification->title, $notification->body);
-            $notification->push_sent = (int) ($result['sent'] ?? 0) > 0;
-            $notification->push_failed = (int) ($result['failed'] ?? 0) > 0;
-        } catch (\Throwable $error) {
-            $notification->push_failed = true;
-            Log::warning('Maintenance push delivery failed', ['notification_id' => $notification->id, 'exception' => get_class($error)]);
-        }
-        $notification->save();
+        [$notification] = $delivery;
+        // Общий отправитель: данные для перехода к авто и число непрочитанных на иконке.
+        $this->notificationPush->send($notification);
     }
 }

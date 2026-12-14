@@ -57,10 +57,19 @@ class ServiceBookingRequestApiTest extends FeatureTestCase
         ]);
 
         $this->mock(FcmV1Client::class, function ($mock) {
-            $mock->shouldReceive('canSendAny')->once()->andReturn(true);
+            $mock->shouldReceive('canSendAny')->andReturn(true);
             $mock->shouldReceive('sendToTokens')
                 ->once()
-                ->with(['ExpoPushToken[detailing-booking-token]'], 'Клиент хочет записаться', Mockery::type('string'))
+                ->with(
+                    ['ExpoPushToken[detailing-booking-token]'],
+                    'Клиент хочет записаться',
+                    Mockery::type('string'),
+                    // Приложение по нажатию открывает клиента в CRM и отмечает уведомление прочитанным.
+                    Mockery::on(fn ($data) => ($data['kind'] ?? '') === 'owner_booking_request'
+                        && ($data['audience'] ?? '') === 'detailing'
+                        && ! empty($data['notificationId']) && ! empty($data['carId'])),
+                    1,
+                )
                 ->andReturn(['sent' => 1, 'failed' => 0, 'errors' => []]);
         });
 

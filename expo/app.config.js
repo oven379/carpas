@@ -53,12 +53,21 @@ module.exports = {
         },
       ],
       [
+        'expo-image-picker',
+        {
+          photosPermission: 'КарПас открывает галерею, чтобы прикрепить фото к записи в истории автомобиля.',
+          cameraPermission: false,
+          microphonePermission: false,
+        },
+      ],
+      [
         'expo-local-authentication',
         {
           faceIDPermission: 'КарПас использует Face ID, чтобы быстро и безопасно открыть сохранённый вход.',
         },
       ],
       'expo-asset',
+      'expo-router',
     ],
     extra: {
       eas: {

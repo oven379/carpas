@@ -13,6 +13,7 @@ use App\Models\Car;
 use App\Models\CarEvent;
 use App\Models\Detailing;
 use App\Services\InternalNotificationService;
+use App\Services\NotificationPush;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
@@ -72,29 +73,18 @@ class CarEventController extends Controller
 
     private function assertDetailingMayMutateServiceVisit(Detailing $d, CarEvent $evt): void
     {
-        if ($evt->is_draft) {
-            $this->assertDetailingOwnsServiceEvent($d, $evt);
-
-            return;
-        }
         $this->assertDetailingMayEditFinalizedServiceVisit($d, $evt);
     }
 
-    private function assertFinalizeDraftPayload(CarEvent $evt): void
+    /** Заголовок и хотя бы одна услуга — обязательны для визита сервиса. */
+    private function assertServiceVisitPayload(string $title, array $services, array $maintenanceServices): void
     {
-        if (trim((string) $evt->title) === '') {
+        if (trim($title) === '') {
             throw new HttpResponseException(response()->json([
                 'message' => 'Укажите заголовок визита перед сохранением.',
             ], 422));
         }
-        if ((int) $evt->mileage_km < 1) {
-            throw new HttpResponseException(response()->json([
-                'message' => 'Укажите пробег перед сохранением визита.',
-            ], 422));
-        }
-        $svc = is_array($evt->services) ? $evt->services : [];
-        $ms = is_array($evt->maintenance_services) ? $evt->maintenance_services : [];
-        if (count($svc) + count($ms) < 1) {
+        if (count($services) + count($maintenanceServices) < 1) {
             throw new HttpResponseException(response()->json([
                 'message' => 'Выберите хотя бы одну услугу (детейлинг или ТО) перед сохранением.',
             ], 422));
@@ -112,7 +102,7 @@ class CarEventController extends Controller
             ->where('detailing_id', $d->id)
             ->where('car_id', $carId)
             ->where('source', 'service')
-            ->orderByDesc('is_draft')
+            ->where('is_draft', false)
             ->orderByDesc('at')
             ->get();
 
@@ -147,11 +137,11 @@ class CarEventController extends Controller
             'internalNote' => ['nullable', 'string', 'max:1000'],
             'nextContactAt' => ['nullable', 'string'],
             'careTips' => ['nullable', 'array'],
+            // Черновиков больше нет: старые клиенты ещё могут прислать isDraft — игнорируем.
             'isDraft' => ['nullable'],
             'allowPublicPhotos' => ['nullable'],
         ]);
 
-        $isDraft = $request->boolean('isDraft');
         $allowPublic = $request->has('allowPublicPhotos')
             ? $request->boolean('allowPublicPhotos')
             : true;
@@ -159,34 +149,12 @@ class CarEventController extends Controller
         $car = DetailingCarAccess::findCarForDetailingOrFail($d, (int) $carId);
         $this->assertServiceVisitDate($data['at'] ?? null);
         $incomingKm = isset($data['mileageKm']) ? (int) $data['mileageKm'] : 0;
-        if (! $isDraft) {
-            if (trim((string) ($data['title'] ?? '')) === '') {
-                throw new HttpResponseException(response()->json([
-                    'message' => 'Укажите заголовок визита перед сохранением.',
-                ], 422));
-            }
-            $serviceCount = count(is_array($data['services'] ?? null) ? $data['services'] : [])
-                + count(is_array($data['maintenanceServices'] ?? null) ? $data['maintenanceServices'] : []);
-            if ($serviceCount < 1) {
-                throw new HttpResponseException(response()->json([
-                    'message' => 'Выберите хотя бы одну услугу (детейлинг или ТО) перед сохранением.',
-                ], 422));
-            }
-            CarMileageSync::assertVisitMileage($car, $data['at'] ?? null, $incomingKm);
-        }
-
-        if ($isDraft) {
-            $existing = CarEvent::query()
-                ->where('detailing_id', $d->id)
-                ->where('car_id', $carId)
-                ->where('source', 'service')
-                ->where('is_draft', true)
-                ->orderByDesc('updated_at')
-                ->first();
-            if ($existing) {
-                return response()->json(ApiResources::event($existing, true));
-            }
-        }
+        $this->assertServiceVisitPayload(
+            (string) ($data['title'] ?? ''),
+            is_array($data['services'] ?? null) ? $data['services'] : [],
+            is_array($data['maintenanceServices'] ?? null) ? $data['maintenanceServices'] : [],
+        );
+        CarMileageSync::assertVisitMileage($car, $data['at'] ?? null, $incomingKm);
 
         $evt = CarEvent::query()->create([
             'detailing_id' => $d->id,
@@ -194,7 +162,7 @@ class CarEventController extends Controller
             'car_id' => $carId,
             'owner_id' => null,
             'source' => 'service',
-            'is_draft' => $isDraft,
+            'is_draft' => false,
             'allow_public_photos' => $allowPublic,
             'at' => $data['at'] ?? now()->toISOString(),
             'type' => $data['type'] ?? 'visit',
@@ -215,9 +183,7 @@ class CarEventController extends Controller
             'care_tips' => CareTips::normalize($data['careTips'] ?? null),
         ]);
 
-        if (! $isDraft) {
-            $this->finishVisit($evt, $car, $d, true);
-        }
+        $this->finishVisit($evt, $car, $d, true);
 
         return response()->json(ApiResources::event($evt, true));
     }
@@ -233,8 +199,6 @@ class CarEventController extends Controller
         $d = $request->user();
         $evt = CarEvent::query()->where('detailing_id', $d->id)->lockForUpdate()->findOrFail($id);
         DetailingCarAccess::findCarForDetailingOrFail($d, (int) $evt->car_id);
-
-        $wasDraft = (bool) $evt->is_draft;
 
         $this->assertDetailingMayMutateServiceVisit($d, $evt);
 
@@ -295,31 +259,26 @@ class CarEventController extends Controller
         if (array_key_exists('careTips', $data)) {
             $evt->care_tips = CareTips::normalize($data['careTips']);
         }
-        if (array_key_exists('isDraft', $data)) {
-            $evt->is_draft = $request->boolean('isDraft');
-        }
         if (array_key_exists('allowPublicPhotos', $data)) {
             $evt->allow_public_photos = $request->boolean('allowPublicPhotos');
         }
 
-        if ($wasDraft && ! $evt->is_draft) {
-            if (! $evt->at) {
-                $evt->at = now();
-            }
-            $this->assertFinalizeDraftPayload($evt);
+        if (array_key_exists('title', $data) || array_key_exists('services', $data) || array_key_exists('maintenanceServices', $data)) {
+            $this->assertServiceVisitPayload(
+                (string) $evt->title,
+                is_array($evt->services) ? $evt->services : [],
+                is_array($evt->maintenance_services) ? $evt->maintenance_services : [],
+            );
         }
 
         $car = DetailingCarAccess::findCarForDetailingOrFail($d, (int) $evt->car_id);
-        $willBeFinalized = ! $evt->is_draft;
-        if ($willBeFinalized && ($wasDraft || array_key_exists('mileageKm', $data) || array_key_exists('at', $data))) {
+        if (array_key_exists('mileageKm', $data) || array_key_exists('at', $data)) {
             CarMileageSync::assertVisitMileage($car, $evt->at, (int) $evt->mileage_km, (int) $evt->id);
         }
 
         $evt->save();
 
-        if ($willBeFinalized) {
-            $this->finishVisit($evt, $car, $d, $wasDraft);
-        }
+        $this->finishVisit($evt, $car, $d, false);
 
         return response()->json(ApiResources::event($evt->fresh(), true));
     }
@@ -334,7 +293,7 @@ class CarEventController extends Controller
         $evt->order_number = 'ЗН-'.$evt->id;
         $evt->save();
         if ($newlyPublished && $car->owner_id) {
-            app(InternalNotificationService::class)->createForOwner(
+            $notification = app(InternalNotificationService::class)->createForOwner(
                 (int) $car->owner_id,
                 'Добавлен новый визит',
                 $detailing->name.' · '.$evt->title,
@@ -345,6 +304,7 @@ class CarEventController extends Controller
                     'carName' => trim($car->make.' '.$car->model),
                 ]
             );
+            app(NotificationPush::class)->sendAfterResponse($notification);
         }
     }
 

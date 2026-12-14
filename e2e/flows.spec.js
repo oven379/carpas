@@ -15,7 +15,7 @@ test('владелец вносит старую запись с меньшим 
 
   await expect(api(accounts.client, 'POST', `owners/cars/${car.id}/events`, { title: 'Мойка', at: '2026-12-01T12:00:00Z', mileageKm: 50000, services: ['Мойка'] })).rejects.toThrow(/422/)
   await api(accounts.client, 'POST', `owners/cars/${car.id}/events`, { title: 'Замена масла', at: '2025-05-01T12:00:00Z', mileageKm: 40000, services: ['Замена масла'] })
-  await owner.reload()
+  await owner.goto(`/car/${car.id}/history`)
   await expect(owner.getByText('Замена масла').first()).toBeVisible()
 })
 
@@ -63,4 +63,30 @@ test('у владельца в форме записи нет совета к в
   await owner.goto(`/car/${car.id}/history?new=1`)
   await expect(owner.getByLabel('Дата записи')).toBeVisible()
   await expect(owner.getByText('Совет к этому визиту')).toHaveCount(0)
+})
+
+/** 1×1 PNG: фото для формы визита. */
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64')
+
+test('новая запись создаётся только по «Сохранить», фото загружаются после неё', async ({ openAs, accounts }) => {
+  const owner = await openAs('client')
+  const car = await api(accounts.client, 'POST', 'owners/cars', { vin: randomVin(), make: 'Lada', model: 'Vesta', year: 2020, mileageKm: 1000, legalConsentAccepted: true })
+  await owner.goto(`/car/${car.id}/history?new=1`)
+  await owner.getByLabel('Заголовок').fill('Замена фильтров')
+  await owner.getByLabel('Пробег (км)').fill('1200')
+  await owner.locator('input[type="file"][accept="image/*"]').setInputFiles([
+    { name: 'a.png', mimeType: 'image/png', buffer: PNG },
+    { name: 'b.png', mimeType: 'image/png', buffer: PNG },
+  ])
+  await expect(owner.getByText('Фото загрузятся после сохранения визита')).toBeVisible()
+  // Пока не нажали «Сохранить», записи нет — ни черновика, ни визита.
+  expect(await api(accounts.client, 'GET', `owners/cars/${car.id}/events`)).toHaveLength(0)
+
+  await owner.getByRole('button', { name: 'Сохранить', exact: true }).click()
+  await expect.poll(async () => (await api(accounts.client, 'GET', `owners/cars/${car.id}/events`)).length).toBe(1)
+  const [visit] = await api(accounts.client, 'GET', `owners/cars/${car.id}/events`)
+  expect(visit.isDraft).toBe(false)
+  await expect
+    .poll(async () => (await api(accounts.client, 'GET', `owners/cars/${car.id}/docs`)).filter((d) => String(d.eventId) === String(visit.id)).length)
+    .toBe(2)
 })

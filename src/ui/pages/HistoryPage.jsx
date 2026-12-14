@@ -46,23 +46,20 @@ import { formatHttpErrorMessage } from '../../api/http.js'
 import { VisitFormServicesBlock } from '../VisitFormServicesBlock.jsx'
 import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
 import DefaultAvatar from '../DefaultAvatar.jsx'
-import { carDocDeletableByOwner } from '../../lib/carDocDisplay.js'
-import { resolveMinMileageKmForVisitForm, resolveVisitMileageRange, visitMileageError, visitMileageHint } from '../../lib/carMileage.js'
+import { carDocDeletableByOwner, carDocHasImageThumbnail } from '../../lib/carDocDisplay.js'
+import { resolveVisitMileageRange, visitMileageError, visitMileageHint } from '../../lib/carMileage.js'
 import { photoBgStyle } from '../../lib/photoBg.js'
+import { VisitDetailsMobile } from '../VisitDetailsMobile.jsx'
 
 const VISIT_INTERNAL_NOTE_MAX_LEN = 1000
 
-/** Не хватает данных для «завершённого» визита — при «Назад» спрашиваем про черновик. */
-function isIncompleteDetailingDraft(draft, minAllowedKm) {
+/** Визиту сервиса нужны заголовок, услуга и пробег (то же проверяет сервер). */
+function isIncompleteServiceVisit(draft) {
   const title = String(draft.title || '').trim()
   const km = Number(String(draft.mileageKm || '0')) || 0
   const serviceCount = (Array.isArray(draft.services) ? draft.services.length : 0)
     + (Array.isArray(draft.maintenanceServices) ? draft.maintenanceServices.length : 0)
-  if (!title) return true
-  if (!km) return true
-  if (!serviceCount) return true
-  if (minAllowedKm && km < minAllowedKm) return true
-  return false
+  return !title || !km || !serviceCount
 }
 
 /** Миниатюра документа визита: при битой ссылке или пустом url — плейсхолдер. */
@@ -332,10 +329,6 @@ export default function HistoryPage() {
   const [dataReady, setDataReady] = useState(false)
   const [refreshTick, setRefreshTick] = useState(0)
   const [bookingBusyId, setBookingBusyId] = useState('')
-  const minMileageForNewVisit = useMemo(
-    () => (car ? resolveMinMileageKmForVisitForm(car, events, null) : 0),
-    [car, events],
-  )
   const [sp, setSp] = useSearchParams()
   const nav = useNavigate()
   const fromRaw = sp.get('from') || ''
@@ -403,79 +396,20 @@ export default function HistoryPage() {
     return fin[0] || null
   }, [events, mode])
 
-  const activeVisitDraft = useMemo(() => {
-    const draftSource = mode === 'detailing' ? 'service' : mode === 'owner' ? 'owner' : ''
-    if (!draftSource) return null
-    const drafts = events.filter((e) => e.source === draftSource && e.isDraft)
-    drafts.sort((a, b) => String(b.updatedAt || b.at || '').localeCompare(String(a.updatedAt || a.at || '')))
-    return drafts[0] || null
-  }, [events, mode])
-
   const visibleEvents = useMemo(() => {
     if (visitFocusId) {
       const visit = events.find((e) => !e.isDraft && String(e.id) === visitFocusId)
       return visit ? [visit] : []
     }
     const byDateDesc = (a, b) => String(b.at || '').localeCompare(String(a.at || ''))
-    const withDraftsFirst = (list) =>
-      [...list].sort((a, b) => {
-        const ad = a.isDraft ? 1 : 0
-        const bd = b.isDraft ? 1 : 0
-        if (ad !== bd) return bd - ad
-        return byDateDesc(a, b)
-      })
+    const sortedByDate = (list) => [...list].sort(byDateDesc)
     if (mode === 'owner') {
-      if (tab === 'owner') return withDraftsFirst(ownerEvents)
-      if (tab === 'service') return withDraftsFirst(serviceEvents)
-      return withDraftsFirst(events)
+      if (tab === 'owner') return sortedByDate(ownerEvents)
+      if (tab === 'service') return sortedByDate(serviceEvents)
+      return sortedByDate(events)
     }
-    return withDraftsFirst(events)
+    return sortedByDate(events)
   }, [visitFocusId, mode, tab, ownerEvents, serviceEvents, events])
-
-  useEffect(() => {
-    if ((mode !== 'detailing' && mode !== 'owner') || !wantNew || editParam || !dataReady || !id) return
-    if (activeVisitDraft?.id) {
-      setSp((prev) => {
-        const next = new URLSearchParams(prev)
-        next.set('new', '1')
-        next.set('edit', String(activeVisitDraft.id))
-        if (mode === 'owner') next.set('t', 'owner')
-        return next
-      }, { replace: true })
-      return
-    }
-    let cancelled = false
-    ;(async () => {
-      try {
-        const km = minMileageForNewVisit || 0
-        const evt = await r.addEvent(scope, id, {
-          type: 'visit',
-          isDraft: true,
-          title: '',
-          mileageKm: km,
-          at: new Date().toISOString(),
-        })
-        if (cancelled || !evt?.id) return
-        invalidateRepo()
-        setEvents((prev) => {
-          const list = Array.isArray(prev) ? [...prev] : []
-          if (list.some((x) => String(x.id) === String(evt.id))) return list
-          return [evt, ...list]
-        })
-        setSp((prev) => {
-          const next = new URLSearchParams(prev)
-          next.set('new', '1')
-          next.set('edit', String(evt.id))
-          return next
-        }, { replace: true })
-      } catch (e) {
-        if (!cancelled) alert(formatHttpErrorMessage(e))
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [mode, wantNew, editParam, dataReady, id, activeVisitDraft, minMileageForNewVisit, r, scope, setSp, setEvents])
 
   const [draft, setDraft] = useState({
     title: '',
@@ -498,6 +432,8 @@ export default function HistoryPage() {
     ...EMPTY_CARE_DRAFT,
   })
   const [visitPhotoBusy, setVisitPhotoBusy] = useState(false)
+  /** Фото нового визита до сохранения: { id, file, preview }. */
+  const [pendingPhotos, setPendingPhotos] = useState([])
   const [showNew, setShowNew] = useState(false)
   const [editingId, setEditingId] = useState(null)
   useVisibleAutoRefresh(() => setRefreshTick((t) => t + 1), {
@@ -516,7 +452,6 @@ export default function HistoryPage() {
     () => resolveVisitMileageRange(events, visitAtForForm, editingId),
     [events, visitAtForForm, editingId],
   )
-  const minMileageKmForVisitForm = mileageRange.min
   const [photoLb, setPhotoLb] = useState(null)
   const formRef = useRef(null)
   const formTopRef = useRef(null)
@@ -524,7 +459,6 @@ export default function HistoryPage() {
   const visitPhotosSectionRef = useRef(null)
   const historyListTopRef = useRef(null)
   const initFormKeyRef = useRef('')
-  const autosaveVisitDraftKeyRef = useRef('')
   const historyTabsId = useId()
   const visitPhotosInputId = useId()
   const visitPublicConsentId = useId()
@@ -553,7 +487,6 @@ export default function HistoryPage() {
     if (!e) return false
     if (e.source !== 'service') return false
     if (mode !== 'detailing') return false
-    if (e.isDraft) return true
     return isSameCalendarDayAsVisit(e.createdAt || e.at, nowMs)
   }
 
@@ -682,6 +615,7 @@ export default function HistoryPage() {
         }
       } else {
         setEditingId(null)
+        setPendingPhotos([])
         setDraft({
           title: '',
           mileageKm: '',
@@ -726,19 +660,8 @@ export default function HistoryPage() {
   const isEditing = Boolean(editingId)
   const formLocked = isEditing && !editAllowed
   const readonlyFormNotice = editingId && !editAllowed && editingEvent ? visitReadonlyFormNotice(mode, editingEvent) : ''
-  const awaitingVisitDraft = (mode === 'detailing' || mode === 'owner') && wantNew && !editParam
-  const detailingAwaitDraft = mode === 'detailing' && awaitingVisitDraft
-  const ownerAwaitDraft = mode === 'owner' && awaitingVisitDraft
-
   /** При создании визита — только форма: без списка истории и без плашек-подсказок. */
-  const detailingVisitComposeLayout =
-    mode === 'detailing' &&
-    showNew &&
-    (detailingAwaitDraft || Boolean(editingEvent?.isDraft))
-  const ownerVisitDraftComposeLayout =
-    mode === 'owner' &&
-    showNew &&
-    (ownerAwaitDraft || Boolean(editingEvent?.isDraft))
+  const detailingVisitComposeLayout = mode === 'detailing' && showNew && !editingId
   useEffect(() => {
     if (mode === 'detailing') {
       setOwnerVisitComposeUi(false)
@@ -751,7 +674,7 @@ export default function HistoryPage() {
     }
     if (!editParam) setOwnerVisitComposeUi(true)
   }, [mode, wantNew, editParam])
-  const visitComposeOnlyUi = detailingVisitComposeLayout || ownerVisitComposeUi || ownerVisitDraftComposeLayout
+  const visitComposeOnlyUi = detailingVisitComposeLayout || ownerVisitComposeUi
   const showHistoryTabs =
     !visitFocusId && !visitComposeOnlyUi && mode === 'owner' && serviceEvents.length > 0 && ownerEvents.length > 0
   const historyPanelId = `${historyTabsId}-panel`
@@ -760,23 +683,20 @@ export default function HistoryPage() {
   /* Не зависеть от edit=: после выбора фото URL получает edit=<id> — повторная прокрутка к заголовку срывает блок загрузки. */
   useLayoutEffect(() => {
     if (!showNew) return
-    const target =
-      !awaitingVisitDraft && formTopRef.current ? formTopRef.current : formRef.current
+    const target = formTopRef.current || formRef.current
     if (!target) return
     const run = () => target.scrollIntoView({ behavior: 'auto', block: 'start' })
     run()
     const idRaf = window.requestAnimationFrame(() => window.requestAnimationFrame(run))
     return () => window.cancelAnimationFrame(idRaf)
-  }, [showNew, awaitingVisitDraft, wantNew, id])
+  }, [showNew, wantNew, id])
 
   const formHeading = !editingId
     ? mode === 'detailing' && wantNew
       ? 'Новый визит'
       : 'Добавить визит'
     : editAllowed
-      ? editingEvent?.isDraft
-        ? 'Новый визит'
-        : 'Редактировать визит'
+      ? 'Редактировать визит'
       : editingEvent?.source === 'service' && mode === 'owner'
         ? 'Визит сервиса'
         : 'Просмотр визита'
@@ -855,80 +775,6 @@ export default function HistoryPage() {
     events,
   ])
 
-  const closeVisitFormInUrl = () => {
-    setOwnerVisitComposeUi(false)
-    setShowNew(false)
-    setEditingId(null)
-    const next = new URLSearchParams(sp)
-    next.delete('new')
-    next.delete('edit')
-    setSp(next, { replace: true })
-  }
-
-  const saveVisitDraftAndGoBack = async () => {
-    if (!editingId) return
-    try {
-      const evt = await r.updateEvent(id, editingId, { ...buildVisitPayload(), isDraft: true })
-      if (evt?.id) {
-        setEvents((prev) => (Array.isArray(prev) ? prev.map((x) => (String(x.id) === String(evt.id) ? evt : x)) : prev))
-      }
-      invalidateRepo()
-      closeVisitFormInUrl()
-      if (from) nav(from)
-    } catch (e) {
-      alert(formatHttpErrorMessage(e))
-    }
-  }
-
-  useEffect(() => {
-    if (!showNew || !editingId || !editingEvent?.isDraft || formLocked) return undefined
-    if (mode !== 'owner' && mode !== 'detailing') return undefined
-
-    const payload = { ...buildVisitPayload(), isDraft: true }
-    const key = JSON.stringify({ id: editingId, payload })
-    if (autosaveVisitDraftKeyRef.current === key) return undefined
-
-    const timer = window.setTimeout(() => {
-      autosaveVisitDraftKeyRef.current = key
-      r.updateEvent(id, editingId, payload)
-        .then((evt) => {
-          if (!evt?.id) return
-          setEvents((prev) => (Array.isArray(prev) ? prev.map((x) => (String(x.id) === String(evt.id) ? evt : x)) : prev))
-        })
-        .catch(() => {
-          autosaveVisitDraftKeyRef.current = ''
-        })
-    }, 700)
-
-    return () => window.clearTimeout(timer)
-  }, [
-    showNew,
-    editingId,
-    editingEvent?.isDraft,
-    formLocked,
-    mode,
-    id,
-    draft.title,
-    draft.mileageKm,
-    draft.price,
-    draft.note,
-    draft.internalNote,
-    draft.nextContactAt,
-    draft.allowPublicPhotos,
-    draft.careAdviceText,
-    draft.services,
-    draft.maintenanceServices,
-    draft.reason,
-    draft.specialNotes,
-    draft.masterName,
-    draft.warrantyText,
-    draft.workItems,
-    draft.partsItems,
-    buildVisitPayload,
-    r,
-    setEvents,
-  ])
-
   if ((mode === 'owner' || mode === 'detailing') && loading) {
     return (
       <div className="container muted pageLoadSpinner--centerBlock" style={{ padding: '24px 0' }}>
@@ -948,10 +794,78 @@ export default function HistoryPage() {
 
   const carCardHref = `/car/${id}${buildCarFromQuery(sp.get('from'))}`
 
+  /** Сжимает и загружает фото в уже сохранённый визит. Возвращает число загруженных. */
+  const uploadPhotosToEvent = async (eventId, files) => {
+    let added = 0
+    for (const f of files) {
+      try {
+        const url = await compressImageFile(f, {
+          maxW: 1600,
+          maxH: 1600,
+          quality: 0.84,
+          maxBytes: 2 * 1024 * 1024,
+        })
+        if (!url) continue
+        await r.addDoc(scope, id, {
+          title: f.name || 'Фото',
+          kind: 'photo',
+          url,
+          eventId,
+        })
+        added++
+      } catch {
+        // ignore single-file read errors
+      }
+    }
+    return added
+  }
+
+  const clearPendingPhotos = () => {
+    setPendingPhotos((prev) => {
+      for (const p of prev) URL.revokeObjectURL(p.preview)
+      return []
+    })
+  }
+
+  /** После создания визита загружаем фото, выбранные до сохранения. */
+  const uploadPendingPhotos = async (eventId) => {
+    if (!pendingPhotos.length) return
+    setVisitPhotoBusy(true)
+    try {
+      const added = await uploadPhotosToEvent(eventId, pendingPhotos.map((p) => p.file))
+      if (added < pendingPhotos.length) {
+        alert(`Визит сохранён, но загрузились не все фото: ${added} из ${pendingPhotos.length}. Добавьте остальные в визите.`)
+      }
+    } finally {
+      clearPendingPhotos()
+      setVisitPhotoBusy(false)
+    }
+  }
+
   const ingestPickedVisitPhotos = async (picked) => {
-    if (awaitingVisitDraft || formLocked || visitPhotoBusy || !picked.length) return
+    if (formLocked || visitPhotoBusy || !picked.length) return
+    // Новый визит ещё не создан: держим фото в форме, загрузим после «Сохранить».
+    if (!editingId) {
+      const room = Math.max(0, VISIT_MAX_PHOTOS - pendingPhotos.length)
+      if (!room) {
+        alert(`К визиту можно прикрепить не более ${VISIT_MAX_PHOTOS} фото.`)
+        return
+      }
+      if (picked.length > room) {
+        alert(`Можно прикрепить не более ${VISIT_MAX_PHOTOS} фото к одному визиту. Добавляем первые ${room}.`)
+      }
+      setPendingPhotos((prev) => [
+        ...prev,
+        ...picked.slice(0, room).map((file) => ({
+          id: `${Date.now()}-${Math.random()}`,
+          file,
+          preview: URL.createObjectURL(file),
+        })),
+      ])
+      return
+    }
     let room = VISIT_MAX_PHOTOS
-    if (editingId && editAllowed) {
+    if (editAllowed) {
       room = Math.max(0, VISIT_MAX_PHOTOS - docsForEvent(editingId).length)
     }
     let batch = picked
@@ -969,34 +883,12 @@ export default function HistoryPage() {
     }
     setVisitPhotoBusy(true)
     try {
-      let eventId = editingId
-      if (!eventId) {
-        const nextMileage = Number(String(draft.mileageKm || '0')) || 0
-        const mileageError = visitMileageError(nextMileage, mileageRange)
-        if (mileageError) {
-          alert(mileageError)
-          return
-        }
-        const evt = await r.addEvent(scope, id, { type: 'visit', ...buildVisitPayload() })
-        if (!evt?.id) {
-          alert('Не удалось создать визит для фото (нет прав).')
-          return
-        }
-        eventId = evt.id
-        initFormKeyRef.current = `new=1&edit=${evt.id}`
-        setEditingId(evt.id)
-        const next = new URLSearchParams(sp)
-        next.set('new', '1')
-        next.set('edit', evt.id)
-        if (mode === 'owner') next.set('t', 'owner')
-        setSp(next, { replace: true })
-      } else {
-        try {
-          await r.updateEvent(id, eventId, buildVisitPayload())
-        } catch {
-          alert('Не удалось сохранить текст визита перед добавлением фото.')
-          return
-        }
+      const eventId = editingId
+      try {
+        await r.updateEvent(id, eventId, buildVisitPayload())
+      } catch {
+        alert('Не удалось сохранить текст визита перед добавлением фото.')
+        return
       }
 
       const dcFresh = await r.listDocs(id)
@@ -1015,25 +907,7 @@ export default function HistoryPage() {
           `Добавлено только ${maxNew} из ${batch.length} файлов — на визит не более ${VISIT_MAX_PHOTOS} фото.`,
         )
       }
-      for (const f of toAdd) {
-        try {
-          const url = await compressImageFile(f, {
-            maxW: 1600,
-            maxH: 1600,
-            quality: 0.84,
-            maxBytes: 2 * 1024 * 1024,
-          })
-          if (!url) continue
-          await r.addDoc(scope, id, {
-            title: f.name || 'Фото',
-            kind: 'photo',
-            url,
-            eventId,
-          })
-        } catch {
-          // ignore single-file read errors
-        }
-      }
+      await uploadPhotosToEvent(eventId, toAdd)
 
       if (typeof r.syncCarWashPhotosFromLatestEvent === 'function') {
         r.syncCarWashPhotosFromLatestEvent(id, scope)
@@ -1068,8 +942,23 @@ export default function HistoryPage() {
     }
   }
 
+  // Подробности одного визита: в мобильной версии — отдельный блок, как экран визита в приложении.
+  const focusedVisit = visitFocusId && !showNew ? visibleEvents[0] || null : null
+  const focusedPhotos = focusedVisit ? docsForEvent(focusedVisit.id).filter((d) => carDocHasImageThumbnail(d)) : []
+  const deleteFocusedVisit = async () => {
+    if (!focusedVisit || !confirm('Удалить запись истории?\n\nВосстановить её будет невозможно.')) return
+    try {
+      await r.deleteEvent(id, focusedVisit.id)
+    } catch {
+      alert('Нельзя удалить это событие.')
+      return
+    }
+    invalidateRepo()
+    nav(carCardHref, { replace: true })
+  }
+
   return (
-    <div className="container">
+    <div className={`container${focusedVisit ? ' historyPage--visitFocus' : ''}`}>
       <div className="breadcrumbs">
         <Link to={carCardHref}>Карточка авто</Link>
         <span> / </span>
@@ -1117,6 +1006,22 @@ export default function HistoryPage() {
         ) : null}
       </div>
 
+      {focusedVisit ? (
+        <VisitDetailsMobile
+          back={<BackNav fallbackTo={carCardHref} title="Назад" />}
+          event={normalizeCarEventServices(focusedVisit)}
+          car={car}
+          photos={focusedPhotos}
+          mode={mode}
+          canEdit={canEditAny(focusedVisit)}
+          booking={bookingBusyId === String(focusedVisit.id)}
+          onBook={() => void sendServiceBookingRequest(focusedVisit)}
+          onEdit={() => openVisitEdit(focusedVisit)}
+          onDelete={() => void deleteFocusedVisit()}
+          onOpenPhoto={(startIndex) => setPhotoLb({ items: docsToPhotoItems(focusedPhotos), startIndex })}
+        />
+      ) : null}
+
       {showHistoryTabs ? (
         <div style={{ marginBlock: '10px 12px' }}>
           <SectionTabs
@@ -1163,13 +1068,13 @@ export default function HistoryPage() {
           const detBrandTarget = showDetFooter ? detailingBrandHref(detForBadge) : null
           const cardInnerLink = Boolean(showDetFooter && detBrandTarget)
           const visitReadonlyCard = Boolean(canOpen(e) && !canEditAny(e))
-          const canBookServiceVisit = mode === 'owner' && e.source === 'service' && !e.isDraft && e.detailingId
+          const canBookServiceVisit = mode === 'owner' && e.source === 'service' && e.detailingId
           return (
           <Card
             key={e.id}
             id={e.id ? `history-visit-${e.id}` : undefined}
             style={{ zIndex: visibleEvents.length - cardIdx }}
-            className={`card pad eventCard--collapsible${canOpen(e) ? ' eventCard--clickable' : ''}${e.isDraft ? ' eventCard--draftVisit' : ''}${showDetFooter ? ' eventCard--detFooter' : ''}`}
+            className={`card pad eventCard--collapsible${canOpen(e) ? ' eventCard--clickable' : ''}${showDetFooter ? ' eventCard--detFooter' : ''}`}
             role={canOpen(e) && !cardInnerLink ? 'region' : undefined}
             tabIndex={canOpen(e) ? 0 : undefined}
             onClick={() => openVisitEdit(e)}
@@ -1200,7 +1105,7 @@ export default function HistoryPage() {
                       {e.price ? <span className="eventMeta__price"> · {e.price}</span> : null}
                     </div>
                   </div>
-                  {(mode === 'detailing' && e.isDraft) || (visitFocusId && canEditAny(e) && !showNew) ? (
+                  {visitFocusId && canEditAny(e) && !showNew ? (
                     <button
                       type="button"
                       className="btn historyDraftEditBtn"
@@ -1214,13 +1119,6 @@ export default function HistoryPage() {
                     </button>
                   ) : null}
                 </div>
-                {mode === 'detailing' && e.isDraft ? (
-                  <div className="historyDraftCardBar row gap wrap" onClick={(ev) => ev.stopPropagation()}>
-                    <span className="pill" data-tone="accent">
-                      Черновик
-                    </span>
-                  </div>
-                ) : null}
                 {(() => {
                   const created = e.createdAt ? new Date(e.createdAt).getTime() : 0
                   const updated = e.updatedAt ? new Date(e.updatedAt).getTime() : 0
@@ -1238,11 +1136,7 @@ export default function HistoryPage() {
                     </span>
                   </div>
                 ) : null}
-                {e.isDraft && mode === 'detailing' ? (
-                  <div className="muted small visitCardServiceNote" style={{ marginTop: 6 }}>
-                    Черновик визита · нажмите «Сохранить» в форме, чтобы запись стала частью истории
-                  </div>
-                ) : e.source === 'service' && mode !== 'owner' ? (
+                {e.source === 'service' && mode !== 'owner' ? (
                   <div className="muted small visitCardServiceNote" style={{ marginTop: 6 }}>
                     {visitReadonlyCard ? (
                       <>Запись сохранена · день визита прошёл, правки недоступны</>
@@ -1268,11 +1162,8 @@ export default function HistoryPage() {
                 ) : null}
                 {(() => {
                   const photos = docsForEvent(e.id)
-                  /** В карточке визита детейлинга фото добавляем только из черновика; сохранённые визиты — через форму после входа в редактирование. */
-                  const canPhotoInCard =
-                    mode === 'detailing' && e.source === 'service'
-                      ? Boolean(e.isDraft && canEdit(e))
-                      : canEditAny(e)
+                  /** «Добавить фото» в карточке открывает форму визита — пока визит можно править. */
+                  const canPhotoInCard = canEditAny(e)
                   if (!photos.length) {
                     return (
                       <div className="historyCardPhotosEmpty" style={{ marginTop: 10 }}>
@@ -1350,7 +1241,7 @@ export default function HistoryPage() {
                     ) : null}
                   </div>
                 ) : null}
-                {workOrderEnabled && e.source === 'service' && !e.isDraft ? (
+                {workOrderEnabled && e.source === 'service' ? (
                   <div
                     className="historyVisitPdfBtn"
                     onClick={(ev) => ev.stopPropagation()}
@@ -1504,11 +1395,6 @@ export default function HistoryPage() {
               <div className="historyFormDivider topBorder" />
             </>
           ) : null}
-          {awaitingVisitDraft ? (
-            <div className="muted" style={{ padding: '10px 0' }}>
-              Создаём черновик визита…
-            </div>
-          ) : (
             <>
               <h2 className="h2 historyPage__formScrollTarget" ref={formTopRef}>
                 {formHeading}
@@ -1685,14 +1571,14 @@ export default function HistoryPage() {
                         e.target.value = ''
                         void ingestPickedVisitPhotos(picked)
                       }}
-                      disabled={visitPhotosAddBlocked || visitPhotoBusy || awaitingVisitDraft}
+                      disabled={visitPhotosAddBlocked || visitPhotoBusy}
                     />
                     <button
                       type="button"
                       className="btn filePick__btn"
                       data-variant="outline"
                       onClick={() => visitPhotosInputRef.current?.click?.()}
-                      disabled={visitPhotosAddBlocked || visitPhotoBusy || awaitingVisitDraft}
+                      disabled={visitPhotosAddBlocked || visitPhotoBusy}
                     >
                       Добавить фото
                     </button>
@@ -1714,6 +1600,31 @@ export default function HistoryPage() {
                 className="field field--full serviceHint__fieldWrap"
                 ref={visitPhotosSectionRef}
               >
+                {pendingPhotos.length ? (
+                  <div className="thumbs thumbs--big" style={{ marginBottom: 10 }}>
+                    {pendingPhotos.map((p) => (
+                      <div key={p.id} className="thumbWrap" title={p.file.name}>
+                        <span className="thumb photoFrame" style={photoBgStyle(p.preview)}>
+                          <img alt={p.file.name || 'Фото'} src={p.preview} />
+                        </span>
+                        <button
+                          type="button"
+                          className="thumbX"
+                          title="Убрать фото"
+                          aria-label="Убрать фото"
+                          onClick={() => {
+                            URL.revokeObjectURL(p.preview)
+                            setPendingPhotos((prev) => prev.filter((x) => x.id !== p.id))
+                          }}
+                        >
+                          <span className="thumbX__icon" aria-hidden="true">
+                            ×
+                          </span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="filePick">
                   <input
                     id={visitPhotosInputId}
@@ -1727,23 +1638,25 @@ export default function HistoryPage() {
                       e.target.value = ''
                       void ingestPickedVisitPhotos(picked)
                     }}
-                    disabled={formLocked || visitPhotosAddBlocked || visitPhotoBusy || awaitingVisitDraft}
+                    disabled={formLocked || pendingPhotos.length >= VISIT_MAX_PHOTOS || visitPhotoBusy}
                   />
                   <button
                     type="button"
                     className="btn filePick__btn"
                     data-variant="outline"
                     onClick={() => visitPhotosInputRef.current?.click?.()}
-                    disabled={formLocked || visitPhotosAddBlocked || visitPhotoBusy || awaitingVisitDraft}
+                    disabled={formLocked || pendingPhotos.length >= VISIT_MAX_PHOTOS || visitPhotoBusy}
                   >
                     Добавить фото
                   </button>
                   <span className="filePick__status">
                     {visitPhotoBusy
                       ? 'Сохраняем фото…'
-                      : visitPhotosAddBlocked
+                      : pendingPhotos.length >= VISIT_MAX_PHOTOS
                         ? `Лимит ${VISIT_MAX_PHOTOS} фото на визит`
-                        : PHOTO_UPLOAD_EMPTY_THUMB_HINT}
+                        : pendingPhotos.length
+                          ? 'Фото загрузятся после сохранения визита'
+                          : PHOTO_UPLOAD_EMPTY_THUMB_HINT}
                   </span>
                 </div>
               </div>
@@ -1863,12 +1776,7 @@ export default function HistoryPage() {
             ) : null}
           </div>
           <div className="formActions historyFormActions">
-            {(mode === 'detailing' || mode === 'owner') && editingEvent?.isDraft && !formLocked ? (
-              <Button type="button" className="btn historyFormActions__draft" variant="ghost" onClick={saveVisitDraftAndGoBack}>
-                Сохранить черновик
-              </Button>
-            ) : null}
-            {mode === 'detailing' && from && !(formLocked && editingId) && !editingEvent?.isDraft ? (
+            {mode === 'detailing' && from && !(formLocked && editingId) ? (
               <Button
                 className="btn"
                 variant="outline"
@@ -1895,6 +1803,7 @@ export default function HistoryPage() {
                       alert(editingId ? 'Не удалось сохранить (нет прав).' : 'Не удалось добавить событие.')
                       return
                     }
+                    if (!editingId) await uploadPendingPhotos(evt.id)
 
                     if (typeof r.syncCarWashPhotosFromLatestEvent === 'function') {
                       r.syncCarWashPhotosFromLatestEvent(id, scope)
@@ -1910,11 +1819,11 @@ export default function HistoryPage() {
                 Сохранить и назад
               </Button>
             ) : null}
-            {!((mode === 'detailing' || mode === 'owner') && editingEvent?.isDraft && !formLocked) ? (
-              <button
+            <button
                 className="btn"
                 data-variant="ghost"
                 onClick={() => {
+                  clearPendingPhotos()
                   setShowNew(false)
                   setEditingId(null)
                   const next = new URLSearchParams(sp)
@@ -1925,7 +1834,6 @@ export default function HistoryPage() {
               >
                 Отмена
               </button>
-            ) : null}
             {editingId && editingEvent && canEditAny(editingEvent) ? (
               <Button
                 className="btn"
@@ -1970,7 +1878,7 @@ export default function HistoryPage() {
             <Button
               className="btn"
               variant="primary"
-              disabled={formLocked || awaitingVisitDraft}
+              disabled={formLocked || visitPhotoBusy}
               onClick={async () => {
                 try {
                   if (editingId && !editAllowed) {
@@ -1983,17 +1891,11 @@ export default function HistoryPage() {
                     alert(mileageError)
                     return
                   }
-                  if (mode === 'detailing' && editingEvent?.isDraft && isIncompleteDetailingDraft(draft, minMileageKmForVisitForm)) {
-                    alert(
-                      'Чтобы сохранить визит в истории, укажите заголовок, услугу и пробег не меньше текущего по авто.',
-                    )
+                  if (mode === 'detailing' && isIncompleteServiceVisit(draft)) {
+                    alert('Чтобы сохранить визит в истории, укажите заголовок, услугу и пробег.')
                     return
                   }
-                  const payloadBase = buildVisitPayload()
-                  const payload =
-                    (mode === 'detailing' || mode === 'owner') && editingEvent?.isDraft
-                      ? { ...payloadBase, isDraft: false }
-                      : payloadBase
+                  const payload = buildVisitPayload()
 
                   const evt = editingId
                     ? await r.updateEvent(id, editingId, payload)
@@ -2003,6 +1905,7 @@ export default function HistoryPage() {
                     alert(editingId ? 'Не удалось сохранить (нет прав).' : 'Не удалось добавить событие.')
                     return
                   }
+                  if (!editingId) await uploadPendingPhotos(evt.id)
 
                   if (typeof r.syncCarWashPhotosFromLatestEvent === 'function') {
                     r.syncCarWashPhotosFromLatestEvent(id, scope)
@@ -2057,7 +1960,6 @@ export default function HistoryPage() {
             ) : null}
           </div>
             </>
-          )}
         </Card>
         </div>
       ) : null}

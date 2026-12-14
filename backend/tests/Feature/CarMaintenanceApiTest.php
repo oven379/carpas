@@ -311,7 +311,13 @@ class CarMaintenanceApiTest extends FeatureTestCase
         $this->mock(FcmV1Client::class, function ($mock) {
             $mock->shouldReceive('canSendAny')->andReturn(true);
             $mock->shouldReceive('sendToTokens')->twice()
-                ->with(['ExpoPushToken[owner]'], Mockery::type('string'), Mockery::type('string'))
+                ->with(
+                    ['ExpoPushToken[owner]'],
+                    Mockery::type('string'),
+                    Mockery::type('string'),
+                    Mockery::on(fn ($data) => ($data['kind'] ?? '') === 'service_reminder' && ! empty($data['carId'])),
+                    Mockery::type('int'),
+                )
                 ->andReturn(['sent' => 1, 'failed' => 0]);
         });
         Carbon::setTestNow('2026-03-12 17:00:00');

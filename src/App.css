@@ -2580,11 +2580,6 @@ details[open] > summary > .svc__chevron {
   height: 18px;
 }
 
-.historyDraftCardBar {
-  margin-top: 8px;
-  align-items: center;
-}
-
 .rowItem {
   display: grid;
   grid-template-columns: 84px 1fr auto;
@@ -6249,10 +6244,6 @@ a.thumbCard__fileDoc {
   gap: 10px;
 }
 
-.historyFormActions__draft {
-  margin-inline-end: auto;
-}
-
 .historyFormActions {
   margin-top: 20px;
   padding-top: 16px;
@@ -9752,4 +9743,117 @@ a.btn.carPage__recsAddVisitFull,
   margin: 32px auto;
   display: grid;
   gap: 16px;
+}
+
+/* Добавление авто, шаг VIN — как в приложении: описание сверху, поле VIN и кнопка прижаты к низу экрана. */
+.carEditVin__intro {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.carEditVin__intro .carEditSectionTitle {
+  margin-bottom: 0;
+}
+
+.carEditVin__lead {
+  margin: 0;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .carEditCard--vinStep {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 230px);
+  }
+
+  .carEditCard--vinStep > .formGrid,
+  .carEditCard--vinStep #car-edit-vin-hint {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .carEditCard--vinStep #car-edit-vin-hint > .carEditVin__intro {
+    order: 0;
+  }
+
+  .carEditCard--vinStep #car-edit-vin-hint > .carVinMatch {
+    order: 1;
+    margin-bottom: 16px;
+  }
+
+  .carEditCard--vinStep #car-edit-vin-hint > .field {
+    order: 2;
+    margin-top: auto;
+  }
+
+  .carEditCard--vinStep #car-edit-vin-hint > .carEditVin__actions {
+    order: 3;
+  }
+
+  .carEditVin__actions .formActions,
+  .carEditVin__actions--owner.formActions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .carEditVin__actions--owner.formActions {
+    flex-direction: column-reverse;
+  }
+
+  .carEditVin__actions .btn,
+  .carEditVin__actions--owner .btn,
+  .carEditCard--vinStep .carVinMatch .formActions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Форма данных авто: «Сохранить» и «Отменить» внизу экрана во всю ширину. */
+  .carEditCard:not(.carEditCard--vinStep) > .formActions.topBorder {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-inline: -16px;
+    margin-bottom: -18px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-subtle);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--bg-surface);
+  }
+
+  .carEditCard:not(.carEditCard--vinStep) > .formActions.topBorder > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .carEditCard:not(.carEditCard--vinStep) > .formActions.topBorder > .btn[data-variant='danger'] {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Мобильная версия: кнопка «Назад» всегда в одной строке с заголовком, слева от него, — длинный заголовок
+   переносится по словам, а не уезжает под кнопку. */
+@media (max-width: 640px) {
+  .row.row:has(> .backNav),
+  .serviceHint__pageBlockRow:has(> .backNav) {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .row.row:has(> .backNav) > :not(.backNav),
+  .serviceHint__pageBlockRow:has(> .backNav) > :not(.backNav) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .row:has(> .backNav) .h1,
+  .serviceHint__pageBlockRow:has(> .backNav) .h1 {
+    overflow-wrap: anywhere;
+  }
 }

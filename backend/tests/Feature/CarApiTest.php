@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Car;
-use App\Models\CarClaim;
 use App\Models\Owner;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
@@ -103,7 +102,7 @@ class CarApiTest extends FeatureTestCase
         ])->assertStatus(422);
     }
 
-    public function test_studio_for_visit_owner_garage_car_creates_owner_approval_claim(): void
+    public function test_studio_for_visit_adds_owner_garage_car_without_approval(): void
     {
         $owner = Owner::query()->create([
             'email' => 'owner-approval@example.test',
@@ -126,30 +125,15 @@ class CarApiTest extends FeatureTestCase
 
         Sanctum::actingAs($d);
 
+        // Без заявки и подтверждения владельца: авто сразу в кабинете сервиса.
         $this->postJson('/api/cars/for-visit', [
             'vin' => '4HGBH41JXMN109186',
         ])
-            ->assertAccepted()
-            ->assertJsonPath('code', 'owner_approval_required');
-
-        $claim = CarClaim::query()->firstOrFail();
-        $this->assertSame('detailing_to_owner', $claim->direction);
-        $this->assertSame($owner->id, (int) $claim->owner_id);
-        $this->assertSame($d->id, (int) $claim->detailing_id);
-        $this->assertDatabaseHas('app_notifications', [
-            'owner_id' => $owner->id,
-            'kind' => 'detailing_car_add_request',
-            'title' => 'Сервис хочет добавить авто',
-        ]);
-
-        Sanctum::actingAs($owner);
-
-        $this->patchJson("/api/owners/claims/{$claim->id}", [
-            'status' => 'approved',
-        ])
             ->assertOk()
-            ->assertJsonPath('status', 'approved');
+            ->assertJsonPath('id', (string) $car->id);
 
+        $this->assertDatabaseCount('car_claims', 0);
+        $this->assertDatabaseMissing('app_notifications', ['kind' => 'detailing_car_add_request']);
         $this->assertDatabaseHas('detailing_cabinet_cars', ['car_id' => $car->id, 'detailing_id' => $d->id]);
         $this->assertDatabaseHas('cars', [
             'id' => $car->id,

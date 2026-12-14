@@ -61,7 +61,6 @@ class CarSearchController extends Controller
                 $inCabinet = $cabinetIds->has($c->id);
                 $reserved = DetailingCarAccess::isPendingOwnerCar($c);
                 $row['alreadyInDetailingCabinet'] = $inCabinet;
-                $row['ownerApprovalRequired'] = ! $reserved && ! $inCabinet && $c->owner_id !== null;
                 $row['canAddToDetailing'] = ! $reserved;
             }
 

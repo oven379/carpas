@@ -178,11 +178,17 @@ class DetailingCrmApiTest extends FeatureTestCase
             'platform' => 'expo',
         ]);
 
-        $this->mock(FcmV1Client::class, function ($mock) {
-            $mock->shouldReceive('canSendAny')->once()->andReturn(true);
+        $this->mock(FcmV1Client::class, function ($mock) use ($car) {
+            $mock->shouldReceive('canSendAny')->andReturn(true);
             $mock->shouldReceive('sendToTokens')
                 ->once()
-                ->with(['ExpoPushToken[owner-token]'], Mockery::type('string'), Mockery::type('string'))
+                ->with(
+                    ['ExpoPushToken[owner-token]'],
+                    Mockery::type('string'),
+                    Mockery::type('string'),
+                    Mockery::on(fn ($data) => ($data['kind'] ?? '') === 'car_ready' && ($data['carId'] ?? '') === (string) $car->id),
+                    1,
+                )
                 ->andReturn(['sent' => 1, 'failed' => 0, 'errors' => []]);
         });
 

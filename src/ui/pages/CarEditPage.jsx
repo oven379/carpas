@@ -408,8 +408,9 @@ export default function CarEditPage({ mode }) {
   const isDetailingCreate = mode === 'create' && who === 'detailing'
   const detailingFormFieldsDisabled = isDetailingCreate && detailingVinPhase !== 'form'
   const useProfileLayout = isDetailingCreate && detailingVinPhase === 'form'
+  // Шаг VIN нового авто (владелец и сервис): как в приложении — описание сверху, поле и кнопка внизу, остальное скрыто.
+  const vinStep = ownerVinFieldsLocked || detailingFormFieldsDisabled
   const foundCarAlreadyAdded = Boolean(detailingFoundCar?.alreadyInDetailingCabinet)
-  const foundCarNeedsApproval = Boolean(detailingFoundCar?.ownerApprovalRequired)
   const foundCarCanAdd = Boolean(detailingFoundCar?.canAddToDetailing)
 
   const handleDetailingVinCheck = async () => {
@@ -433,6 +434,8 @@ export default function CarEditPage({ mode }) {
       checkedDetailingVinRef.current = vin
       setDetailingFoundCar(match || null)
       setDetailingVinPhase(match ? 'found' : 'form')
+      // Машина уже есть в КарПас — сразу добавляем в кабинет вместе с владельцем и открываем карточку, без подтверждений.
+      if (match?.alreadyInDetailingCabinet || match?.canAddToDetailing) await addFoundCar(match, vin)
     } catch (error) {
       setDetailingVinError(formatHttpErrorMessage(error, 'Не удалось проверить VIN. Попробуйте ещё раз.'))
     } finally {
@@ -452,31 +455,28 @@ export default function CarEditPage({ mode }) {
     setDraft((current) => ({ ...current, vin }))
   }
 
-  const confirmFoundCar = async () => {
-    if (!detailingFoundCar) return
-    const carPath = `/car/${encodeURIComponent(detailingFoundCar.id)}${buildCarFromQuery(fromParam)}`
-    if (foundCarAlreadyAdded) {
+  async function addFoundCar(car, vin) {
+    const carPath = `/car/${encodeURIComponent(car.id)}${buildCarFromQuery(fromParam)}`
+    if (car.alreadyInDetailingCabinet) {
       nav(carPath)
       return
     }
-    if (!foundCarNeedsApproval && !foundCarCanAdd) return
-
     setDetailingLinkError('')
+    try {
+      await r.addExistingCarToDetailing({ carId: car.id, vin })
+      invalidateRepo()
+      nav(carPath)
+    } catch (error) {
+      setDetailingLinkError(formatHttpErrorMessage(error, 'Не удалось добавить автомобиль. Проверьте VIN ещё раз.'))
+    }
+  }
+
+  /** Повтор, если автоматическое добавление не удалось (например, нет сети). */
+  const confirmFoundCar = async () => {
+    if (!detailingFoundCar || (!foundCarAlreadyAdded && !foundCarCanAdd)) return
     setDetailingVinBusy(true)
     try {
-      if (foundCarNeedsApproval) {
-        await r.createDetailingClaim({ carId: detailingFoundCar.id })
-        setDetailingVinPhase('requested')
-      } else {
-        await r.addExistingCarToDetailing({ carId: detailingFoundCar.id, vin: draft.vin })
-        invalidateRepo()
-        nav(carPath)
-      }
-    } catch (error) {
-      if (error?.body?.code === 'owner_approval_required') {
-        setDetailingFoundCar((match) => ({ ...match, ownerApprovalRequired: true }))
-      }
-      setDetailingLinkError(formatHttpErrorMessage(error, 'Не удалось добавить автомобиль. Проверьте VIN ещё раз.'))
+      await addFoundCar(detailingFoundCar, draft.vin)
     } finally {
       setDetailingVinBusy(false)
     }
@@ -595,13 +595,23 @@ export default function CarEditPage({ mode }) {
         </div>
       </div>
 
-      <Card className="card pad">
+      <Card className={`card pad carEditCard${vinStep ? ' carEditCard--vinStep' : ''}`}>
         <div className="formGrid">
           <div className={`field serviceHint__fieldWrap${isDetailingCreate ? ' field--full' : ''}`} id="car-edit-vin-hint">
-            {isDetailingCreate ? <h2 className="h2 carEditSectionTitle">Проверка VIN</h2> : null}
+            {vinStep ? (
+              <div className="carEditVin__intro">
+                <h2 className="h2 carEditSectionTitle">Проверка VIN</h2>
+                <p className="muted carEditVin__lead">
+                  {isDetailingCreate
+                    ? 'Введите VIN из 17 букв и цифр. Если машина уже есть в КарПас, добавим её в кабинет — история визитов сохранится.'
+                    : 'Введите VIN из 17 букв и цифр — он есть в СТС и под лобовым стеклом. Если машина уже есть в КарПас, предложим забрать её в гараж.'}
+                </p>
+              </div>
+            ) : isDetailingCreate ? (
+              <h2 className="h2 carEditSectionTitle">Проверка VIN</h2>
+            ) : null}
             <Field
               label="VIN" insetLabel
-              hint={isDetailingCreate ? 'Введите VIN из 17 букв и цифр.' : undefined}
             >
               <Input
                 id="car-edit-vin-input"
@@ -624,7 +634,7 @@ export default function CarEditPage({ mode }) {
               />
             </Field>
             {isDetailingCreate && detailingVinPhase === 'vin' ? (
-              <div style={{ marginTop: 10 }}>
+              <div className="carEditVin__actions" style={{ marginTop: 10 }}>
                 {detailingVinError ? (
                   <p className="field__error" role="alert" style={{ marginBottom: 8 }}>{detailingVinError}</p>
                 ) : null}
@@ -665,27 +675,21 @@ export default function CarEditPage({ mode }) {
                     </dl>
                   </div>
                 </div>
-                {detailingVinPhase === 'requested' ? (
-                  <p className="muted small" role="status">Запрос отправлен. Автомобиль появится в кабинете после подтверждения владельцем.</p>
-                ) : foundCarNeedsApproval && !foundCarAlreadyAdded ? (
-                  <p className="muted small">Для добавления автомобиля нужно подтверждение владельца.</p>
-                ) : !foundCarCanAdd && !foundCarAlreadyAdded ? (
+                {!foundCarCanAdd && !foundCarAlreadyAdded ? (
                   <p className="muted small">Эту карточку сейчас нельзя добавить в кабинет.</p>
                 ) : null}
                 {detailingLinkError ? <p className="field__error" role="alert">{detailingLinkError}</p> : null}
                 <div className="formActions">
-                  {detailingVinPhase === 'requested' ? (
-                    <Link className="btn" data-variant="primary" to={listReturn}>К списку автомобилей</Link>
-                  ) : foundCarAlreadyAdded || foundCarNeedsApproval || foundCarCanAdd ? (
+                  {foundCarAlreadyAdded || foundCarCanAdd ? (
                     <Button className="btn" variant="primary" disabled={detailingVinBusy} onClick={confirmFoundCar}>
-                      {foundCarAlreadyAdded ? 'Открыть карточку' : foundCarNeedsApproval ? 'Запросить добавление' : 'Подтвердить добавление'}
+                      {detailingVinBusy ? 'Добавляем…' : foundCarAlreadyAdded ? 'Открыть карточку' : 'Добавить в кабинет'}
                     </Button>
                   ) : null}
                 </div>
               </div>
             ) : null}
             {ownerVinFieldsLocked ? (
-              <div className="formActions" style={{ marginTop: 10 }}>
+              <div className="formActions carEditVin__actions carEditVin__actions--owner" style={{ marginTop: 10 }}>
                 <Button
                   className="btn"
                   variant="outline"
@@ -740,7 +744,7 @@ export default function CarEditPage({ mode }) {
               </div>
             ) : null}
           </div>
-          {!detailingFormFieldsDisabled ? (
+          {!vinStep ? (
             <>
               {useProfileLayout ? <h2 className="h2 field--full carEditSectionTitle">Данные автомобиля</h2> : null}
               <div className={useProfileLayout ? 'field--full garageSettings__profile' : 'carEditFieldsContents'}>
@@ -866,7 +870,7 @@ export default function CarEditPage({ mode }) {
               </div>
             </>
           ) : null}
-          {who !== 'owner' && !detailingFormFieldsDisabled ? (
+          {who !== 'owner' && !vinStep ? (
             <>
               {isDetailingCreate ? <h2 className="h2 field--full carEditSectionTitle">Контакты клиента</h2> : null}
               <div className="field serviceHint__fieldWrap" id="car-edit-client-name-hint">
@@ -907,7 +911,7 @@ export default function CarEditPage({ mode }) {
           ) : null}
         </div>
 
-        {!detailingFormFieldsDisabled ? (
+        {!vinStep ? (
           <>
             {!useProfileLayout ? (
               <div
