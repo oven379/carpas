@@ -1,5 +1,5 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../../src/components/symbol'
 import { useCallback, useState } from 'react'
 import { ClientNote, Section } from '../../src/components/crm/client-note'
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View } from 'react-native'

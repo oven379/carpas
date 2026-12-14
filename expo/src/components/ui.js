@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from './symbol'
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native'
 import { buttonHeight, colors, radius } from '../theme'
 

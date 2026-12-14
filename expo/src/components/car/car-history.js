@@ -1,13 +1,14 @@
 import { Image } from 'expo-image'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../symbol'
 import { useMemo, useState } from 'react'
-import { ActionSheetIOS, Alert, Pressable, Text, View } from 'react-native'
+import { Alert, Pressable, Text, View } from 'react-native'
 import { mediaUrl } from '../../api'
 import { fmtDate } from '../../shared'
 import { colors, radius } from '../../theme'
 import { Muted } from '../sheet'
 import { Button, Card, IconButton, Input, tapFeedback } from '../ui'
 import { PhotoViewer } from './car-documents'
+import { showActionMenu } from '../action-menu'
 
 // Сортировки и подписи — как в `src/ui/CarHistoryTable.jsx`.
 const SORTS = [
@@ -130,14 +131,7 @@ export function CarHistory({ events, car, photosByEvent, onOpenVisit }) {
     const apply = (index) => {
       if (index >= 0 && index < SORTS.length) setSortId(SORTS[index].id)
     }
-    if (process.env.EXPO_OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions({ options: [...labels, 'Отмена'], cancelButtonIndex: labels.length }, apply)
-    } else {
-      Alert.alert('Сортировка', undefined, [
-        ...labels.map((text, i) => ({ text, onPress: () => apply(i) })),
-        { text: 'Отмена', style: 'cancel' },
-      ])
-    }
+    showActionMenu({ title: 'Сортировка', options: [...labels, 'Отмена'], cancelButtonIndex: labels.length }, apply)
   }
 
   return (

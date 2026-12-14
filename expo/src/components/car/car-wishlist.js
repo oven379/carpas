@@ -1,12 +1,13 @@
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../symbol'
 import { useCallback, useEffect, useState } from 'react'
-import { ActionSheetIOS, Alert, Pressable, Text, View } from 'react-native'
+import { Alert, Pressable, Text, View } from 'react-native'
 import { SvgXml } from 'react-native-svg'
 import { apiErrorMessage, ownerCarApi } from '../../api'
 import { colors, radius } from '../../theme'
 import { ErrorText, Muted, Sheet, SheetActions } from '../sheet'
 import { Button, Card, Field, Input, LinkButton, tapFeedback } from '../ui'
 import { CAR_TOP_SVG } from './car-top-svg'
+import { showActionMenu } from '../action-menu'
 
 // Зоны и контуры — как в `src/ui/CarWishlist.jsx` сайта.
 const ZONES = {
@@ -74,11 +75,7 @@ export function CarWishlist({ token, carId }) {
     const apply = (i) => {
       if (i >= 0 && i < keys.length) setDraft((d) => ({ ...d, zone: keys[i] }))
     }
-    if (process.env.EXPO_OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions({ title: 'Зона автомобиля', options: [...labels, 'Отмена'], cancelButtonIndex: labels.length }, apply)
-    } else {
-      Alert.alert('Зона автомобиля', undefined, [...labels.map((text, i) => ({ text, onPress: () => apply(i) })), { text: 'Отмена', style: 'cancel' }])
-    }
+    showActionMenu({ title: 'Зона автомобиля', options: [...labels, 'Отмена'], cancelButtonIndex: labels.length }, apply)
   }
 
   const save = async () => {

@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications'
 import { useFocusEffect, useRouter } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../src/components/symbol'
 import { useCallback, useMemo, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'

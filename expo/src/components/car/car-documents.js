@@ -1,5 +1,5 @@
 import { Image } from 'expo-image'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../symbol'
 import * as WebBrowser from 'expo-web-browser'
 import { useState } from 'react'
 import { Alert, FlatList, Modal, Pressable, Text, View, useWindowDimensions } from 'react-native'

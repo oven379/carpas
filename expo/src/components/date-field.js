@@ -1,9 +1,11 @@
 import DateTimePicker from '@react-native-community/datetimepicker'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from './symbol'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { colors, radius } from '../theme'
 import { tapFeedback } from './ui'
+
+const ANDROID = process.env.EXPO_OS === 'android'
 
 /** «3 декабря 2026» — в поле даты всегда с годом. */
 function fmtFullDate(d) {
@@ -66,13 +68,21 @@ export function DateField({ value, onChange, onClear, minimumDate, maximumDate, 
         <DateTimePicker
           value={value}
           mode="date"
-          display="inline"
+          // iOS — календарь прямо под полем; Android — системный диалог, его нужно убрать после ответа, иначе он откроется снова.
+          display={ANDROID ? 'default' : 'inline'}
           locale="ru-RU"
           accentColor={colors.accent}
           themeVariant="light"
           maximumDate={maximumDate}
           minimumDate={minimumDate}
-          onChange={(_, next) => next && onChange(next)}
+          onChange={(event, next) => {
+            if (ANDROID) {
+              setOpen(false)
+              if (event?.type === 'set' && next) onChange(next)
+              return
+            }
+            if (next) onChange(next)
+          }}
         />
       ) : null}
     </View>

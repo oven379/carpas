@@ -1,9 +1,9 @@
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import { useRouter } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../src/components/symbol'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ActionSheetIOS, ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { apiErrorMessage, detailingApi, mediaUrl } from '../src/api'
 import { PickerField } from '../src/components/picker-field'
@@ -30,6 +30,7 @@ import {
   formatPhoneRuInput,
 } from '../src/shared'
 import { colors, radius } from '../src/theme'
+import { showActionMenu } from '../src/components/action-menu'
 
 const loadCities = (query, signal) => fetchDadataCitySuggestions(query, { signal, token: dadataToken() })
 /** Публичная страница сервиса — как `publicDetailingPath` сайта: `/d/<slug или id>`. */
@@ -365,7 +366,7 @@ export default function ServiceSettingsScreen() {
 
   const pickBusinessType = () => {
     const labels = BUSINESS_TYPES.map((t) => t.label)
-    ActionSheetIOS.showActionSheetWithOptions(
+    showActionMenu(
       { options: [...labels, 'Отмена'], cancelButtonIndex: labels.length, title: 'Тип бизнеса' },
       (i) => {
         if (i < labels.length) set({ businessType: BUSINESS_TYPES[i].key })

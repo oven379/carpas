@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../symbol'
 import { useMemo, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import {

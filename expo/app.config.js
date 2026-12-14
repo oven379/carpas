@@ -4,6 +4,7 @@ const theme = require('./theme.json')
 
 module.exports = {
   expo: {
+    owner: 'delodelai',
     name: 'КарПас',
     slug: 'carpas',
     scheme: 'carpas',
@@ -71,7 +72,7 @@ module.exports = {
     ],
     extra: {
       eas: {
-        projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID || '',
+        projectId: '7a3663c7-d00c-439d-9e01-05ac6e086080',
       },
     },
   },

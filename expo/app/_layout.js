@@ -7,6 +7,7 @@ import { notificationsApi } from '../src/api'
 import { notificationHref } from '../src/notification-routes'
 import { SessionProvider, useSession } from '../src/session'
 import { colors } from '../src/theme'
+import { ActionMenuHost } from '../src/components/action-menu'
 
 /**
  * Нажатие на пуш: отмечаем уведомление прочитанным и открываем его экран (визит, авто, заявки…).
@@ -66,6 +67,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <SessionProvider>
         <NotificationRouting />
+        <ActionMenuHost />
         <StatusBar style="dark" />
         <Stack
           screenOptions={{
