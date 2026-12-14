@@ -1,5 +1,5 @@
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRepo } from '../useRepo.js'
 import { Card, PageLoadSpinner } from '../components.jsx'
 import { hasOwnerSession } from '../auth.js'
@@ -44,7 +44,6 @@ export default function OwnerGaragePage() {
   const { owner, mode, loading } = useDetailing()
 
   const [cars, setCars] = useState([])
-  const [ownerClaims, setOwnerClaims] = useState([])
   const [enrichedRows, setEnrichedRows] = useState(null)
   const [refreshTick, setRefreshTick] = useState(0)
 
@@ -69,20 +68,15 @@ export default function OwnerGaragePage() {
     ;(async () => {
       if (!hasOwnerSession() || !ownerEmail) {
         setCars([])
-        setOwnerClaims([])
         setEnrichedRows([])
         return
       }
       try {
-        const [cl, claims] = await Promise.all([r.listCars(), r.listClaimsForOwner()])
+        const cl = await r.listCars()
         if (cancelled) return
         setCars(dedupeCarsById(Array.isArray(cl) ? cl : []))
-        setOwnerClaims(Array.isArray(claims) ? claims : [])
       } catch {
-        if (!cancelled) {
-          setCars([])
-          setOwnerClaims([])
-        }
+        if (!cancelled) setCars([])
       }
     })()
     return () => {
@@ -128,10 +122,6 @@ export default function OwnerGaragePage() {
     }
   }, [ownerEmail, cars, r, refreshTick])
 
-  const pendingClaimsCount = useMemo(
-    () => (Array.isArray(ownerClaims) ? ownerClaims : []).filter((x) => x?.status === 'pending' && String(x?.direction || 'owner_to_detailing') === 'owner_to_detailing').length,
-    [ownerClaims],
-  )
 
   if (mode === 'detailing') return <Navigate to="/detailing" replace />
   if (!hasOwnerSession()) return <Navigate to="/auth/owner" replace />
@@ -270,7 +260,6 @@ export default function OwnerGaragePage() {
       {!cars.length ? (
         <OwnerGarageAddCarHint
           fromPath="/garage"
-          pendingClaimsCount={pendingClaimsCount}
           sectionId="garage-vin-claim"
         />
       ) : null}

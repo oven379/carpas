@@ -31,7 +31,7 @@ export function crmAccessibleCar(row) {
   return row?.cars?.find((car) => car.accessible) || null
 }
 
-/** Главное действие с клиентом: новый визит, добавить авто или запросить доступ (страницы сайта). */
+/** Главное действие с клиентом: новый визит или добавить авто по VIN (страницы сайта). */
 export function crmRowAction(row) {
   const q = new URLSearchParams({ from: FROM })
   if (row?.isFormerCar) {
@@ -43,7 +43,7 @@ export function crmRowAction(row) {
   }
   if (!row?.carAccessible) {
     if (row?.car?.vin) q.set('vin', row.car.vin)
-    return { label: 'Запросить доступ к авто', path: `/create?${q}` }
+    return { label: 'Добавить авто', path: `/create?${q}` }
   }
   q.set('new', '1')
   return { label: 'Новый визит', path: `/car/${encodeURIComponent(row.car.id)}/history?${q}` }

@@ -42,7 +42,6 @@ export default function CrmClientScreen() {
   const [state, setState] = useState({ status: 'loading', row: null, error: '' })
   const [deleting, setDeleting] = useState(false)
 
-  const openWeb = (path) => router.push({ pathname: '/web', params: { path } })
 
   const load = useCallback(async () => {
     if (!token) return roleHome()
@@ -197,7 +196,7 @@ export default function CrmClientScreen() {
                 <Button
                   title="История авто"
                   variant="ghost"
-                  onPress={() => openWeb(`/car/${encodeURIComponent(row.car.id)}/history?from=%2Fdetailing%2Fclients`)}
+                  onPress={() => router.push({ pathname: '/car/[id]', params: { id: String(row.car.id) } })}
                 />
               ) : null}
               {row.clientId ? <Button title="Удалить клиента" variant="danger" busy={deleting} disabled={deleting} onPress={remove} /> : null}

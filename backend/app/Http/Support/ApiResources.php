@@ -345,28 +345,4 @@ class ApiResources
             'createdAt' => optional($d->created_at)->toISOString(),
         ];
     }
-
-    public static function claim(\App\Models\CarClaim $c): array
-    {
-        $c->loadMissing('owner');
-        $ow = $c->owner;
-
-        return [
-            'id' => (string) $c->id,
-            'carId' => (string) $c->car_id,
-            'ownerId' => (string) $c->owner_id,
-            'detailingId' => (string) $c->detailing_id,
-            'ownerEmail' => $ow?->email ?? '',
-            'ownerName' => trim((string) ($ow?->name ?? '')),
-            'ownerAccountPhone' => trim((string) ($ow?->phone ?? '')),
-            'ownerGarageCity' => trim((string) ($ow?->garage_city ?? '')),
-            'ownerGarageSlug' => trim((string) ($ow?->garage_slug ?? '')),
-            'ownerGarageAvatar' => MediaStorage::publicUrl($ow?->garage_avatar ?? null),
-            'status' => $c->status,
-            'direction' => (string) ($c->direction ?? 'owner_to_detailing'),
-            'evidence' => $c->evidence ?? [],
-            'createdAt' => optional($c->created_at)->toISOString(),
-            'reviewedAt' => optional($c->reviewed_at)->toISOString(),
-        ];
-    }
 }

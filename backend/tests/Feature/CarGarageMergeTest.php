@@ -11,7 +11,8 @@ use Laravel\Sanctum\Sanctum;
 
 class CarGarageMergeTest extends FeatureTestCase
 {
-    public function test_claim_approve_merges_personal_garage_duplicate_by_vin(): void
+    /** Старая висящая заявка владельца одобряется миграцией: личный дубль по VIN вливается в карточку сервиса. */
+    public function test_pending_claim_migration_merges_personal_garage_duplicate_by_vin(): void
     {
         $owner = Owner::query()->create([
             'email' => 'merge-owner@example.test',
@@ -81,10 +82,10 @@ class CarGarageMergeTest extends FeatureTestCase
             'evidence' => [],
         ]);
 
-        Sanctum::actingAs($studio);
+        (require database_path('migrations/2026_12_14_110000_approve_pending_owner_to_detailing_claims.php'))->up();
 
-        $this->patchJson("/api/claims/{$claim->id}", ['status' => 'approved'])
-            ->assertOk();
+        $this->assertDatabaseHas('car_claims', ['id' => $claim->id, 'status' => 'approved']);
+        $this->assertDatabaseHas('detailing_clients', ['detailing_id' => $studio->id, 'owner_id' => $owner->id]);
 
         $this->assertDatabaseMissing('cars', ['id' => $personalCar->id]);
         $this->assertDatabaseHas('detailing_cabinet_cars', ['car_id' => $serviceCar->id, 'detailing_id' => $studio->id]);

@@ -8,7 +8,6 @@ export default function OwnerGarageAddCarHint({
   className = '',
   style,
   fromPath = '/garage',
-  pendingClaimsCount = 0,
   /** Для якоря из URL (#…) и скролла */
   sectionId,
 }) {
@@ -29,11 +28,6 @@ export default function OwnerGarageAddCarHint({
           Заполнить данные авто
         </Link>
       </div>
-      {pendingClaimsCount > 0 ? (
-        <p className="muted small topBorder" style={{ marginTop: 12, paddingTop: 12, marginBottom: 0 }}>
-          Заявок ждут ответа сервиса: {pendingClaimsCount}.
-        </p>
-      ) : null}
     </Card>
   )
 }

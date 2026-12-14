@@ -18,7 +18,6 @@ import { useDetailing } from '../useDetailing.js'
 import { normalizeCarEventServices } from '../../lib/serviceCatalogs.js'
 import { buildCarFromQuery, buildCarSubRoutePath, ownerGarageListCrumbLabel, resolveCarListReturnPath } from '../carNav.js'
 import {
-  detailingCarAccessBadge,
   detailingCarHasLinkedOwner,
 } from '../serviceLinkUi.js'
 import { PhotoLightbox } from '../PhotoLightbox.jsx'
@@ -94,7 +93,6 @@ export default function CarPage({ vehicleSwitch }) {
   const [car, setCar] = useState(null)
   const [docs, setDocs] = useState([])
   const [allEvents, setAllEvents] = useState([])
-  const [inboxClaims, setInboxClaims] = useState([])
   const [readyCarId, setReadyCarId] = useState(null)
   const [crm, setCrm] = useState(null)
   const [refreshTick, setRefreshTick] = useState(0)
@@ -115,14 +113,10 @@ export default function CarPage({ vehicleSwitch }) {
     ;(async () => {
       if (!targetId) return
       try {
-        const claimsP = mode === 'detailing' && detailingId ? r.listClaimsForDetailing() : Promise.resolve([])
-        const [[nextCar, nextDocs, nextEvents], claimsRaw] = await Promise.all([
-          Promise.all([
-            r.getCar(targetId),
-            r.listDocs(targetId),
-            r.listEvents(targetId, mode === 'owner' ? { scope: 'owner' } : {}),
-          ]),
-          claimsP,
+        const [nextCar, nextDocs, nextEvents] = await Promise.all([
+          r.getCar(targetId),
+          r.listDocs(targetId),
+          r.listEvents(targetId, mode === 'owner' ? { scope: 'owner' } : {}),
         ])
         if (cancelled) return
 
@@ -131,7 +125,6 @@ export default function CarPage({ vehicleSwitch }) {
           setCar(nextCar)
           setDocs(Array.isArray(nextDocs) ? nextDocs.filter(doc => !doc.eventId) : [])
           setAllEvents(Array.isArray(nextEvents) ? nextEvents.map(normalizeCarEventServices) : [])
-          setInboxClaims(Array.isArray(claimsRaw) ? claimsRaw : [])
           setReadyCarId(targetId)
           if (isVehicleSwitchPending) setPhotoLb(null)
         }
@@ -152,7 +145,6 @@ export default function CarPage({ vehicleSwitch }) {
           setCar(null)
           setDocs([])
           setAllEvents([])
-          setInboxClaims([])
           setReadyCarId(targetId)
         }
       }
@@ -215,11 +207,6 @@ export default function CarPage({ vehicleSwitch }) {
     () => docsToPhotoItems(docs.filter((d) => carDocHasImageThumbnail(d))),
     [docs],
   )
-
-  const detailingAccess = useMemo(() => {
-    if (mode !== 'detailing' || !car) return null
-    return detailingCarAccessBadge(car, detailingId, inboxClaims)
-  }, [mode, car, detailingId, inboxClaims])
 
   const finalizedEvents = useMemo(() => allEvents.filter((e) => !e?.isDraft), [allEvents])
   const displayMileageKm = useMemo(() => {
@@ -329,11 +316,6 @@ export default function CarPage({ vehicleSwitch }) {
               <DeleteClientButton key={crmRow.clientId} clientId={crmRow.clientId} returnTo={listReturn.startsWith('/detailing/clients') ? listReturn : '/detailing/clients'} />
             </div>
           ) : null}
-          {detailingAccess?.label === 'Заявка владельца' ? (
-            <div className="carPage__detailingClientCardHead">
-              <Pill tone={detailingAccess.tone}>{detailingAccess.label}</Pill>
-            </div>
-          ) : null}
           {detailingCarHasLinkedOwner(car) ? (
             <div className="carPage__detailingOwnerProfile">
               <div
@@ -375,18 +357,6 @@ export default function CarPage({ vehicleSwitch }) {
                 {clientEmailRow}
               </div>
             </div>
-          ) : detailingAccess?.label === 'Заявка владельца' ? (
-            <>
-              <p className="muted small carPage__detailingClientHint">
-                Владелец запросил привязку аккаунта к этой машине. Примите заявку (кнопка «Добавить авто») или отмените её в
-                разделе «Заявки».
-              </p>
-              <div className="row gap wrap carPage__detailingClientActions">
-                <Link className="btn" data-variant="primary" to="/requests">
-                  Перейти к заявкам
-                </Link>
-              </div>
-            </>
           ) : (
             <div className="carPage__detailingOwnerProfile">
               <div className="carPage__detailingOwnerProfileAvatar" aria-hidden="true">

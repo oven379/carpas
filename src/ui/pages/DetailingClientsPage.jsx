@@ -70,7 +70,7 @@ function clientAction(row, from) {
   }
   if (!row.carAccessible) {
     if (row.car?.vin) q.set('vin', row.car.vin)
-    return { label: 'Запросить доступ к авто', to: `/create?${q}` }
+    return { label: 'Добавить авто', to: `/create?${q}` }
   }
   return { label: 'Новый визит', to: buildCarSubRoutePath(row.car.id, 'history', from, { new: '1' }) }
 }

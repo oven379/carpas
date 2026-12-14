@@ -6,7 +6,6 @@ use App\Application\Crm\ServiceClients;
 use App\Http\Support\MediaStorage;
 use App\Http\Support\OwnerGarageCar;
 use App\Models\Car;
-use App\Models\CarClaim;
 use App\Models\CarDoc;
 use App\Models\CarEvent;
 use App\Models\CarMaintenance;
@@ -67,11 +66,6 @@ final class RemoveCarFromOwnerGarage
         CarMaintenance::query()->where('car_id', $car->id)->delete();
         CarWishlistItem::query()->where('car_id', $car->id)->delete();
         CarShare::query()->where('car_id', $car->id)->delete();
-        CarClaim::query()
-            ->where('car_id', $car->id)
-            ->where('owner_id', $owner->id)
-            ->where('status', 'pending')
-            ->delete();
 
         return $files;
     }

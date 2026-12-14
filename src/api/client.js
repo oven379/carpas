@@ -121,8 +121,6 @@ export function createApiClient() {
   /** Сливаем параллельные GET в один запрос (React Strict Mode, несколько useEffect, invalidateRepo). */
   let inflightOwnerCars = null
   let inflightDetailingCars = null
-  let inflightOwnerClaims = null
-  let inflightDetailingClaims = null
   const inflightEventsByKey = new Map()
   const inflightVinSearchByKey = new Map()
   const inflightOwnerClaimSearchByKey = new Map()
@@ -134,8 +132,6 @@ export function createApiClient() {
     inflightDetailingMe = null
     inflightOwnerCars = null
     inflightDetailingCars = null
-    inflightOwnerClaims = null
-    inflightDetailingClaims = null
     inflightEventsByKey.clear()
     inflightVinSearchByKey.clear()
     inflightOwnerClaimSearchByKey.clear()
@@ -584,38 +580,6 @@ export function createApiClient() {
       })
       inflightPlateSearchByKey.set(key, p)
       return p
-    },
-
-    async createClaim({ carId, evidence }) {
-      flushCoalescedRequests()
-      return await req('owners/claims', {
-        method: 'POST',
-        body: { carId: String(carId), evidence: evidence || {} },
-        token: oTok(),
-      })
-    },
-
-    async listClaimsForOwner() {
-      if (inflightOwnerClaims) return inflightOwnerClaims
-      const p = req('owners/claims', { token: oTok() }).finally(() => {
-        if (inflightOwnerClaims === p) inflightOwnerClaims = null
-      })
-      inflightOwnerClaims = p
-      return inflightOwnerClaims
-    },
-
-    async listClaimsForDetailing() {
-      if (inflightDetailingClaims) return inflightDetailingClaims
-      const p = req('claims/inbox', { token: dTok() }).finally(() => {
-        if (inflightDetailingClaims === p) inflightDetailingClaims = null
-      })
-      inflightDetailingClaims = p
-      return inflightDetailingClaims
-    },
-
-    async reviewClaim(id, { status }) {
-      flushCoalescedRequests()
-      return await req(`claims/${id}`, { method: 'PATCH', body: { status }, token: dTok() })
     },
 
     async createOwnerServiceBookingRequest(body) {

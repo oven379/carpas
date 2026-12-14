@@ -24,7 +24,8 @@ function crmHrefFor(path) {
   if (history && /[?&]new=1(&|$)/.test(String(path))) {
     return { pathname: '/visit/new', params: { carId: decodeURIComponent(history[1]) } }
   }
-  if (clean === '/requests') return '/requests'
+  if (clean === '/requests') return '/crm'
+  if (clean === '/detailing/landing' || clean === '/detailing/settings') return '/service-settings'
   const created = createHrefFor(path)
   if (created) return created
   const edit = /^\/car\/([^/]+)\/edit\/?$/.exec(clean)
@@ -47,7 +48,6 @@ function nativeHrefFor(path) {
   if (clean === '/create') return '/car-form'
   if (clean === '/notifications') return '/notifications'
   if (clean === '/garage/settings') return '/settings'
-  if (clean === '/requests') return '/requests'
   const docs = /^\/car\/([^/]+)\/docs\/?$/.exec(clean)
   if (docs) return { pathname: '/doc/new', params: { carId: decodeURIComponent(docs[1]) } }
   const edit = /^\/car\/([^/]+)\/edit\/?$/.exec(clean)

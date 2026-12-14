@@ -15,7 +15,7 @@ import { useToast } from '../../src/components/toast'
 import { Button, Card, IconButton, tapFeedback } from '../../src/components/ui'
 import { useGoBack, useToLogin } from '../../src/navigation'
 import { useSession } from '../../src/session'
-import { carDocHasImageThumbnail, isSameCalendarDayAsVisit, resolveEffectiveMileageKm } from '../../src/shared'
+import { carDocHasImageThumbnail, resolveEffectiveMileageKm } from '../../src/shared'
 import { colors, radius } from '../../src/theme'
 
 const TABS = [
@@ -25,7 +25,6 @@ const TABS = [
 ]
 // У сервиса нет вишлиста владельца — как на сайте.
 const SERVICE_TABS = TABS.filter((t) => t.key !== 'wishlist')
-const FROM_CRM = '?from=%2Fdetailing%2Fclients'
 
 const CLIENT_QR = {
   title: 'QR-код для клиента',
@@ -80,7 +79,7 @@ export default function CarScreen() {
   const insets = useSafeAreaInsets()
   const [state, setState] = useState({ status: 'loading', car: null, events: [], docs: [], error: '' })
   // Только у сервиса: строка CRM этого авто (клиент, заметка, другие авто) и заявки владельцев.
-  const [crm, setCrm] = useState({ rows: null, claims: [] })
+  const [crm, setCrm] = useState({ rows: null })
   // Краткие карточки других авто клиента — для фото и характеристик при листании.
   const [briefs, setBriefs] = useState({})
   const [tab, setTab] = useState('history')
@@ -103,12 +102,10 @@ export default function CarScreen() {
       setState({ status: 'ready', car, events, docs, error: '' })
       if (service) {
         // Блок клиента и переключатель авто необязательны: карточка открыта и без них.
-        Promise.all([detailingApi.crmClients(token).catch(() => null), serviceCarApi.claimsInbox(token).catch(() => [])]).then(
-          ([res, claims]) => {
-            if (request !== requestId.current) return
-            setCrm((prev) => ({ rows: Array.isArray(res?.items) ? res.items : prev.rows, claims }))
-          },
-        )
+        detailingApi.crmClients(token).catch(() => null).then((res) => {
+          if (request !== requestId.current) return
+          setCrm((prev) => ({ ...prev, rows: Array.isArray(res?.items) ? res.items : prev.rows }))
+        })
       }
     } catch (e) {
       if (request !== requestId.current) return
@@ -161,10 +158,7 @@ export default function CarScreen() {
   )
   const clientCars = useMemo(() => crmRow?.cars?.filter((c) => c.accessible) || [], [crmRow])
   const carIndex = clientCars.findIndex((c) => String(c.id) === carId)
-  const pendingClaim =
-    service && !String(car?.ownerEmail || '').trim() && crm.claims.some((c) => String(c.carId) === carId && c.status === 'pending')
 
-  const openWeb = (path) => router.push({ pathname: '/web', params: { path } })
   const newVisit = (forId = carId) => router.push({ pathname: '/visit/new', params: { carId: forId } })
   const pagerItems = service && carIndex >= 0 ? clientCars : []
 
@@ -298,9 +292,7 @@ export default function CarScreen() {
               car={car}
               row={crmRow}
               token={token}
-              pendingClaim={pendingClaim}
               onQr={() => setSheet('client-qr')}
-              onRequests={() => router.push('/requests')}
               onDelete={deleteClient}
               onNoteSaved={(note) =>
                 setCrm((prev) => ({
@@ -338,14 +330,7 @@ export default function CarScreen() {
                 events={finalized}
                 car={car}
                 photosByEvent={photosByEvent}
-                onOpenVisit={(event) =>
-                  service
-                    ? // Свой визит, внесённый сегодня, сервис правит в приложении; остальное пока смотрит на сайте.
-                      event.source === 'service' && isSameCalendarDayAsVisit(event.createdAt || event.at)
-                      ? router.push({ pathname: '/visit/new', params: { carId, eventId: String(event.id) } })
-                      : openWeb(`/car/${encodeURIComponent(carId)}/history${FROM_CRM}&visit=${encodeURIComponent(event.id)}`)
-                    : router.push({ pathname: '/visit/[eventId]', params: { eventId: String(event.id), carId } })
-                }
+                onOpenVisit={(event) => router.push({ pathname: '/visit/[eventId]', params: { eventId: String(event.id), carId } })}
               />
             ) : null}
             {tab === 'docs' ? (

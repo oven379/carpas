@@ -55,3 +55,9 @@ export {
 } from '../../src/lib/serviceCatalogs.js'
 export { serviceVisitMinDate, isSameCalendarDayAsVisit, visitReadonlyFormNotice } from '../../src/lib/visitEditCalendar.js'
 export { VISIT_COMMENT_EMPTY_HINT } from '../../src/lib/visitCommentCopy.js'
+export { DETAILING_ITEM_SET, MAINTENANCE_ITEM_SET } from '../../src/lib/serviceCatalogs.js'
+export {
+  BANNER_UPLOAD_SPEC_LINE,
+  DETAILING_CUSTOM_OFFER_INPUT_MAX_LEN,
+  DETAILING_WORKING_HOURS_MAX_LEN,
+} from '../../src/lib/format.js'

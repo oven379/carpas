@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Application\Crm\BackfillServiceClients;
 use App\Models\Car;
-use App\Models\CarClaim;
 use App\Models\CarDoc;
 use App\Models\CarEvent;
 use App\Models\CarShare;
@@ -281,18 +280,6 @@ class DatabaseSeeder extends Seeder
                 'car_id' => $car1->id,
                 'created_at' => Carbon::now($tz),
                 'revoked_at' => null,
-            ],
-        );
-
-        CarClaim::query()->firstOrCreate(
-            [
-                'car_id' => $carUnclaimed->id,
-                'owner_id' => $owner->id,
-                'status' => 'pending',
-            ],
-            [
-                'detailing_id' => $studio->id,
-                'evidence' => ['comment' => 'Демо: заявка на привязку VW Polo к гаражу владельца.'],
             ],
         );
 

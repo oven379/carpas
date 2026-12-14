@@ -87,10 +87,6 @@ export async function fetchOwnerCars(ownerToken) {
   })
 }
 
-export async function fetchOwnerClaims(ownerToken) {
-  const res = await json('owners/claims', { token: ownerToken })
-  return Array.isArray(res) ? res : []
-}
 
 const carPath = (carId) => `owners/cars/${encodeURIComponent(String(carId))}`
 
@@ -161,9 +157,7 @@ export const serviceCarApi = {
   deleteEvent: (token, _carId, eventId) => json(`events/${encodeURIComponent(String(eventId))}`, { method: 'DELETE', token }),
   createDoc: (token, carId, body) => json(`${serviceCarPath(carId)}/docs`, { method: 'POST', body, token }),
   deleteDoc: (token, docId) => json(`docs/${encodeURIComponent(String(docId))}`, { method: 'DELETE', token }),
-  claimsInbox: (token) => json('claims/inbox', { token }).then(asList),
   list: (token) => json('cars', { token }).then(asList),
-  reviewClaim: (token, id, status) => json(`claims/${encodeURIComponent(String(id))}`, { method: 'PATCH', body: { status }, token }),
   create: (token, body) => json('cars', { method: 'POST', body, token }),
   remove: (token, carId) => json(serviceCarPath(carId), { method: 'DELETE', token }),
   /** Карточки по VIN с флагами `alreadyInDetailingCabinet`, `canAddToDetailing`. */
@@ -216,6 +210,8 @@ export const detailingApi = {
   register: (body) => json('detailings', { method: 'POST', body }),
   forgotPassword: (email) => json('detailings/forgot-password', { method: 'POST', body: { email } }),
   me: (token) => json('me', { token }),
+  /** Профиль сервиса — как «Настройки компании» сайта; logo/cover можно передать data:-URL. */
+  updateMe: (token, body) => json('detailings/me', { method: 'PATCH', token, body }),
   crmClients: (token) => json('detailings/crm/clients', { token }),
   updateClient: (token, clientId, body) =>
     json(`detailings/crm/clients/${encodeURIComponent(String(clientId))}`, { method: 'PATCH', token, body }),

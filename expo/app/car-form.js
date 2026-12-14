@@ -145,7 +145,7 @@ export default function CarFormScreen() {
   const service = role === 'detailing'
   const goBack = useGoBack(carId ? { pathname: '/car/[id]', params: { id: carId } } : service ? '/crm' : '/garage')
   const insets = useSafeAreaInsets()
-  // Из CRM приходят VIN и контакты клиента («Добавить авто», «Запросить доступ к авто»).
+  // Из CRM приходят VIN и контакты клиента («Добавить авто»).
   // Параметры читаем один раз при открытии формы.
   const [prefill] = useState(() => ({
       vin: normVin(String(params.vin || '')),
