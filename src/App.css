@@ -944,7 +944,7 @@ select.input::-ms-expand {
 
 .phoneRuField__cc {
   flex-shrink: 0;
-  font-weight: 650;
+  font-weight: normal;
   letter-spacing: 0.02em;
   color: var(--text-primary);
 }
@@ -9558,8 +9558,12 @@ a.btn.carPage__recsAddVisitFull,
   .carEditVin__actions .formActions,
   .carEditVin__actions--owner.formActions {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
     gap: 10px;
+  }
+
+  .carEditVin__actions--owner.formActions {
+    flex-direction: column-reverse;
   }
 
   .carEditVin__actions .btn,
