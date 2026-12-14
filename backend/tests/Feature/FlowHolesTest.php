@@ -34,7 +34,8 @@ class FlowHolesTest extends FeatureTestCase
         ], $attributes));
     }
 
-    public function test_claim_cannot_take_car_from_its_owner(): void
+    /** Миграция, закрывшая старые заявки на привязку, не отдаёт машину чужому человеку. */
+    public function test_old_claim_cannot_take_car_from_its_owner(): void
     {
         $studio = $this->detailing();
         $first = $this->owner();
@@ -46,11 +47,11 @@ class FlowHolesTest extends FeatureTestCase
             'car_id' => $car->id, 'owner_id' => $buyer->id, 'detailing_id' => $studio->id,
             'status' => 'pending', 'direction' => 'owner_to_detailing', 'evidence' => [],
         ]);
-        Sanctum::actingAs($studio);
-        $this->patchJson("/api/claims/{$claim->id}", ['status' => 'approved'])->assertStatus(422);
+        (require database_path('migrations/2026_12_14_110000_approve_pending_owner_to_detailing_claims.php'))->up();
 
         $this->assertDatabaseHas('cars', ['id' => $car->id, 'owner_id' => $first->id]);
-        $this->assertDatabaseHas('car_claims', ['id' => $claim->id, 'status' => 'pending']);
+        $this->assertDatabaseHas('car_claims', ['id' => $claim->id, 'status' => 'rejected']);
+        $this->getJson('/api/claims/inbox')->assertNotFound();
     }
 
     public function test_public_link_hides_drafts(): void

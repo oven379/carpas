@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Api\CarClaimController;
 use App\Http\Controllers\Api\CarController;
 use App\Http\Controllers\Api\CarMaintenanceController;
 use App\Http\Controllers\Api\CarWishlistController;
@@ -146,7 +145,6 @@ Route::middleware(['auth:sanctum', 'ensure.owner'])->group(function () {
 
     Route::post('/owners/service-booking-requests', [ServiceBookingRequestController::class, 'storeOwner']);
 
-    Route::get('/owners/claims', [CarClaimController::class, 'mine']);
 });
 
 Route::middleware(['auth:sanctum', 'ensure.detailing'])->group(function () {
@@ -185,6 +183,4 @@ Route::middleware(['auth:sanctum', 'ensure.detailing'])->group(function () {
     Route::post('/cars/{carId}/docs', [CarDocController::class, 'store']);
     Route::delete('/docs/{id}', [CarDocController::class, 'destroy']);
 
-    Route::get('/claims/inbox', [CarClaimController::class, 'inbox']);
-    Route::patch('/claims/{id}', [CarClaimController::class, 'review']);
 });

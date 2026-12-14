@@ -128,7 +128,7 @@ export default function PartnerAuthDialog({ onClose }) {
         }
         setSessionDetailingId(String(result.detailing.id), result.token)
         invalidateRepo()
-        const canReturn = ['/detailing', '/car/', '/requests'].some((path) => from.startsWith(path))
+        const canReturn = ['/detailing', '/car/'].some((path) => from.startsWith(path))
         navigate(result.detailing.profileCompleted === false ? '/detailing/landing' : canReturn ? from : '/detailing', { replace: true })
       }
     } catch (failure) {

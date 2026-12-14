@@ -5,7 +5,6 @@ namespace App\Application\Admin;
 use App\Http\Support\ApiResources;
 use App\Http\Support\PendingOwnerPool;
 use App\Models\Car;
-use App\Models\CarClaim;
 use App\Models\CarEvent;
 use App\Models\Detailing;
 use App\Models\SupportTicket;
@@ -34,8 +33,6 @@ final class AdminPartnerOperationalSummary
             'stats' => [
                 'carsTotal' => Car::query()->where('detailing_id', $id)->count(),
                 'carEventsTotal' => CarEvent::query()->where('detailing_id', $id)->count(),
-                'claimsPending' => CarClaim::query()->where('detailing_id', $id)->where('status', 'pending')->count(),
-                'claimsTotal' => CarClaim::query()->where('detailing_id', $id)->count(),
                 'supportTicketsTotal' => SupportTicket::query()->where('detailing_id', $id)->count(),
             ],
         ];

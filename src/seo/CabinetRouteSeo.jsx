@@ -43,7 +43,6 @@ export function CabinetRouteSeo() {
   else if (pathname.startsWith('/detailing/landing')) title = 'Настройки лендинга · КарПас'
   else if (pathname.startsWith('/detailing/tech-cards')) title = 'Техкарты детейлинга · КарПас'
   else if (pathname.startsWith('/detailing')) title = 'Кабинет сервиса · КарПас'
-  else if (pathname.startsWith('/requests')) title = 'Заявки · КарПас'
   else if (pathname.startsWith('/car/')) title = 'Карточка автомобиля · КарПас'
 
   return <Seo title={title} description={CABINET_META_DESCRIPTION} noindex />

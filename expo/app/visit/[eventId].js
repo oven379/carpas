@@ -3,7 +3,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { apiErrorMessage, mediaUrl, ownerCarApi } from '../../src/api'
+import { apiErrorMessage, carApiFor, mediaUrl, ownerCarApi } from '../../src/api'
 import { PhotoViewer } from '../../src/components/car/car-documents'
 import { Button, Card, IconButton, tapFeedback } from '../../src/components/ui'
 import { displayRuPhone, fmtKm } from '../../src/format'
@@ -12,6 +12,7 @@ import { useSession } from '../../src/session'
 import {
   carDocHasImageThumbnail,
   fmtDate,
+  isSameCalendarDayAsVisit,
   mergeStoredCareTipsToPlainText,
   normalizeCarEventServices,
   splitWashDetailingServices,
@@ -132,12 +133,15 @@ function ServiceCard({ event, car, onBook, booking }) {
           )}
         </View>
       </View>
-      {event.detailingId ? <Button title="Записаться" busy={booking} onPress={onBook} /> : null}
+      {event.detailingId && onBook ? <Button title="Записаться" busy={booking} onPress={onBook} /> : null}
     </Card>
   )
 }
 
-/** Визит из истории: как карточка визита на сайте. Свой визит владелец правит и удаляет, визит сервиса — только смотрит. */
+/**
+ * Визит из истории: как карточка визита на сайте. Владелец правит и удаляет свои записи, визит сервиса смотрит.
+ * Сервис видит любой визит машины; свой визит правит и удаляет только в день внесения (как на сайте).
+ */
 export default function VisitScreen() {
   const { eventId, carId: rawCarId } = useLocalSearchParams()
   const carId = String(rawCarId || '')
@@ -146,7 +150,9 @@ export default function VisitScreen() {
   const insets = useSafeAreaInsets()
   const { width } = useWindowDimensions()
   const { sessionRef } = useSession()
-  const token = sessionRef.current?.ownerToken || ''
+  const { role, api, token } = carApiFor(sessionRef.current)
+  const service = role === 'detailing'
+  const myDetailingId = String(sessionRef.current?.detailingId || '')
   const [state, setState] = useState({ status: 'loading', event: null, car: null, photos: [], error: '' })
   const [viewer, setViewer] = useState(null)
   const [busy, setBusy] = useState('')
@@ -154,9 +160,9 @@ export default function VisitScreen() {
   const load = useCallback(async () => {
     try {
       const [car, events, docs] = await Promise.all([
-        ownerCarApi.get(token, carId),
-        ownerCarApi.events(token, carId),
-        ownerCarApi.docs(token, carId),
+        api.get(token, carId),
+        api.events(token, carId),
+        api.docs(token, carId),
       ])
       const event = events.find((e) => String(e.id) === String(eventId))
       if (!event) {
@@ -170,7 +176,7 @@ export default function VisitScreen() {
         prev.status === 'ready' ? prev : { ...prev, status: 'error', error: apiErrorMessage(e, 'Не удалось загрузить визит.') },
       )
     }
-  }, [token, carId, eventId])
+  }, [api, token, carId, eventId])
 
   // После редактирования возвращаемся сюда — перечитываем визит.
   useFocusEffect(
@@ -180,7 +186,11 @@ export default function VisitScreen() {
   )
 
   const { event, car, photos } = state
-  const own = event?.source === 'owner'
+  // «Своя» запись: для владельца — личная, для сервиса — визит этого сервиса.
+  const own = service
+    ? event?.source === 'service' && (!event?.detailingId || String(event.detailingId) === myDetailingId)
+    : event?.source === 'owner'
+  const canEdit = own && (!service || isSameCalendarDayAsVisit(event?.createdAt || event?.at))
 
   const details = useMemo(() => {
     if (!event) return null
@@ -219,7 +229,7 @@ export default function VisitScreen() {
         onPress: async () => {
           setBusy('delete')
           try {
-            await ownerCarApi.deleteEvent(token, carId, eventId)
+            await api.deleteEvent(token, carId, eventId)
             goBack()
           } catch (e) {
             setBusy('')
@@ -255,8 +265,16 @@ export default function VisitScreen() {
               {details?.edited ? (
                 <Text style={{ fontSize: 13, color: colors.textMuted }}>Изменён: {fmtDate(details.edited)}</Text>
               ) : null}
-              {!own ? (
-                <Text style={{ fontSize: 13, color: colors.textMuted }}>Запись добавлена сервисом — только просмотр.</Text>
+              {!canEdit ? (
+                <Text style={{ fontSize: 13, color: colors.textMuted }}>
+                  {service
+                    ? own
+                      ? 'Визит можно править только в день внесения — сейчас только просмотр.'
+                      : event.source === 'owner'
+                        ? 'Запись владельца — только просмотр.'
+                        : 'Визит другого сервиса — только просмотр.'
+                    : 'Запись добавлена сервисом — только просмотр.'}
+                </Text>
               ) : null}
             </View>
           ) : null}
@@ -278,7 +296,9 @@ export default function VisitScreen() {
 
         {event && details ? (
           <>
-            {!own ? <ServiceCard event={event} car={car} booking={busy === 'book'} onBook={book} /> : null}
+            {event.source === 'service' && !own ? (
+              <ServiceCard event={event} car={car} booking={busy === 'book'} onBook={service ? null : book} />
+            ) : null}
 
             {details.maintenance.length || details.wash.length || details.detailing.length ? (
               <Card style={{ padding: 16, gap: 12 }}>
@@ -328,7 +348,7 @@ export default function VisitScreen() {
             {String(event.note || '').trim() || details.care || event.masterName || event.warrantyText ? (
               <Card style={{ padding: 16, gap: 14 }}>
                 {String(event.note || '').trim() ? (
-                  <Labeled label={own ? 'Комментарий' : 'Рекомендации мастера'}>{event.note}</Labeled>
+                  <Labeled label={event.source === 'owner' ? 'Комментарий' : 'Рекомендации мастера'}>{event.note}</Labeled>
                 ) : null}
                 {details.care ? <Labeled label="Советы по уходу">{details.care}</Labeled> : null}
                 {event.masterName ? <Labeled label="Мастер-приёмщик">{event.masterName}</Labeled> : null}
@@ -336,7 +356,15 @@ export default function VisitScreen() {
               </Card>
             ) : null}
 
-            {own ? (
+            {service && own && (String(event.internalNote || '').trim() || event.nextContactAt) ? (
+              <Card style={{ padding: 16, gap: 14 }}>
+                <SectionTitle>Только для сервиса</SectionTitle>
+                {event.nextContactAt ? <Labeled label="Следующий контакт">{fmtDate(event.nextContactAt)}</Labeled> : null}
+                {String(event.internalNote || '').trim() ? <Labeled label="Внутренняя заметка">{event.internalNote}</Labeled> : null}
+              </Card>
+            ) : null}
+
+            {canEdit ? (
               <View style={{ gap: 10 }}>
                 <Button
                   title="Редактировать"

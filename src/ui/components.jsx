@@ -4,7 +4,6 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import Logo from './Logo.jsx'
 import { trapDialogTab, useModalFocus } from './useModalFocus.js'
 import { useDetailing } from './useDetailing.js'
-import { useRepo } from './useRepo.js'
 import { getSessionOwner, hasOwnerSession } from './auth.js'
 import DefaultAvatar from './DefaultAvatar.jsx'
 import { PageLoadSpinner } from './PageLoadSpinner.jsx'
@@ -548,7 +547,7 @@ function PartnerToolsMenu({ open, onClose, onLogout }) {
   )
 }
 
-function PartnerActivityOverlay({ open, pendingClaims, unreadNotifications, onClose }) {
+function PartnerActivityOverlay({ open, unreadNotifications, onClose }) {
   const nav = useNavigate()
   const dialogRef = useModalFocus(open, onClose)
 
@@ -570,9 +569,7 @@ function PartnerActivityOverlay({ open, pendingClaims, unreadNotifications, onCl
             <div>
               <h2 className="profileCenter__title">Центр активности</h2>
               <p className="profileCenter__subtitle">
-                {pendingClaims || unreadNotifications
-                  ? `Заявки: ${pendingClaims || 0} · уведомления: ${unreadNotifications || 0}`
-                  : 'Новых событий нет'}
+                {unreadNotifications ? `Уведомления: ${unreadNotifications}` : 'Новых событий нет'}
               </p>
             </div>
           </div>
@@ -582,18 +579,6 @@ function PartnerActivityOverlay({ open, pendingClaims, unreadNotifications, onCl
         </div>
 
         <div className="profileCenter__list partnerActivity__list" aria-live="polite">
-          <button type="button" className="profileCenter__item partnerActivity__item" onClick={() => go('/requests')}>
-            <span className="profileCenter__itemTop">
-              <span className="notificationsItem__kind">Заявки</span>
-              {pendingClaims ? <span className="nav__notifyBadge partnerActivity__rowBadge">{pendingClaims}</span> : null}
-            </span>
-            <span className="profileCenter__itemTitle">Заявки на привязку авто</span>
-            <span className="profileCenter__itemBody">
-              Новые запросы владельцев на привязку автомобиля к вашему кабинету.
-            </span>
-            <span className="profileCenter__itemHint">Открыть заявки</span>
-          </button>
-
           <button type="button" className="profileCenter__item partnerActivity__item" onClick={() => go('/notifications')}>
             <span className="profileCenter__itemTop">
               <span className="notificationsItem__kind">Уведомления</span>
@@ -618,13 +603,11 @@ function PartnerActivityOverlay({ open, pendingClaims, unreadNotifications, onCl
 export function TopNav() {
   const nav = useNavigate()
   const loc = useLocation()
-  const r = useRepo()
-  const { detailingId, mode, detailing, owner } = useDetailing()
+  const { mode, detailing, owner } = useDetailing()
   const detailingOnboarding =
     mode === 'detailing' && detailing && detailing.profileCompleted === false
   const isPublicDetailingPage = /^\/d\/[^/]+\/?$/.test(loc.pathname)
   const isDetailingCabinet = mode === 'detailing' && !isPublicDetailingPage
-  const [pendingClaims, setPendingClaims] = useState(0)
   const [notificationsUnread, setNotificationsUnread] = useState(0)
   const profileDialogRef = useRef(null)
   const [partnerActivityOpen, setPartnerActivityOpen] = useState(false)
@@ -647,32 +630,6 @@ export function TopNav() {
       document.removeEventListener('keydown', onKey)
     }
   }, [partnerToolsOpen])
-  useEffect(() => {
-    if (!isDetailingCabinet || !detailingId) {
-      setPendingClaims(0)
-      return
-    }
-    let c = false
-    const load = async () => {
-      try {
-        const list = await r.listClaimsForDetailing()
-        if (!c && Array.isArray(list)) {
-          setPendingClaims(list.filter((x) => x.status === 'pending').length)
-        }
-      } catch {
-        if (!c) setPendingClaims(0)
-      }
-    }
-    void load()
-    const pollId = window.setInterval(() => {
-      if (document.visibilityState !== 'visible') return
-      void load()
-    }, 30_000)
-    return () => {
-      c = true
-      window.clearInterval(pollId)
-    }
-  }, [isDetailingCabinet, detailingId, r, r._version])
   useEffect(() => {
     const canLoad = hasOwnerSession() || mode === 'detailing'
     if (!canLoad || isPublicDetailingPage) {
@@ -711,8 +668,8 @@ export function TopNav() {
     <DefaultAvatar email={ownerEmail} fallback={ownerName} alt="" className="nav__ownerGarageDefaultImg" />
   )
   const logout = useLogout()
-  const partnerActivityCount = Math.max(0, Number(pendingClaims || 0) + Number(notificationsUnread || 0))
-  const partnerActivityActive = loc.pathname.startsWith('/requests') || loc.pathname.startsWith('/notifications')
+  const partnerActivityCount = Math.max(0, Number(notificationsUnread || 0))
+  const partnerActivityActive = loc.pathname.startsWith('/notifications')
   return (
     <header className="nav container">
       <div className="nav__inner">
@@ -850,7 +807,6 @@ export function TopNav() {
       {mode === 'detailing' ? (
         <PartnerActivityOverlay
           open={partnerActivityOpen}
-          pendingClaims={pendingClaims}
           unreadNotifications={notificationsUnread}
           onClose={() => setPartnerActivityOpen(false)}
         />

@@ -7,25 +7,10 @@ function normEmail(s) {
 }
 
 /** Карточка ведётся только у детейлинга (владелец в приложении не привязан). Плашку в UI кабинета не показываем — авто и так в списке сервиса. */
-export const DETAILING_ACCESS_SERVICE_ONLY_LABEL = 'Учёт в сервисе'
 
 /** Владелец привязал аккаунт к машине (email на карточке). */
 export function detailingCarHasLinkedOwner(car) {
   return Boolean(normEmail(car?.ownerEmail))
-}
-
-/** Статус строки в списке детейлинга: учёт только у сервиса vs владелец в приложении vs заявка. */
-export function detailingCarAccessBadge(car, detailingId, inboxClaims) {
-  if (!car) return { label: '', tone: 'neutral' }
-  const claims = (inboxClaims || []).filter((x) => String(x.carId) === String(car.id))
-  const pending = claims.some((x) => x.status === 'pending')
-  if (pending && !normEmail(car.ownerEmail)) {
-    return { label: 'Заявка владельца', tone: 'accent' }
-  }
-  if (normEmail(car.ownerEmail)) {
-    return { label: 'Владелец в приложении', tone: 'accent' }
-  }
-  return { label: DETAILING_ACCESS_SERVICE_ONLY_LABEL, tone: 'neutral' }
 }
 
 /** Сегмент URL публичной страницы детейлинга: транслит slug или fallback на id. */

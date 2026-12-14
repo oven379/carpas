@@ -33,7 +33,6 @@ const OwnerAuthPage = lazyRetry(() => import('./ui/pages/OwnerAuthPage.jsx'))
 const PartnerAuthDialog = lazyRetry(() => import('./about-landing/PartnerAuthDialog.jsx'))
 const PublicCarPage = lazyRetry(() => import('./ui/pages/PublicCarPage.jsx'))
 const QrInvitePage = lazyRetry(() => import('./ui/pages/QrInvitePage.jsx'))
-const RequestsPage = lazyRetry(() => import('./ui/pages/RequestsPage.jsx'))
 const DetailingSettingsPage = lazyRetry(() => import('./ui/pages/DetailingSettingsPage.jsx'))
 const DetailingClientsPage = lazyRetry(() => import('./ui/pages/DetailingClientsPage.jsx'))
 const TechCardsPage = lazyRetry(() => import('./detailing/TechCardsPage.jsx'))
@@ -324,14 +323,8 @@ export default function App() {
                 </RequireAuth>
               }
             />
-            <Route
-              path="/requests"
-              element={
-                <RequireAuth>
-                  <RequestsPage />
-                </RequireAuth>
-              }
-            />
+            {/* Заявок на привязку авто больше нет — старые ссылки ведут в кабинет. */}
+            <Route path="/requests" element={<Navigate to="/detailing" replace />} />
             <Route
               path="/detailing/landing"
               element={

@@ -174,7 +174,6 @@ export default function CrmScreen() {
   const [refreshing, setRefreshing] = useState(false)
   const requestId = useRef(0)
 
-  const openWeb = useCallback((path) => router.push({ pathname: '/web', params: { path } }), [router])
 
   const load = useCallback(async () => {
     if (!token) return roleHome()
@@ -226,8 +225,7 @@ export default function CrmScreen() {
   const openMenu = () => {
     const name = String(state.detailing?.name || '').trim() || 'Сервис'
     const items = [
-      ['Профиль сервиса', () => openWeb('/detailing/landing')],
-      ['Заявки на привязку авто', () => router.push('/requests')],
+      ['Настройки компании', () => router.push('/service-settings')],
       ['Выйти', () => Alert.alert('Выйти из аккаунта?', undefined, [{ text: 'Отмена', style: 'cancel' }, { text: 'Выйти', style: 'destructive', onPress: toLogin }])],
     ]
     ActionSheetIOS.showActionSheetWithOptions(
@@ -258,7 +256,7 @@ export default function CrmScreen() {
       {state.detailing?.profileCompleted === false ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => openWeb('/detailing/landing')}
+          onPress={() => router.push('/service-settings')}
           style={{
             flexDirection: 'row',
             alignItems: 'center',

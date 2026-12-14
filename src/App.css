@@ -466,7 +466,6 @@ button.nav__action { text-align: center; }
   }
 }
 
-
 .footerLegal {
   display: flex;
   flex-wrap: wrap;
@@ -866,7 +865,6 @@ select.input::-ms-expand {
     overflow-wrap: anywhere;
   }
 }
-
 
 .passwordInputWrap {
   position: relative;
@@ -2104,8 +2102,6 @@ a.heroCoverStat--link:focus-visible {
 
 /* «О сервисе»: CTA — прозрачный фон, постоянная фиолетовая обводка */
 
-
-
 /* Главная: блок «Возможности» — список-карточки (сетка 2 колонки от 720px) */
 
 /* Главная: «Начать свою историю» — на узком экране кнопки столбцом на всю ширину */
@@ -2827,222 +2823,6 @@ a.rowItem__ownerGarageMainTap {
   overflow-wrap: break-word;
 }
 
-/* Заявки на привязку: аватар владельца — правый верх карточки */
-.requestsCard__shell {
-  position: relative;
-  padding-right: 68px;
-  min-width: 0;
-}
-
-.requestsCard__main {
-  min-width: 0;
-}
-
-.requestsCard__avatarCorner {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 1;
-}
-
-.requestsCard__avatarCorner--static {
-  cursor: default;
-}
-
-.requestsCard__headline {
-  margin: 0;
-  padding-right: 4px;
-}
-
-.requestsCard__carTitle {
-  font-weight: var(--font-weight-heading);
-  font-size: var(--font-size-lead);
-  color: var(--text-h);
-  letter-spacing: 0;
-  line-height: 1.2;
-}
-
-.requestsCard__facts {
-  margin-top: 12px;
-  line-height: 1.5;
-  font-size: var(--font-size-label);
-}
-
-.requestsCard__factLine {
-  margin-top: 6px;
-}
-
-.requestsCard__factLine:first-of-type {
-  margin-top: 0;
-}
-
-.requestsCard__ownerEmailLine {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
-  line-height: 1.45;
-}
-
-.requestsCard__clientName {
-  font-weight: 650;
-  color: var(--text-h);
-}
-
-.requestsCard__evidence {
-  margin-top: 14px;
-}
-
-.requestsCard__evidenceHint {
-  margin: 0 0 10px;
-  line-height: 1.5;
-  max-width: 62ch;
-}
-
-.requestsCard__evidenceRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px 14px;
-}
-
-.requestsCard__carPhoto {
-  width: 112px;
-  min-height: 76px;
-  flex-shrink: 0;
-  border-radius: var(--radius-md);
-  background-size: cover;
-  background-position: center;
-  background-color: color-mix(in oklab, var(--text) 7%, transparent);
-  box-sizing: border-box;
-}
-
-.requestsCard__carPhoto--empty {
-  min-height: 56px;
-  background-image: none;
-}
-
-.requestsCard__evidencePills {
-  flex: 1 1 180px;
-  min-width: 0;
-  align-items: flex-start;
-}
-
-.requestsCard__serviceRef {
-  margin-top: 10px;
-  line-height: 1.45;
-  max-width: 70ch;
-}
-
-.requestsCard__footer {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid color-mix(in oklab, var(--border) 72%, transparent);
-}
-
-.requestsCard__ownerLine {
-  line-height: 1.5;
-}
-
-.requestsCard__ownerLineSep {
-  color: color-mix(in oklab, var(--text) 55%, var(--text-h));
-}
-
-.requestsCard__ownerPublicLink {
-  font-size: var(--font-size-label);
-  font-weight: 600;
-  color: var(--accent-hover);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.requestsCard__ownerPublicLink:hover {
-  color: var(--accent);
-}
-
-.requestsCard__ownerAvatar {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  overflow: hidden;
-  background: color-mix(in oklab, var(--bg) 82%, var(--code-bg));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: none;
-}
-
-a.requestsCard__ownerAvatar--link {
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-a.requestsCard__ownerAvatar--link:hover {
-  border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
-}
-
-a.requestsCard__ownerAvatar--link:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.requestsCard__ownerAvatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.requestsCard__ownerAvatar .defaultAvatarImg {
-  width: 100%;
-  height: 100%;
-}
-
-.requestsCard__ownerAvatarFallback {
-  font-weight: 800;
-  font-size: var(--font-size-lead);
-  letter-spacing: 0;
-  line-height: 1;
-  color: var(--text-h);
-}
-
-.requestsCard__ownerPlain {
-  word-break: break-all;
-}
-
-.requestsCard__carpasIdTag {
-  font-size: 0.92em;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-@media (max-width: 640px) {
-  .requestsCard__shell {
-    padding-right: 56px;
-  }
-
-  .requestsCard__ownerAvatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-  }
-
-  .requestsCard__ownerAvatarFallback {
-    font-size: var(--font-size-label);
-  }
-
-  .requestsCard__ownerPublicLink {
-    display: inline;
-    word-break: break-word;
-  }
-
-  .requestsCard__carPhoto {
-    width: 100%;
-    max-width: 160px;
-    min-height: 72px;
-  }
-}
-
 .eventMeta__when {
   color: var(--muted);
   font-weight: 400;
@@ -3525,10 +3305,6 @@ a.backNav {
   }
 }
 
-.carPage__detailingClientCardHead {
-  margin-bottom: 14px;
-}
-
 .carPage__detailingOwnerProfile {
   display: flex;
   flex-direction: row;
@@ -3598,11 +3374,6 @@ a.backNav {
 
 .carPage__detailingOwnerProfilePhone:hover {
   text-decoration: underline;
-}
-
-.carPage__detailingClientHint {
-  margin: 0 0 12px;
-  line-height: 1.5;
 }
 
 .carPage__detailingClientActions {
@@ -4366,7 +4137,6 @@ a.backNav {
   justify-content: center;
   box-sizing: border-box;
 }
-
 
 .garageDash__visitsList {
   list-style: none;
@@ -5164,7 +4934,6 @@ button.garageSettings__thumb--avatar {
   white-space: normal;
   text-align: center;
 }
-
 
 .carEditCoverBlock__thumb {
   width: 100%;
@@ -6865,7 +6634,6 @@ a.btn.carPage__recsAddVisitBtn,
   box-sizing: border-box;
 }
 
-
 /* Резервный «+» в разметке не используем — подпись всегда видна */
 .carPage__recsPlusIcon {
   display: none !important;
@@ -7263,7 +7031,6 @@ a.btn.carPage__recsAddVisitFull,
     gap: 8px;
   }
 
-
   .authHub__cardTitle {
     font-size: var(--font-size-label);
   }
@@ -7305,10 +7072,6 @@ a.btn.carPage__recsAddVisitFull,
   }
 
   .clientBlockLabel {
-    font-size: var(--font-size-lead);
-  }
-
-  .requestsCard__clientLine .clientBlockLabel {
     font-size: var(--font-size-lead);
   }
 
@@ -7776,7 +7539,6 @@ a.btn.carPage__recsAddVisitFull,
   .pad {
     padding: 14px 12px;
   }
-
 
   .filePick {
     flex-wrap: wrap;

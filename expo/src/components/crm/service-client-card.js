@@ -68,7 +68,7 @@ function Profile({ avatar, email, name, children }) {
  * Блок клиента над карточкой авто сервиса — как `carPage__detailingClientCard` сайта:
  * удаление клиента справа сверху, владелец из приложения или контакт клиента, заметка и QR для клиента.
  */
-export function ServiceClientCard({ car, row, token, pendingClaim, onNoteSaved, onQr, onRequests, onDelete }) {
+export function ServiceClientCard({ car, row, token, onNoteSaved, onQr, onDelete }) {
   const email = norm(row?.client?.email ?? car.clientEmail)
   const emailRow = email ? <InfoRow label="Электронная почта:" value={email} href={`mailto:${email}`} /> : null
   const canInvite = row?.cars?.some((c) => String(c.id) === String(car.id) && c.accessible && c.hasOwner === false)
@@ -82,18 +82,6 @@ export function ServiceClientCard({ car, row, token, pendingClaim, onNoteSaved, 
         <InfoRow label="Телефон:" value={phone.display || norm(car.ownerAccountPhone)} href={phone.telHref} />
         {emailRow}
       </Profile>
-    )
-  } else if (pendingClaim) {
-    profile = (
-      <View style={{ gap: 12, alignItems: 'flex-start' }}>
-        <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.accentDim }}>
-          <Text style={{ fontSize: 13, fontWeight: '600', color: colors.accent }}>Заявка владельца</Text>
-        </View>
-        <Text style={{ fontSize: 14, lineHeight: 21, color: colors.textMuted }}>
-          Владелец запросил привязку аккаунта к этой машине. Примите заявку (кнопка «Добавить авто») или отмените её в разделе «Заявки».
-        </Text>
-        <Button title="Перейти к заявкам" onPress={onRequests} />
-      </View>
     )
   } else {
     const name = norm(car.clientName) || norm(car.clientPhone)

@@ -94,6 +94,6 @@ class AdminRegistryApiTest extends FeatureTestCase
         $r->assertOk();
         $r->assertJsonPath('profile.name', 'Студия Тест');
         $r->assertJsonPath('isPendingVerification', false);
-        $r->assertJsonStructure(['stats' => ['carsTotal', 'carEventsTotal', 'claimsPending', 'claimsTotal', 'supportTicketsTotal']]);
+        $r->assertJsonStructure(['stats' => ['carsTotal', 'carEventsTotal', 'supportTicketsTotal']]);
     }
 }

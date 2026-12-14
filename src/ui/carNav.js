@@ -25,7 +25,7 @@ export function resolveCarListReturnPath(mode, fromParam) {
 
   const pathname = decoded.split('?')[0]
   if (mode === 'detailing') {
-    if (['/detailing', '/detailing/clients', '/requests'].includes(pathname)) return decoded
+    if (['/detailing', '/detailing/clients'].includes(pathname)) return decoded
     return garage
   }
   if (pathname === '/garage') return decoded

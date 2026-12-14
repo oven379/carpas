@@ -89,7 +89,7 @@ export default function RootLayout() {
           <Stack.Screen name="car-form" options={{ headerShown: false, title: 'Автомобиль' }} />
           <Stack.Screen name="notifications" options={{ headerShown: false, title: 'Уведомления' }} />
           <Stack.Screen name="settings" options={{ headerShown: false, title: 'Личный кабинет' }} />
-          <Stack.Screen name="requests" options={{ headerShown: false, title: 'Заявки' }} />
+          <Stack.Screen name="service-settings" options={{ headerShown: false, title: 'Настройки компании' }} />
           <Stack.Screen name="doc/new" options={{ headerShown: false, title: 'Документ' }} />
           <Stack.Screen name="login" options={{ headerShown: false, title: 'Вход', gestureEnabled: false }} />
           <Stack.Screen name="partner-login" options={{ headerShown: false, title: 'Вход для партнёров' }} />

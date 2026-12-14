@@ -1841,8 +1841,6 @@ function PanelPartners({ onPartnersPipelineChanged }) {
             <ul className="muted small adminDetailStatList" style={{ marginTop: 12 }}>
               <li>Автомобилей в базе: {partnerDetail.stats?.carsTotal ?? 0}</li>
               <li>Событий в истории: {partnerDetail.stats?.carEventsTotal ?? 0}</li>
-              <li>Заявок на привязку (ожидают): {partnerDetail.stats?.claimsPending ?? 0}</li>
-              <li>Заявок на привязку (всего): {partnerDetail.stats?.claimsTotal ?? 0}</li>
               <li>Обращений в поддержку: {partnerDetail.stats?.supportTicketsTotal ?? 0}</li>
             </ul>
             <div style={{ marginTop: 14 }}>
