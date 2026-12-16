@@ -20,11 +20,11 @@ final class MediaStorage
         return str_starts_with($value, 'http://') || str_starts_with($value, 'https://');
     }
 
-    /** Нормализует абсолютный URL своего приложения к ключу media/… */
+    /** Нормализует URL хранилища приложения к ключу media/… */
     public static function normalizeIncomingString(string $incoming): string
     {
         $incoming = trim($incoming);
-        if (! self::isHttpUrl($incoming)) {
+        if (! self::isHttpUrl($incoming) && ! str_starts_with($incoming, '/storage/media/')) {
             return $incoming;
         }
         $path = parse_url($incoming, PHP_URL_PATH) ?? '';
@@ -141,12 +141,13 @@ final class MediaStorage
         }
 
         $path = self::MEDIA_PREFIX.'/'.trim($pathPrefix, '/').'/'.$basename.'.'.$decoded['ext'];
+        if (! Storage::disk(self::DISK)->put($path, $decoded['binary'])) {
+            return $previous;
+        }
         $prevKey = self::toDiskKey($previous);
         if ($prevKey !== null && $prevKey !== $path) {
             self::deleteStoredFileIfManaged($previous);
         }
-
-        Storage::disk(self::DISK)->put($path, $decoded['binary']);
 
         return $path;
     }
