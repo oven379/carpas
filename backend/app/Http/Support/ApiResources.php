@@ -91,6 +91,11 @@ class ApiResources
         ]));
     }
 
+    private static function detailingLogo(Detailing $studio): string
+    {
+        return self::storageMediaUrlWithVersion(MediaStorage::publicUrl($studio->logo), $studio->updated_at);
+    }
+
     public static function detailing(Detailing $d): array
     {
         $det = is_array($d->services_offered) ? $d->services_offered : [];
@@ -117,7 +122,7 @@ class ApiResources
             'website' => $d->website ?? '',
             'telegram' => $d->telegram ?? '',
             'instagram' => $d->instagram ?? '',
-            'logo' => self::storageMediaUrlWithVersion(MediaStorage::publicUrl($d->logo ?? null), $bust),
+            'logo' => self::detailingLogo($d),
             'cover' => self::storageMediaUrlWithVersion(MediaStorage::publicUrl($d->cover ?? null), $bust),
             'servicesOffered' => array_values(array_merge($det, $maint)),
             'detailingServicesOffered' => $det,
@@ -175,7 +180,7 @@ class ApiResources
             'detailingPublicSlug' => trim((string) ($service?->public_slug ?? '')),
             'detailingIsPersonal' => $service === null && $c->owner_id !== null,
             'detailingName' => $service?->name ?? '',
-            'detailingLogo' => MediaStorage::publicUrl($service?->logo ?? null),
+            'detailingLogo' => ($service ? self::detailingLogo($service) : ''),
             'detailingWebsite' => $service?->website ?? '',
             'detailingPhone' => trim((string) ($service?->phone ?? '')),
             'ownerEmail' => $c->owner?->email ?? '',
@@ -315,7 +320,7 @@ class ApiResources
                 ? (string) ($e->detailing?->name ?? ($partnerName !== '' ? $partnerName : ''))
                 : '',
             'detailingLogo' => $isService
-                ? MediaStorage::publicUrl($e->detailing?->logo ?? ($partnerLogo !== '' ? $partnerLogo : null))
+                ? ($e->detailing ? self::detailingLogo($e->detailing) : MediaStorage::publicUrl($partnerLogo))
                 : '',
             'detailingPhone' => $isService
                 ? trim((string) ($e->detailing?->phone ?? ''))

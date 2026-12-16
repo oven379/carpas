@@ -311,7 +311,8 @@ class DetailingAuthController extends Controller
                 $incoming,
                 $d->logo,
                 'detailings/'.$d->id,
-                'logo',
+                // Смена изображения в ту же секунду тоже должна менять URL старых визитов.
+                'logo-'.substr(hash('sha256', (string) $incoming), 0, 16),
             );
         }
         if (array_key_exists('cover', $patch)) {
