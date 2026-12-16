@@ -7,7 +7,7 @@ const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL || 'https://carpasss.ru/auth/own
 const API_BASE = String(process.env.EXPO_PUBLIC_API_BASE_URL || '').replace(/\/+$/, '')
 
 export const APP_BOOT_VERSION = [
-  Constants.nativeAppVersion || Constants.expoConfig?.version || '1.0.3',
+  Constants.nativeAppVersion || Constants.expoConfig?.version || '1.1.0',
   Constants.nativeBuildVersion ||
     Constants.expoConfig?.ios?.buildNumber ||
     Constants.expoConfig?.android?.versionCode ||

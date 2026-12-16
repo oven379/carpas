@@ -4906,6 +4906,16 @@ button.garageSettings__thumb--avatar {
   margin-top: 20px;
 }
 
+.detailingSettings__card .garageSettings__thumb--banner {
+  aspect-ratio: 4 / 1;
+  min-height: 0;
+  max-height: none;
+}
+
+.detailingSettings__card .garageSettings__thumb--banner:not(.photoFrame) {
+  min-height: 84px;
+}
+
 .detailingSettings__section > .h2 {
   margin: 0 0 16px;
 }
@@ -9527,7 +9537,9 @@ a.btn.carPage__recsAddVisitFull,
   .carEditCard--vinStep {
     display: flex;
     flex-direction: column;
-    min-height: calc(100svh - 230px);
+    /* До низа видимой области: --vin-step-top — где начинается карточка (VinStepFit), снизу — системная панель. */
+    min-height: calc(100svh - var(--vin-step-top, 230px) - 16px - env(safe-area-inset-bottom, 0px));
+    margin-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 
   .carEditCard--vinStep > .formGrid,

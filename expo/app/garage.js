@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications'
 import { useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useRef, useState } from 'react'
-import { ActionSheetIOS, ActivityIndicator, Alert, RefreshControl, ScrollView, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { fetchOwnerCars, fetchOwnerMe, fetchUnreadNotifications } from '../src/api'
 import { CarCard } from '../src/components/car-card'
@@ -10,6 +10,7 @@ import { Button, Card } from '../src/components/ui'
 import { useRoleHome } from '../src/navigation'
 import { useSession } from '../src/session'
 import { colors } from '../src/theme'
+import { showActionMenu } from '../src/components/action-menu'
 
 const FROM_GARAGE = encodeURIComponent('/garage')
 
@@ -82,21 +83,13 @@ export default function GarageScreen() {
   const ownerTitle = String(owner?.name || '').trim() || String(owner?.email || '').trim() || 'Личный гараж'
 
   const openProfileMenu = useCallback(() => {
-    if (process.env.EXPO_OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions(
-        { title: ownerTitle, options: ['Профиль', 'Выйти', 'Отмена'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
-        (index) => {
-          if (index === 0) router.push('/settings')
-          if (index === 1) logout()
-        },
-      )
-      return
-    }
-    Alert.alert(ownerTitle, undefined, [
-      { text: 'Профиль', onPress: () => router.push('/settings') },
-      { text: 'Выйти', style: 'destructive', onPress: logout },
-      { text: 'Отмена', style: 'cancel' },
-    ])
+    showActionMenu(
+      { title: ownerTitle, options: ['Профиль', 'Выйти', 'Отмена'], destructiveButtonIndex: 1, cancelButtonIndex: 2 },
+      (index) => {
+        if (index === 0) router.push('/settings')
+        if (index === 1) logout()
+      },
+    )
   }, [logout, router, ownerTitle])
 
   const addCar = () => router.push('/car-form')

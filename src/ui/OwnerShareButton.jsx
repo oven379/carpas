@@ -88,7 +88,7 @@ export function OwnerShareButton({ carId }) {
               VIN, госномер и контакты остаются скрытыми. Отключить ссылку можно в любой момент.
             </p>
             {share ? <p className="muted small mono" style={{ wordBreak: 'break-all' }}>{url}</p> : null}
-            <div className="formActions">
+            <div className="formActions ownerShare__actions">
               {share ? <button type="button" className="btn" data-variant="ghost" disabled={lock.pending} onClick={onRevoke}>Отключить ссылку</button> : null}
               <button type="button" className="btn" data-variant="primary" disabled={lock.pending} onClick={onShare}>
                 {share ? 'Скопировать ссылку' : 'Создать и скопировать ссылку'}

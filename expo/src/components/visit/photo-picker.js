@@ -1,7 +1,7 @@
 import { Image } from 'expo-image'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import * as ImagePicker from 'expo-image-picker'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../symbol'
 import { Linking, Pressable, Text, View } from 'react-native'
 import { Alert } from 'react-native'
 import { VISIT_MAX_PHOTOS } from '../../shared'

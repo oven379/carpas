@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../../src/components/symbol'
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { apiErrorMessage, carApiFor, detailingApi, mediaUrl } from '../../src/api'

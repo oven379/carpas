@@ -8,12 +8,10 @@ import { useRepo } from '../useRepo.js'
 import { Card, Input, PageLoadSpinner } from '../components.jsx'
 import { useDetailing } from '../useDetailing.js'
 import {
-  comparablePhoneDigitsRu,
   displayRuPhone,
   fmtDate,
   fmtKm,
   fmtPlateFull,
-  normVin,
 } from '../../lib/format.js'
 import { formatHttpErrorMessage } from '../../api/http.js'
 import { resolvePublicMediaUrl } from '../../lib/mediaUrl.js'
@@ -21,6 +19,7 @@ import DefaultAvatar from '../DefaultAvatar.jsx'
 import { buildCarFromQuery, buildCarSubRoutePath } from '../carNav.js'
 import { dedupeOfferedStrings } from '../../lib/serviceCatalogs.js'
 import { staleVisitDays } from '../../lib/businessTypes.js'
+import { matchesCrmQuery } from '../../lib/crmSearch.js'
 
 const CLIENT_FILTERS = new Map([
   ['all', 'Все'],
@@ -73,40 +72,6 @@ function clientAction(row, from) {
     return { label: 'Добавить авто', to: `/create?${q}` }
   }
   return { label: 'Новый визит', to: buildCarSubRoutePath(row.car.id, 'history', from, { new: '1' }) }
-}
-
-function rowCars(row) {
-  return [row?.car, ...(row?.cars || []), ...(row?.formerCars || [])].filter(Boolean)
-}
-
-function rowSearchText(row) {
-  const cl = row?.client || {}
-  return [
-    cl.name,
-    cl.phone,
-    cl.email,
-    ...rowCars(row).flatMap((c) => [c.make, c.model, c.vin, c.plate, c.plateRegion, fmtPlateFull(c.plate, c.plateRegion)]),
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase()
-}
-
-function matchesQuery(row, query) {
-  const q = String(query || '').trim().toLowerCase()
-  if (!q) return true
-  const text = rowSearchText(row)
-  if (text.includes(q)) return true
-  const phone = comparablePhoneDigitsRu(q)
-  if (phone.length >= 3) {
-    const cl = row?.client || {}
-    const c = row?.car || {}
-    const hay = [cl.phone, c.clientPhone, c.ownerPhone, c.ownerAccountPhone].map(comparablePhoneDigitsRu)
-    if (hay.some((x) => x.includes(phone))) return true
-  }
-  const vin = normVin(q)
-  if (vin && rowCars(row).some((c) => normVin(c.vin).includes(vin))) return true
-  return false
 }
 
 function lastVisitTime(row) {
@@ -282,7 +247,7 @@ export default function DetailingClientsPage() {
   const rows = useMemo(() => {
     return (data.items || [])
       .filter((row) => matchesFilter(row, filter, staleDays))
-      .filter((row) => matchesQuery(row, query))
+      .filter((row) => matchesCrmQuery(row, query))
       .sort(sortByLastVisitDesc)
   }, [data.items, filter, query, staleDays])
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))

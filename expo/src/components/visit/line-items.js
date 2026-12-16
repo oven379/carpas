@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../symbol'
 import { Pressable, Text, View } from 'react-native'
 import { fmtInt } from '../../shared'
 import { colors, radius } from '../../theme'

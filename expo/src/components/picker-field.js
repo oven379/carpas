@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from './symbol'
 import { useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import { colors, radius } from '../theme'

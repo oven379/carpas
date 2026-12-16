@@ -1,5 +1,5 @@
 import { Image } from 'expo-image'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from './symbol'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { mediaUrl } from '../api'

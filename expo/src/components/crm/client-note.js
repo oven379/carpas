@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../symbol'
 import { Pressable, Text, View } from 'react-native'
 import { apiErrorMessage, detailingApi } from '../../api'
 import { colors, radius } from '../../theme'

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useToast } from '../toast.jsx'
@@ -108,6 +108,33 @@ const CAR_DICT_MAX_ITEMS = 1000
 
 function norm(s) {
   return String(s || '').trim().toLowerCase()
+}
+
+/**
+ * Шаг VIN на телефоне: карточка тянется ровно до низа экрана, чтобы поле VIN и кнопка стояли внизу и не уходили
+ * под системную панель. Высоту шапки сайта заранее не знаем (на узких Android кнопки в ней переносятся),
+ * поэтому меряем, где начинается карточка, и отдаём это в CSS-переменную.
+ */
+function VinStepFit() {
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    const card = ref.current?.parentElement
+    if (!card) return undefined
+    const fit = () => {
+      const top = card.getBoundingClientRect().top + window.scrollY
+      card.style.setProperty('--vin-step-top', `${Math.round(top)}px`)
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null
+    ro?.observe(document.body)
+    return () => {
+      window.removeEventListener('resize', fit)
+      ro?.disconnect()
+      card.style.removeProperty('--vin-step-top')
+    }
+  }, [])
+  return <span ref={ref} hidden />
 }
 
 export default function CarEditPage({ mode }) {
@@ -596,6 +623,7 @@ export default function CarEditPage({ mode }) {
       </div>
 
       <Card className={`card pad carEditCard${vinStep ? ' carEditCard--vinStep' : ''}`}>
+        {vinStep ? <VinStepFit /> : null}
         <div className="formGrid">
           <div className={`field serviceHint__fieldWrap${isDetailingCreate ? ' field--full' : ''}`} id="car-edit-vin-hint">
             {vinStep ? (

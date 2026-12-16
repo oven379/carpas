@@ -1,8 +1,8 @@
 import { Image } from 'expo-image'
 import { useFocusEffect, useRouter } from 'expo-router'
-import { SymbolView } from 'expo-symbols'
+import { SymbolView } from '../../src/components/symbol'
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { ActionSheetIOS, ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { apiErrorMessage, detailingApi, fetchUnreadNotifications, mediaUrl } from '../../src/api'
 import { clientName, crmAccessibleCar, crmActionTarget, LEGACY_SERVICE_LABELS, crmRowCarsSummary, crmRowAction, matchesCrmFilter, matchesCrmQuery, sortCrmRows } from '../../src/crm'
@@ -22,6 +22,7 @@ import {
   staleVisitDays,
 } from '../../src/shared'
 import { colors, radius } from '../../src/theme'
+import { showActionMenu } from '../../src/components/action-menu'
 
 const FILTERS = [
   ['all', 'Все'],
@@ -228,14 +229,14 @@ export default function CrmScreen() {
       ['Настройки компании', () => router.push('/service-settings')],
       ['Выйти', () => Alert.alert('Выйти из аккаунта?', undefined, [{ text: 'Отмена', style: 'cancel' }, { text: 'Выйти', style: 'destructive', onPress: toLogin }])],
     ]
-    ActionSheetIOS.showActionSheetWithOptions(
+    showActionMenu(
       { title: name, options: [...items.map((i) => i[0]), 'Отмена'], destructiveButtonIndex: items.length - 1, cancelButtonIndex: items.length },
       (index) => items[index]?.[1](),
     )
   }
 
   const chooseFilter = () => {
-    ActionSheetIOS.showActionSheetWithOptions(
+    showActionMenu(
       { title: 'Фильтр клиентов', options: [...FILTERS.map((f) => f[1]), 'Отмена'], cancelButtonIndex: FILTERS.length },
       (index) => {
         if (FILTERS[index]) {

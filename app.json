@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "9993edf8-7fee-4b78-b279-3e20a7870dfd"
+      }
+    },
+    "android": {
+      "package": "com.delodelai.carpassportmvp"
+    }
+  }
+}

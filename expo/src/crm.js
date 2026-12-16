@@ -1,5 +1,4 @@
 /** Логика списка клиентов CRM — та же, что в `DetailingClientsPage` сайта. */
-import { comparablePhoneDigitsRu, fmtPlateFull, normVin } from './shared'
 
 const FROM = '/detailing/clients'
 const DAY = 24 * 60 * 60 * 1000
@@ -49,32 +48,8 @@ export function crmRowAction(row) {
   return { label: 'Новый визит', path: `/car/${encodeURIComponent(row.car.id)}/history?${q}` }
 }
 
-function rowCars(row) {
-  return [row?.car, ...(row?.cars || []), ...(row?.formerCars || [])].filter(Boolean)
-}
-
-export function matchesCrmQuery(row, query) {
-  const q = String(query || '').trim().toLowerCase()
-  if (!q) return true
-  const cl = row?.client || {}
-  const text = [
-    cl.name,
-    cl.phone,
-    cl.email,
-    ...rowCars(row).flatMap((c) => [c.make, c.model, c.vin, c.plate, c.plateRegion, fmtPlateFull(c.plate, c.plateRegion)]),
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLowerCase()
-  if (text.includes(q)) return true
-  const phone = comparablePhoneDigitsRu(q)
-  if (phone.length >= 3) {
-    const c = row?.car || {}
-    if ([cl.phone, c.clientPhone, c.ownerPhone, c.ownerAccountPhone].map(comparablePhoneDigitsRu).some((x) => x.includes(phone))) return true
-  }
-  const vin = normVin(q)
-  return Boolean(vin && rowCars(row).some((c) => normVin(c.vin).includes(vin)))
-}
+/** Поиск по клиенту — общий с сайтом (`src/lib/crmSearch.js`): номер кириллицей/латиницей, телефон в любом виде. */
+export { matchesCrmQuery } from '../../src/lib/crmSearch.js'
 
 const lastVisitTime = (row) => {
   const t = Date.parse(row?.lastVisit?.at || '')
