@@ -1,14 +1,18 @@
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { colors } from '../theme'
 import { Button } from './ui'
+
+const isAndroid = process.env.EXPO_OS === 'android'
 
 /**
  * Нативная шторка iOS (pageSheet): заголовок, «Закрыть», прокручиваемое содержимое.
  * Замена `AppDialog` сайта. `footer` — кнопки действий, прижаты к низу шторки над клавиатурой.
+ * На Android шторки нет: окно на весь экран под статус-баром и панелью навигации (edge-to-edge),
+ * поэтому отступы берём из своего SafeAreaProvider внутри окна.
  */
-export function Sheet({ visible, title, onClose, closeDisabled, footer, children }) {
-  const insets = useSafeAreaInsets()
+export function Sheet({ visible, onClose, closeDisabled, ...rest }) {
+  const body = <SheetBody onClose={onClose} closeDisabled={closeDisabled} {...rest} />
   return (
     <Modal
       visible={visible}
@@ -18,53 +22,60 @@ export function Sheet({ visible, title, onClose, closeDisabled, footer, children
         if (!closeDisabled) onClose?.()
       }}
     >
-      <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.surface }}>
+      {isAndroid ? <SafeAreaProvider style={{ flex: 1 }}>{body}</SafeAreaProvider> : body}
+    </Modal>
+  )
+}
+
+function SheetBody({ title, onClose, closeDisabled, footer, children }) {
+  const insets = useSafeAreaInsets()
+  return (
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.surface }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingHorizontal: 20,
+          paddingTop: isAndroid ? insets.top + 16 : 20,
+          paddingBottom: 12,
+        }}
+      >
+        <Text accessibilityRole="header" style={{ flex: 1, fontSize: 20, fontWeight: '600', color: colors.text }}>
+          {title}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          disabled={closeDisabled}
+          hitSlop={10}
+          onPress={onClose}
+          style={({ pressed }) => ({ opacity: pressed || closeDisabled ? 0.5 : 1 })}
+        >
+          <Text style={{ fontSize: 17, color: colors.accent }}>Закрыть</Text>
+        </Pressable>
+      </View>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 + (footer ? 0 : insets.bottom), gap: 16 }}
+      >
+        {children}
+      </ScrollView>
+      {footer ? (
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 12,
             paddingHorizontal: 20,
-            paddingTop: 20,
-            paddingBottom: 12,
+            paddingTop: 12,
+            paddingBottom: Math.max(insets.bottom, 16),
+            gap: 10,
+            borderTopWidth: 1,
+            borderTopColor: colors.borderSubtle,
+            backgroundColor: colors.surface,
           }}
         >
-          <Text accessibilityRole="header" style={{ flex: 1, fontSize: 20, fontWeight: '600', color: colors.text }}>
-            {title}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            disabled={closeDisabled}
-            hitSlop={10}
-            onPress={onClose}
-            style={({ pressed }) => ({ opacity: pressed || closeDisabled ? 0.5 : 1 })}
-          >
-            <Text style={{ fontSize: 17, color: colors.accent }}>Закрыть</Text>
-          </Pressable>
+          {footer}
         </View>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40, gap: 16 }}
-        >
-          {children}
-        </ScrollView>
-        {footer ? (
-          <View
-            style={{
-              paddingHorizontal: 20,
-              paddingTop: 12,
-              paddingBottom: Math.max(insets.bottom, 16),
-              gap: 10,
-              borderTopWidth: 1,
-              borderTopColor: colors.borderSubtle,
-              backgroundColor: colors.surface,
-            }}
-          >
-            {footer}
-          </View>
-        ) : null}
-      </KeyboardAvoidingView>
-    </Modal>
+      ) : null}
+    </KeyboardAvoidingView>
   )
 }
 

@@ -54,6 +54,8 @@ export function CarCover({ hero }) {
   )
 }
 
+const isAndroid = process.env.EXPO_OS === 'android'
+
 function Spec({ label, icon, children, large, style }) {
   return (
     <View style={[{ flex: 1, gap: 4, paddingVertical: 10, paddingHorizontal: 12, minWidth: 0 }, style]}>
@@ -65,8 +67,15 @@ function Spec({ label, icon, children, large, style }) {
         <Text
           selectable
           numberOfLines={1}
-          adjustsFontSizeToFit
-          style={{ flexShrink: 1, fontSize: large ? 18 : 15, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] }}
+          // Android уменьшает шрифт, но не высоту строки — текст обрезается сверху. Там длинное (VIN) просто мельче.
+          adjustsFontSizeToFit={!isAndroid}
+          style={{
+            flexShrink: 1,
+            fontSize: large ? 18 : isAndroid && String(children ?? '').length > 12 ? 12 : 15,
+            fontWeight: '700',
+            color: colors.text,
+            fontVariant: ['tabular-nums'],
+          }}
         >
           {children}
         </Text>
