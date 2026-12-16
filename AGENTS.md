@@ -16,7 +16,7 @@
 | `src/api/` | HTTP-клиент; base URL — `getApiBaseUrl()` в `client.js` |
 | `src/lib/` | Чистая логика с тестами `*.test.js` рядом |
 | `backend/` | Laravel 9 + Sanctum, PostgreSQL 16, Redis. Маршруты `backend/routes/api.php`, тесты `backend/tests/Feature` |
-| `expo/` | Мобильное приложение — оболочка WebView над сайтом (`/auth/owner?native=1`), пуши, SecureStore. Изменения сайта сразу попадают в приложение |
+| `expo/` | Мобильное приложение (Expo, нативные экраны по образцу мобильного сайта, остальное — WebView). Устройство и релиз — `docs/mobile-app/` |
 | `scripts/` | Пререндер (`prerender.mjs`, маршруты в `routes.mjs`), sitemap, SEO-проверка, OG-картинки, ассеты сторов |
 | `store-assets/`, `screenshots/` | Материалы для App Store / Google Play и скриншоты редизайна |
 
@@ -46,7 +46,7 @@
 
 ## Документы
 
-- Актуальные: `README.md` (запуск), `DEPLOY.md`, `MOBILE_RELEASE.md`, `SEO_INTERNAL.md`, `backend/MEDIA_STORAGE.md`, `design-system/FIGMA.md`.
+- Актуальные: `README.md` (запуск), `DEPLOY.md`, `docs/mobile-app/` (приложение: устройство, сборка, App Store, APK), `MOBILE_RELEASE.md`, `SEO_INTERNAL.md`, `backend/MEDIA_STORAGE.md`, `design-system/FIGMA.md`.
 - Пути владельца, сервиса и авто, состояния карточки и известные дыры в логике — `docs/FLOWS.md`.
   Домашнего сервиса нет, все сервисы равны: доступ — кабинет (`detailing_cabinet_cars`) или визиты, см. `DetailingCarAccess`. Обновлять при изменении привязки, заявок, ссылок или пробега.
 - Клиенты CRM отдельно от авто (сделаны этапы 1–3, четвёртый не делаем) — `docs/CRM_CLIENTS.md`. Связь клиента с авто менять только через

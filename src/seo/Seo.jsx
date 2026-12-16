@@ -35,14 +35,16 @@ function upsertCanonical(href) {
  * @param {object} props
  * @param {string} props.title — полная строка <title> (уже с «· КарПас» или маркетинговый вариант).
  * @param {string} [props.description]
+ * @param {string} [props.keywords] — только у страниц, где заданы; на остальных тег убирается.
  * @param {string} [props.canonicalPath] — путь с «/», без origin; для кабинета обычно не задаём.
  * @param {boolean} [props.noindex]
  * @param {string} [props.ogType] — website | article
  * @param {string} [props.ogImage] — абсолютный URL или путь от /
  * @param {object|object[]} [props.jsonLd] — один или несколько объектов schema.org
  */
-export function Seo({ title, description, canonicalPath, noindex = false, ogType = 'website', ogImage, jsonLd }) {
-  const brandedTitle = title.replaceAll('КарПас', SITE_NAME)
+export function Seo({ title, description, keywords, canonicalPath, noindex = false, ogType = 'website', ogImage, jsonLd }) {
+  // В заголовке вкладки бренд всегда «Карпас», как бы он ни был написан в тексте страницы.
+  const brandedTitle = title.replace(/карпас/giu, 'Карпас')
   const brandedDescription = description?.replaceAll('КарПас', SITE_NAME) ?? ''
   const desc = canonicalPath === '/' ? brandedDescription : truncateMetaDescription(brandedDescription)
   const canonical = canonicalPath != null && canonicalPath !== '' ? absoluteUrl(canonicalPath) : null
@@ -62,6 +64,8 @@ export function Seo({ title, description, canonicalPath, noindex = false, ogType
   useEffect(() => {
     document.title = brandedTitle
     if (desc) upsertMeta('meta[name="description"]', { name: 'description', content: desc })
+    if (keywords) upsertMeta('meta[name="keywords"]', { name: 'keywords', content: keywords })
+    else document.head.querySelector('meta[name="keywords"]')?.remove()
     upsertMeta('meta[name="robots"]', { name: 'robots', content: noindex ? 'noindex, nofollow' : 'index, follow' })
     if (googleVerification) {
       upsertMeta('meta[name="google-site-verification"]', {
@@ -95,7 +99,7 @@ export function Seo({ title, description, canonicalPath, noindex = false, ogType
       script.textContent = JSON.stringify(obj)
       document.head.appendChild(script)
     })
-  }, [brandedTitle, canonical, desc, googleVerification, ldList, noindex, ogImageFinal, ogType, yandexVerification])
+  }, [brandedTitle, canonical, desc, googleVerification, keywords, ldList, noindex, ogImageFinal, ogType, yandexVerification])
 
   return null
 }

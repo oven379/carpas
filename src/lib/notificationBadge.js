@@ -1,6 +1,6 @@
 import brandMark from '../assets/brand-mark.svg?raw'
 
-const DEFAULT_TITLE = 'КарПас'
+const DEFAULT_TITLE = 'Карпас'
 let defaultFaviconHref = ''
 
 function findFavicon() {

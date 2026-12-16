@@ -3,7 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useInView } from 'framer-motion'
 import { CarFront, ChevronDown, Heart, Layers, ShieldCheck, Users, Wrench } from 'lucide-react'
 import { Seo } from '../../seo/Seo.jsx'
-import { HOME_META_DESCRIPTION, HOME_TITLE } from '../../seo/seoConstants.js'
+import { HOME_KEYWORDS, HOME_META_DESCRIPTION, HOME_TITLE } from '../../seo/seoConstants.js'
 import { buildHomePageJsonLd } from '../../seo/homePageJsonLd.js'
 import { hasDetailingSession, hasOwnerSession } from '../auth.js'
 import { SUPPORT_LINK_HREF } from '../supportConfig.js'
@@ -105,7 +105,7 @@ export default function HomePage() {
 
   return (
     <div className="aboutLanding homeLight">
-      <Seo title={HOME_TITLE} description={HOME_META_DESCRIPTION} canonicalPath="/" jsonLd={homeJsonLd} />
+      <Seo title={HOME_TITLE} description={HOME_META_DESCRIPTION} keywords={HOME_KEYWORDS} canonicalPath="/" jsonLd={homeJsonLd} />
       <LandingNav sections={HOME_SECTIONS} />
       <div className="homeOpening"><HomeHero /></div>
 
