@@ -1,4 +1,5 @@
 import { Bell, FileText, Layers, ShieldCheck } from 'lucide-react'
+import { AppDownload } from './AppDownload.tsx'
 import { LandingAuthLink } from './LandingAuthLink.tsx'
 import heroSrc from '../assets/home-mountain-honda.webp'
 import heroMobileSrc from '../assets/home-mountain-honda-small.webp'
@@ -36,6 +37,7 @@ export function HomeHero() {
               <LandingAuthLink className="al-btnPrimarySolid">
                 Начать пользоваться
               </LandingAuthLink>
+              <AppDownload title={null} storeBadges />
             </div>
           </div>
 
