@@ -137,7 +137,24 @@ export function SupportProvider({ children }) {
   const closeModal = useCallback(() => {
     setModalOpen(false)
     setModalOpts({})
-  }, [])
+    // Ответ мог быть отмечен прочитанным, пока окно было открыто, — обновляем значок.
+    void refreshUnread()
+  }, [refreshUnread])
+
+  // Ответ поддержки прочитан, как только показан в окне: значок не должен ждать кнопки «Понятно».
+  // Карточку ответа при этом не прячем до закрытия окна.
+  const markedReplyRef = useRef('')
+  useEffect(() => {
+    const id = previewTicket?.admin_reply && previewTicket?.has_unread_reply ? String(previewTicket.id || '') : ''
+    if (!modalOpen || !id || markedReplyRef.current === id) return
+    markedReplyRef.current = id
+    getApi()
+      .supportMarkRead(id)
+      .then(() => setUnreadCount((n) => Math.max(0, n - 1)))
+      .catch(() => {
+        markedReplyRef.current = ''
+      })
+  }, [modalOpen, previewTicket])
 
   const dismissReply = useCallback(async () => {
     if (!previewTicket?.id) {

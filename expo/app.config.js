@@ -1,11 +1,11 @@
 // Версия для магазинов; номера сборок (iOS buildNumber, Android versionCode) ведёт EAS — appVersionSource: remote.
-const APP_VERSION = '1.0.3'
+const APP_VERSION = '1.1.0'
 const theme = require('./theme.json')
 
 module.exports = {
   expo: {
     owner: 'delodelai',
-    name: 'КарПас',
+    name: 'Карпас',
     slug: 'carpas',
     scheme: 'carpas',
     version: APP_VERSION,
@@ -36,7 +36,7 @@ module.exports = {
       package: 'ru.carpassport.app',
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#0B0B0B',
+        backgroundColor: '#FAF6F1',
       },
       permissions: ['POST_NOTIFICATIONS'],
       blockedPermissions: [

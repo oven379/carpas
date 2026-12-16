@@ -8,6 +8,10 @@
 !.env.example
 *.keystore
 android/keystore.properties
+credentials.json
+*.p12
+*.mobileprovision
+*.p8
 zn.txt
 ssl.txt
 .claude/

@@ -87,6 +87,8 @@ export default function NotificationsScreen() {
   useFocusEffect(
     useCallback(() => {
       load()
+      // Открыли список — системные уведомления в шторке уже не нужны (на Android сами они не пропадают).
+      Notifications.dismissAllNotificationsAsync().catch(() => {})
     }, [load]),
   )
 

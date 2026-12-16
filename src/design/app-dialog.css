@@ -15,3 +15,10 @@
 .appDialog__body :is(h2, p) { margin: 0; }
 .appDialog__title { padding-right: 28px; }
 .appDialog__close { position: absolute; top: 6px; right: 6px; background: transparent; color: inherit; border: 0; min-width: 44px; min-height: 44px; font-size: 26px; cursor: pointer; }
+
+/* «Поделиться историей»: кнопки по центру окна; на телефоне — во всю ширину, главная сверху. */
+.formActions.ownerShare__actions { justify-content: center; }
+@media (max-width: 640px) {
+  .formActions.ownerShare__actions { flex-direction: column-reverse; align-items: stretch; }
+  .formActions.ownerShare__actions > .btn { width: 100%; justify-content: center; }
+}

@@ -62,6 +62,14 @@ function NotificationRouting() {
   return null
 }
 
+/**
+ * Android: свой SafeAreaProvider на каждый экран — отступы считаются от того места, где экран реально стоит в окне.
+ * Иначе там, где экран уже начинается под строкой состояния, к нему прибавлялась её высота ещё раз (лишний отступ сверху).
+ * На iOS экраны идут от края окна, обёртка не нужна.
+ */
+const screenLayout =
+  process.env.EXPO_OS === 'android' ? ({ children }) => <SafeAreaProvider style={{ flex: 1 }}>{children}</SafeAreaProvider> : undefined
+
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
@@ -70,6 +78,7 @@ export default function RootLayout() {
         <ActionMenuHost />
         <StatusBar style="dark" />
         <Stack
+          screenLayout={screenLayout}
           screenOptions={{
             // Без headerStyle.backgroundColor: на iOS 26 заливка шапки прячет большой заголовок.
             // Фон даёт contentStyle, шапка при прокрутке получает системное размытие.

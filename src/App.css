@@ -9527,7 +9527,9 @@ a.btn.carPage__recsAddVisitFull,
   .carEditCard--vinStep {
     display: flex;
     flex-direction: column;
-    min-height: calc(100svh - 230px);
+    /* До низа видимой области: --vin-step-top — где начинается карточка (VinStepFit), снизу — системная панель. */
+    min-height: calc(100svh - var(--vin-step-top, 230px) - 16px - env(safe-area-inset-bottom, 0px));
+    margin-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 
   .carEditCard--vinStep > .formGrid,

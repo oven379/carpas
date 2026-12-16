@@ -66,3 +66,9 @@ frontend-release/
 *.apk
 *.aab
 *.ipa
+
+# Подпись iOS/Android для EAS (пути к ключам и пароли) — никогда не коммитить
+credentials.json
+*.p12
+*.mobileprovision
+*.p8
