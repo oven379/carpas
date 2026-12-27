@@ -85,6 +85,14 @@ const covers = {
   'istoriya-obsluzhivaniya-i-cena-avto-pri-prodazhe': { src: cover2, alt: "История обслуживания для владельца автомобиля", category: 'used' },
   'carpas-crm-i-gotovyj-lending-dlya-detejlinga': { src: cover15, alt: "Публичная страница сервиса в карпас", category: 'business' },
   'carpas-ne-tolko-crm-istoriya-avtomobilya': { src: cover17, alt: "Автомобиль у современного здания — иллюстрация к статье об истории автомобиля", category: 'business' },
+  'crm-dlya-detejlinga': { src: cover10, alt: "CRM для детейлинга: клиенты и автомобили студии", category: 'business' },
+  'kak-privlech-klientov-v-avtoservis': { src: cover17, alt: "Автомобиль у современного здания — иллюстрация к статье о клиентах автосервиса", category: 'business' },
+  'akt-priemki-avtomobilya-v-avtoservis': { src: cover3, alt: "Форма визита в карпас — иллюстрация к приёмке автомобиля", category: 'business' },
+  'kak-otkryt-detejling': { src: cover15, alt: "Публичная страница детейлинг-студии в карпас", category: 'business' },
+  'garantiya-na-remont-avtomobilya': { src: cover6, alt: "Визит сервиса в истории автомобиля — иллюстрация к гарантии на ремонт", category: 'maintenance' },
+  'chto-proverit-pri-pokupke-avto-s-probegom': { src: cover4, alt: "Автомобиль на дороге — иллюстрация к осмотру перед покупкой", category: 'used' },
+  'kak-chasto-menyat-maslo-v-dvigatele': { src: cover5, alt: "Honda — иллюстрация к замене масла", category: 'maintenance' },
+  'uhod-za-keramikoj-i-plenkoj-na-avto': { src: cover9, alt: "Автомобиль Mercedes-Benz — иллюстрация к уходу за кузовом", category: 'detailing' },
 }
 
 export function getBlogCover(slug) { return covers[slug] }

@@ -20,7 +20,7 @@ A car's history is usually split between people and companies: photos stay on a 
 ### What to know about access and trust
 - Owner records and service records are shown separately, so it is clear who added each record.
 - The owner sees service visits in their personal history.
-- A public link for a buyer shows only the owner's own records and the documents attached to them. Service visits are not included. The link becomes available after 6 saved owner visits or 3 months after the first record.
+- A public link for a buyer shows only the owner's own records and the documents attached to them. Service visits are not included. The owner can create the link at any time.
 - The history helps explain how the car was maintained. It does not guarantee the car's condition or a higher price.
 - КарПас does not check a car by VIN and does not provide accident, lien or legal reports.
 

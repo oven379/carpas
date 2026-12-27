@@ -55,4 +55,12 @@ export const ROUTES = [
   '/blog/istoriya-obsluzhivaniya-i-cena-avto-pri-prodazhe/',
   '/blog/carpas-crm-i-gotovyj-lending-dlya-detejlinga/',
   '/blog/carpas-ne-tolko-crm-istoriya-avtomobilya/',
+  '/blog/crm-dlya-detejlinga/',
+  '/blog/kak-privlech-klientov-v-avtoservis/',
+  '/blog/akt-priemki-avtomobilya-v-avtoservis/',
+  '/blog/kak-otkryt-detejling/',
+  '/blog/garantiya-na-remont-avtomobilya/',
+  '/blog/chto-proverit-pri-pokupke-avto-s-probegom/',
+  '/blog/kak-chasto-menyat-maslo-v-dvigatele/',
+  '/blog/uhod-za-keramikoj-i-plenkoj-na-avto/',
 ]
