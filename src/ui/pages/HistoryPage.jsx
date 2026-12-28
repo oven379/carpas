@@ -1686,13 +1686,12 @@ export default function HistoryPage() {
                 )}
               </div>
             ) : null}
-            <VisitFormSection title={mode === 'detailing' ? 'Для владельца' : 'Комментарий'} />
-            <div className="field field--full serviceHint__fieldWrap">
-              <Field
-                label={mode === 'detailing' ? 'Рекомендации мастера' : 'Комментарий'}
-              >
+            {mode === 'detailing' && <VisitFormSection title="Для владельца" />}
+            <div className={`field field--full serviceHint__fieldWrap${mode === 'detailing' ? '' : ' visitFormSection'}`}>
+              <Field label={mode === 'detailing' ? 'Рекомендации мастера' : 'Комментарий'}>
                 <Textarea
                   className="textarea"
+                  placeholder={mode === 'detailing' ? undefined : ''}
                   rows={4}
                   maxLength={VISIT_NOTE_MAX_LEN}
                   value={draft.note}
